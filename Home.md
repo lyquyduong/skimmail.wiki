@@ -1,1 +1,158 @@
-Welcome to the skimmail wiki!
+**English** · [Tiếng Việt](Home-vi) · [中文](Home-zh)
+
+# SkimMail
+
+**Skim all your inboxes.** SkimMail is a lightweight, self-hosted, *read-first*
+multi-account email reader: an IMAP core with Gmail and Outlook OAuth, packaged
+as a single Go binary that embeds its React interface. SQLite is built in, so a
+working install needs no database server, no message queue, and no external
+service of any kind.
+
+> **Current release: 1.9.1** (2026-09-09) · Linux and macOS, amd64 and arm64 ·
+> Community Edition is free.
+
+---
+
+## Start here
+
+| If you want to… | Go to |
+|---|---|
+| Get it running in the next ten minutes | **[Installation](Installation)** |
+| Point it at your domain, set up OAuth, or change how sign-in works | **[Configuration](Configuration)** |
+| Understand what a specific feature does | the **Feature pages** below |
+| Back it up, read its logs, update it, or add a plugin | **[Operations](Operations)** |
+| Give somebody else a sign-in, or take one away | **[Users and roles](Users-and-roles)** |
+| Lock it down before exposing it to the internet | **[Security](Security)** |
+| Fix something that is broken | **[Troubleshooting](Troubleshooting)** · **[FAQ](FAQ)** |
+
+The fastest path from nothing to a running inbox:
+
+```bash
+curl -fsSLO https://lyquyduong.github.io/skimmail/docker-compose.yml
+docker compose up -d
+# then open http://localhost:8080
+```
+
+On first start SkimMail prints a **one-time claim code**. You need it to create
+the first account, and it is the thing that stops a stranger from claiming your
+instance before you do — see [Security](Security).
+
+---
+
+## What SkimMail does
+
+**Reading mail from everywhere at once**
+
+- **Multi-account IMAP** — any server, host and port plus an app password.
+- **OAuth for Gmail and Outlook** (XOAUTH2 over IMAP). Optional, and it uses
+  *your own* Google or Azure application credentials — SkimMail has no shared
+  app and phones no vendor.
+- **Unified inbox** with lightweight threading and a three-pane layout. The
+  reading pane is sandboxed: HTML is sanitised and remote images are blocked
+  until you ask for them.
+- **Account groups** — named and colour-coded, so twelve mailboxes stay legible.
+- **Real-time delivery** via IMAP IDLE pushed to the browser over a WebSocket,
+  with polling as a fallback. The backend keeps syncing whether or not a browser
+  is open.
+- **Two-tier search** — a local SQLite FTS5 index, with an optional server-side
+  search when the local index cannot answer.
+
+**Getting through it quickly**
+
+- Snooze, pin, split-inbox bundles, multi-select with bulk actions, VIP and
+  muted senders, and one-click unsubscribe (RFC 8058).
+- Keyboard-first throughout, plus a focus/triage mode and a command palette
+  (<kbd>⌘K</kbd>).
+- Installable as a **PWA**, with browser **web push** for the mail you actually
+  care about.
+- Interface in **English, Tiếng Việt and 中文**, dark and light.
+
+**Running it like infrastructure**
+
+- **Rules and signals** — match mail, then tag it, notify you, or call a
+  webhook. Channels include Telegram, Slack, Discord, Teams and Google Chat.
+- **Per-account egress** — send each account's IMAP traffic through a
+  SOCKS5/HTTP proxy, an embedded WireGuard tunnel, or a serverless relay you
+  deploy yourself. Egress is **fail-closed**: if the path you chose is down, the
+  account is marked degraded and stops syncing rather than quietly leaking out
+  of your home IP.
+- **Sync health** — a board showing which accounts are behind, with automatic
+  stop-and-alert on repeated failures.
+- **Backup and restore** — encrypted archives on a schedule, to a local folder
+  or any S3-compatible bucket.
+- **Self-update** from signed releases (minisign + SHA-256), or `apt upgrade`
+  when you installed the package.
+- **Plugins** installed on demand — Cloudflare Tunnel, Tailscale, and the
+  WireGuard engine — so the base binary stays small.
+
+---
+
+## What SkimMail deliberately does not do
+
+Knowing the edges saves you an evaluation.
+
+- **It does not send mail.** SkimMail is a reader. There is no compose window,
+  no SMTP, and no deliverability surface to manage. This is a design decision,
+  not a gap waiting to be filled.
+- **Per-user access control arrived in 1.10.0.** Under `AUTH_MODE=users` each
+  account owns its own mailboxes and cannot see anyone else's, and each user is
+  an `owner`, an `operator` or a `viewer`. Create them with `skimmail user add`.
+  Before 1.10.0 separate sign-ins all saw the same instance, so do not run a
+  shared instance on an older version.
+- **AI features and the Storage settings tab are hidden in 1.9.1.** The code is
+  in the binary; the interface is switched off. They are not available to you in
+  this release, and the wiki does not document them until they are.
+- **It is not a source-available project today.** SkimMail is licensed under the
+  **Business Source License 1.1** and distributed as compiled binaries. It
+  converts to **AGPL-3.0-or-later after 23 July 2030**.
+
+---
+
+## Editions
+
+Community Edition is free and needs no licence key. Paid tiers raise the limits;
+nothing else about the software changes, and **no tier ever deletes your data** —
+going over a limit only blocks creating *new* accounts, connections or groups.
+
+| | Accounts | Sign-ins | Egress connections | Groups | Storage |
+|---|---|---|---|---|---|
+| **Community** — free | 10 | 1 | 3 | 2 | 5 GB |
+| **Sponsor** | 25 | 3 | 5 | 5 | 15 GB |
+| **Pro** — paid | unlimited | unlimited | unlimited | unlimited | unlimited |
+
+Sign-ins are the rows in `users`, i.e. `AUTH_MODE=users`. Community is one
+person. Sponsor's three is the smallest number at which an owner, an operator
+and a viewer can all exist at once. Passphrase and `none` mode have no rows at
+all — the owner there is implicit — so they read 0 of 1.
+
+Pro also carries future access to the hosted **AI Triage** service, which is not
+part of this release.
+
+---
+
+## All pages
+
+**Getting started** — [Installation](Installation) ·
+[Configuration](Configuration)
+
+**Reference** — [Users and roles](Users-and-roles) · [Security](Security) · [Operations](Operations) ·
+[Troubleshooting](Troubleshooting) · [FAQ](FAQ)
+
+**Features** — one page per feature; the index of what exists and what is still
+undocumented lives in `docs/wiki/_index.yml` in the source repository.
+
+---
+
+## Elsewhere
+
+- **Downloads and release notes** — [GitHub Releases](https://github.com/lyquyduong/skimmail/releases)
+- **apt repository** — `https://lyquyduong.github.io/skimmail/apt`
+- **Container images** — `ghcr.io/lyquyduong/skimmail`
+- **Reporting a vulnerability** — `SECURITY.md` in the repository. Please do not
+  open a public issue for a security problem.
+- **Licence, tiers and trademark** — `LICENSE`, `COMMERCIAL-TERMS.md`,
+  `TRADEMARK.md`, `PRIVACY.md`
+
+---
+
+SkimMail · skimmail@base101.app · 2026-09-10 · commit `7580c1a`

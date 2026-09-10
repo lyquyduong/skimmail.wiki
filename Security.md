@@ -1,0 +1,212 @@
+**English** · [Tiếng Việt](Security-vi) · [中文](Security-zh)
+
+# Security
+
+This page covers four mechanisms specifically — the first-run claim code, the
+screen lock, trusted proxies, and encryption at rest — and is deliberately
+honest about what each one does *not* cover. For the full posture (headers,
+rate-limiting, the audit log, SSRF guards) see `SECURITY.md` in the
+repository; to report a vulnerability, use that file's instructions rather
+than a public issue.
+
+**Threat model, stated plainly.** These mechanisms defend against an
+attacker who reaches your instance over the network, or who obtains a copy of
+your files — a stolen disk, a backup, a leaked `DATA_DIR`. They do **not**
+defend against an attacker who already has root on the machine while it's
+running: that attacker can read process memory, including any unlock secret
+currently in use.
+
+## The claim code
+
+Before anyone has signed in, SkimMail's login screen would otherwise create a
+credential for *whoever gets there first* — the very first passphrase or
+account is created by the first request that asks. On a network of any size,
+that's a race between you and everyone else who can reach the port between
+"container started" and "you sat down and opened the browser".
+
+Since **1.9.0**, a fresh instance prints a one-time **claim code**
+(`SKIM-XXXX-XXXX-XXXX`) to its log at first start and refuses to create the
+first credential without it. Only the code's SHA-256 hash is ever stored —
+not the plaintext — so once it's printed, the only record of it is whatever
+captured that log line. That also means **SkimMail can never show it to you
+again**: there is no "reveal" feature, by design, and `claim-code --show`
+exists only to explain that and point you at `--rotate` instead.
+
+Read it (see [Installation](Installation) for the exact command per install
+method):
+
+```bash
+sudo journalctl -u skimmail | grep 'claim code'   # apt — sudo is required
+docker logs skimmail 2>&1 | grep 'claim code'     # Docker
+```
+
+Lost it, or the log rotated past it? Mint a replacement — the old one stops
+working the instant you do:
+
+```bash
+sudo -u skimmail skimmail --data-dir /var/lib/skimmail claim-code --rotate
+```
+
+Restoring a backup onto an instance that reopens first-run setup (one with no
+credential in it, or a fresh install target) mints and prints a new code
+automatically — a spent code is never treated as "already claimed" the way an
+earlier release did, which would otherwise let *anyone* create the admin
+account during that window.
+
+On a genuinely closed network — one where nobody untrusted can reach the port
+before you do — you can skip the gate entirely with `SKIMMAIL_SKIP_CLAIM=1`.
+Do this deliberately: it removes the one control standing between "container
+started" and "instance belongs to whoever asks first".
+
+## Screen lock
+
+The idle screen lock is a real access boundary, not a drawing on top of the
+app. Before **1.9.0** the lock was rendered entirely in the browser: the
+underlying session stayed fully valid the whole time, so the API answered
+normally regardless, and reloading the locked tab made the lock disappear
+with the data still on screen.
+
+Since 1.9.0, locking a session is something the **server** does. A locked
+session:
+
+- keeps its identity (it's still *you*, still signed in) but loses its reach:
+  every API route answers `423 Locked` except the handful the lock screen
+  itself needs (`/api/auth/unlock`, `/api/auth/logout`, `/api/auth/me`,
+  `/api/server-info`);
+- **survives a reload** — there is no client-side state to lose, because the
+  server is the thing enforcing it;
+- does **not** pause your mail. Background sync keeps running and new mail
+  keeps arriving while a session is locked — the lock is a boundary on the
+  person at the keyboard, not a pause button for the service.
+
+Unlocking re-verifies your current passcode (and your 2FA code, if you have
+two-factor enabled) through the same brute-force guards as signing in — it
+doesn't mint a new session, so your original sign-in's expiry is untouched.
+The lock isn't offered at all under `AUTH_MODE=none`: with no credential to
+lock behind, there would be nothing to unlock with.
+
+Two settings control it, both in Settings ▸ Security ▸ Timeouts and both
+Plane 2 (see [Configuration](Configuration)):
+
+| Setting | Environment default | Meaning |
+|---|---|---|
+| Auto-lock after | `AUTO_LOCK_MINUTES` (`0` = never) | Idle minutes before the client locks itself |
+| Session expires after | `SESSION_TTL_HOURS` (`720` = 30 days) | How long a sign-in lasts before you must sign in again |
+
+## Trusted proxies
+
+`X-Forwarded-For` is a header the client *starts* and each proxy in front of
+your instance *appends to* — so the address the client wrote is always the
+**leftmost** entry, and the address your nearest proxy actually observed is
+the **rightmost**. SkimMail reads it from the right, walking left, and stops
+at the first hop that isn't recognised as one of your own proxies. That
+matters because a client can put anything at all in the header — an earlier
+version of this code trusted the leftmost entry, which meant an attacker
+could set a fresh `X-Forwarded-For` on every request and land on a new
+rate-limit bucket every time, defeating the login lockout and the per-IP
+limiter, and writing whatever address they liked into the audit log.
+
+Two settings control it:
+
+- **`TRUST_PROXY`** (Plane 1, `trust_proxy`) — off by default. With it off,
+  `X-Forwarded-For` is ignored entirely and the direct TCP peer is the
+  client's address, full stop.
+- **`TRUSTED_PROXIES`** — a comma-separated CIDR list of hops that count as
+  *your* infrastructure rather than the client. Left empty, loopback and
+  private-range addresses are assumed to be proxies (a sidecar or a same-host
+  nginx), which is the right default for the common case and wrong for
+  nothing else.
+
+**The consequence of getting this wrong runs in both directions.** Turning on
+`TRUST_PROXY` only makes sense when SkimMail itself is **not** directly
+reachable by anyone except your real reverse proxy — the code has no way to
+tell "this connection came through my proxy" from "this connection is a
+stranger pretending to be my proxy" except by checking where it actually came
+from. Concretely:
+
+- If your reverse proxy sits at a **public** address (a CDN edge, a tunnel
+  exit) and you leave `TRUSTED_PROXIES` empty, SkimMail won't recognise it as
+  a proxy at all, and the address it resolves for rate-limiting, lockout and
+  the audit log will be wrong.
+- If SkimMail's own port is reachable by anyone **other than** your proxy —
+  or if you set `TRUSTED_PROXIES` too broadly — an attacker who can reach
+  that port directly can hand-write their own `X-Forwarded-For` and have
+  SkimMail believe whatever address they choose, which is exactly the
+  spoofing hole the read-from-the-right fix closed for the default case.
+
+The rule in one sentence: only turn `TRUST_PROXY` on when the port is
+otherwise unreachable except through your real proxy, and set
+`TRUSTED_PROXIES` to that proxy's actual address whenever it isn't already
+loopback or a private range.
+
+## Encryption at rest
+
+SkimMail encrypts data at rest in **two independent layers**, and they cover
+different things. Knowing which layer a setting belongs to tells you exactly
+what it does and doesn't protect — and there is one thing worth stating
+without qualification: **SkimMail does not encrypt your mail at rest.**
+
+| Layer | Covers | How |
+|---|---|---|
+| **1 — Secret wrap** | Account credentials, OAuth tokens, TOTP secrets, proxy/tunnel secrets, the S3 backup secret key | Always AES-256-GCM, under a 32-byte master key. `KEY_PROVIDER` decides how *that key* is stored. |
+| **2 — Content** | Message subjects, senders/recipients, **bodies** (`DATA_DIR/blobs/`), the `skimmail.db` file, the full-text search index | **Not encrypted by SkimMail.** Encrypt the volume underneath instead. |
+
+### Layer 1 — `KEY_PROVIDER`
+
+- **`file`** (default) — the master key is 32 raw bytes at
+  `DATA_DIR/master.key`, mode `0600`. Protection is filesystem permissions
+  only: anyone who copies `DATA_DIR` has the key *and* the ciphertext side by
+  side, and can decrypt every stored credential. Safe only when the volume
+  itself is encrypted (Layer 2).
+- **`passphrase`** (recommended) — the master key is generated once and then
+  stored **wrapped** in `DATA_DIR/keyring.json`, encrypted with a
+  key-encryption-key derived (Argon2id) from a separate unlock secret that
+  lives outside the data directory. A copied `DATA_DIR` is then useless
+  without that secret. It is deliberately **not** your login password — sync
+  keeps running unattended across restarts, which needs a secret the
+  background process can read on its own. Rotate it any time with `skimmail
+  rekey`, which re-wraps the same key without re-encrypting any data.
+
+Combining `passphrase` with an encrypted volume means a stolen disk or backup
+exposes neither your credentials nor your mail. `file` on a plain,
+unencrypted volume — the zero-config default — exposes both.
+
+### Layer 2 — mail content
+
+Message bodies, headers and the search index are **plaintext** on disk, by
+design: encrypting them in-app would break the pure-Go build and full-text
+search. The documented mitigation is to **encrypt the volume**, not the
+content — LUKS/dm-crypt or an encrypted ZFS dataset under `DATA_DIR`,
+encrypted cloud disks (EBS, GCP/Azure disk encryption) under a container's
+volume, or S3 server-side encryption (SSE-S3/SSE-KMS) if your blob backend is
+S3. Any of these covers the database file, the cached bodies, and the
+plaintext-key file together, at the storage layer rather than inside the app.
+
+**What a stolen `DATA_DIR` exposes:**
+
+| Setup | Credentials / tokens | Mail content |
+|---|---|---|
+| `file` + plain volume (default) | exposed | exposed |
+| `passphrase` + plain volume | protected | still exposed |
+| `file` + encrypted volume | protected (by the volume) | protected (by the volume) |
+| `passphrase` + encrypted volume | protected twice over | protected |
+
+## What this does not cover
+
+- **Per-user access control exists as of 1.10.0.** Every account, group,
+  message, attachment and sender flag belongs to exactly one user, enforced in
+  the data layer rather than the interface, and a request across that boundary
+  is answered "not found" rather than "forbidden" — because refusing a
+  specific row confirms it exists. Roles are `owner`, `operator` and `viewer`;
+  the boundary between them is a single authorization step in the middleware,
+  so a route cannot be added without deciding who may call it. On any version
+  BEFORE 1.10.0 a second sign-in was a second administrator, not a separate
+  mailbox owner. Full detail, including the role table and the `skimmail user`
+  command: **[Users and roles](Users-and-roles)**.
+- **A rooted, running host is out of scope for every mechanism above.** The
+  claim code, the screen lock, and both encryption layers all assume the
+  attacker doesn't already have that level of access to the live process.
+
+---
+
+SkimMail · skimmail@base101.app · 2026-09-10 · commit `8ceb7c4`

@@ -1,0 +1,141 @@
+[English](Home) · [Tiếng Việt](Home-vi) · **中文**
+
+# SkimMail
+
+**一次浏览你所有的收件箱。** SkimMail 是一个轻量、自托管、以*阅读优先*
+（read-first）为原则的多账户邮件阅读器：IMAP 内核，支持 Gmail 与 Outlook 的
+OAuth，打包成单个内嵌 React 界面的 Go 可执行文件。SQLite 已内置，因此一套可用的
+安装不需要数据库服务器、不需要消息队列，也不需要任何外部服务。
+
+> **当前版本：1.9.1**（2026-09-09）· Linux 与 macOS，amd64 与 arm64 ·
+> Community Edition 免费。
+
+---
+
+## 从这里开始
+
+| 如果你想…… | 请看 |
+|---|---|
+| 在十分钟内跑起来 | **[Installation](Installation-zh)** |
+| 指向你自己的域名、配置 OAuth、修改登录方式 | **[Configuration](Configuration-zh)** |
+| 弄清某个功能到底做什么 | 下方的 **功能页** |
+| 备份、看日志、升级、安装插件 | **[Operations](Operations-zh)** |
+| 给别人一个登录账号，或者收回一个 | **[用户与角色](Users-and-roles-zh)** |
+| 在暴露到公网之前加固 | **[Security](Security-zh)** |
+| 修复出问题的地方 | **[Troubleshooting](Troubleshooting-zh)** · **[FAQ](FAQ-zh)** |
+
+从零到一个能用的收件箱，最快的路径：
+
+```bash
+curl -fsSLO https://lyquyduong.github.io/skimmail/docker-compose.yml
+docker compose up -d
+# 然后打开 http://localhost:8080
+```
+
+首次启动时，SkimMail 会打印一个**一次性 claim code**。你需要它来创建第一个账户；
+正是它能阻止陌生人抢在你之前接管这套实例 —— 参见 [Security](Security-zh)。
+
+---
+
+## SkimMail 能做什么
+
+**同时读取来自各处的邮件**
+
+- **多账户 IMAP** —— 任意服务器，只需主机、端口和一个应用专用密码。
+- **Gmail 与 Outlook 的 OAuth**（IMAP 上的 XOAUTH2）。可选，并且使用**你自己的**
+  Google 或 Azure 应用凭据 —— SkimMail 没有共享应用，也不会回连任何厂商。
+- **统一收件箱**，含轻量会话线索与三栏布局。阅读窗格运行在沙箱中：HTML 会被净化，
+  远程图片在你允许之前一律拦截。
+- **账户分组** —— 可命名、可着色，让十几个邮箱依然清晰。
+- **实时收信** —— IMAP IDLE 通过 WebSocket 推送到浏览器，并以轮询作为兜底。无论
+  浏览器是否打开，后端都持续同步。
+- **两级搜索** —— 本地 SQLite FTS5 索引，并在本地索引无法回答时可选回退到服务端
+  搜索。
+
+**快速处理完它们**
+
+- 稍后提醒（snooze）、置顶、分栏收件箱、多选批量操作、VIP 与静音发件人，以及
+  一键退订（RFC 8058）。
+- 全程键盘优先，另有专注／分拣模式和命令面板（<kbd>⌘K</kbd>）。
+- 可作为 **PWA** 安装，并支持浏览器 **Web Push**，只推送你真正在意的邮件。
+- 界面支持 **English、Tiếng Việt 与中文**，深色与浅色主题。
+
+**像基础设施一样运维**
+
+- **规则与信号** —— 匹配邮件后打标签、通知你，或调用 webhook。渠道包括 Telegram、
+  Slack、Discord、Teams 和 Google Chat。
+- **按账户出口（egress）** —— 让每个账户的 IMAP 流量分别走 SOCKS5/HTTP 代理、内嵌的
+  WireGuard 隧道，或你自行部署的 serverless relay。出口是**失败即关闭**的：所选
+  通道不通时，该账户会被标记为 degraded 并停止同步，而不会悄悄从你的家庭 IP 泄漏
+  出去。
+- **同步健康度** —— 一块看板显示哪些账户落后，并在反复失败时自动停止并告警。
+- **备份与恢复** —— 加密归档，按计划执行，可写入本地目录或任意兼容 S3 的存储桶。
+- **自我升级** —— 基于已签名的发行版（minisign + SHA-256）；若用软件包安装，则用
+  `apt upgrade`。
+- **插件按需安装** —— Cloudflare Tunnel、Tailscale 以及 WireGuard 引擎，使基础
+  可执行文件保持精简。
+
+---
+
+## SkimMail 刻意不做的事
+
+先了解边界，能替你省下一整轮评估。
+
+- **它不发送邮件。** SkimMail 是阅读器。没有写信窗口，没有 SMTP，也没有需要操心的
+  投递性问题。这是设计决策，不是等待填补的空缺。
+- **按用户的访问控制已在 1.10.0 实现。** 在 `AUTH_MODE=users` 下，每个账号只拥有
+  并看到自己的邮箱，角色为 `owner`、`operator` 或 `viewer`，用 `skimmail user add`
+  创建。1.10.0 之前，各自独立的登录看到的仍是同一套实例，所以不要在更旧的版本上
+  运行共享实例。
+- **1.9.1 中 AI 功能与 Storage 设置页处于隐藏状态。** 代码就在可执行文件里，但界面
+  被关闭了。本版本你无法使用它们，在它们开启之前，wiki 也不会记录它们。
+- **它目前不是 source-available 项目。** SkimMail 采用 **Business Source License
+  1.1** 授权，以编译后的二进制形式分发，并将在 **2030 年 7 月 23 日之后转为
+  AGPL-3.0-or-later**。
+
+---
+
+## 版本（Edition）
+
+Community Edition 免费，且无需授权密钥。付费层级只是提高上限；软件本身没有任何
+区别，而且**任何层级都不会删除你的数据** —— 超出上限只会阻止*新建*账户、连接或
+分组。
+
+| | 账户 | 登录账号 | 出口连接 | 分组 | 存储 |
+|---|---|---|---|---|---|
+| **Community** —— 免费 | 10 | 1 | 3 | 2 | 5 GB |
+| **Sponsor** | 25 | 3 | 5 | 5 | 15 GB |
+| **Pro** —— 付费 | 无限 | 无限 | 无限 | 无限 | 无限 |
+
+"登录账号"指 `users` 表中的行，也就是 `AUTH_MODE=users`。Community 是一个人；
+Sponsor 的 3 是能让 owner、operator 与 viewer 同时存在的最小数目。passphrase 与
+`none` 模式没有任何行——那里的所有者是隐式的——因此显示为 0 / 1。
+
+Pro 还包含未来对托管式 **AI Triage** 服务的访问权 —— 该服务不在本版本中。
+
+---
+
+## 全部页面
+
+**入门** —— [Installation](Installation-zh) · [Configuration](Configuration-zh)
+
+**参考** —— [用户与角色](Users-and-roles-zh) · [Security](Security-zh) · [Operations](Operations-zh) ·
+[Troubleshooting](Troubleshooting-zh) · [FAQ](FAQ-zh)
+
+**功能** —— 每个功能一页；哪些已写、哪些仍缺，记录在源码仓库的
+`docs/wiki/_index.yml` 中。
+
+---
+
+## 其他去处
+
+- **下载与发行说明** —— [GitHub Releases](https://github.com/lyquyduong/skimmail/releases)
+- **apt 仓库** —— `https://lyquyduong.github.io/skimmail/apt`
+- **容器镜像** —— `ghcr.io/lyquyduong/skimmail`
+- **报告安全漏洞** —— 见仓库中的 `SECURITY.md`。请勿为安全问题公开提交 issue。
+- **许可、层级与商标** —— `LICENSE`、`COMMERCIAL-TERMS.md`、`TRADEMARK.md`、
+  `PRIVACY.md`
+
+---
+
+SkimMail · skimmail@base101.app · 2026-09-10 · commit `7580c1a`

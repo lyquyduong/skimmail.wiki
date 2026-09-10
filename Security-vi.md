@@ -1,0 +1,211 @@
+[English](Security) · **Tiếng Việt** · [中文](Security-zh)
+
+# Security
+
+Trang này nói cụ thể về bốn cơ chế — claim code lần đầu, screen lock, trusted
+proxy, và encryption at rest — và cố tình thẳng thắn về những gì mỗi cơ chế
+**không** che chắn. Muốn xem toàn bộ tư thế bảo mật (header, rate-limit,
+audit log, chặn SSRF), xem `SECURITY.md` trong repo; muốn báo lỗ hổng bảo
+mật, làm theo hướng dẫn trong file đó thay vì mở issue công khai.
+
+**Mô hình mối đe doạ, nói thẳng.** Các cơ chế này chống lại kẻ tấn công tiếp
+cận instance của bạn qua mạng, hoặc lấy được một bản sao file của bạn — ổ
+đĩa bị lấy, một bản backup, một `DATA_DIR` bị lộ. Chúng **không** chống lại
+kẻ đã có quyền root trên máy trong lúc máy đang chạy: kẻ đó đọc được process
+memory, kể cả unlock secret đang được dùng.
+
+## Claim code
+
+Trước khi có ai đăng nhập, màn hình đăng nhập của SkimMail nếu không có gì
+chặn sẽ tạo credential cho *bất kỳ ai tới trước* — passphrase hay tài khoản
+đầu tiên được tạo bởi request đầu tiên hỏi tới nó. Trên một mạng có quy mô
+bất kỳ, đó là một cuộc đua giữa bạn và bất kỳ ai khác có thể chạm tới port
+đó, trong khoảng thời gian từ "container đã khởi động" tới "bạn ngồi xuống
+và mở trình duyệt".
+
+Từ **1.9.0**, một instance mới in ra một **claim code** dùng một lần
+(`SKIM-XXXX-XXXX-XXXX`) vào log ở lần khởi động đầu tiên và từ chối tạo
+credential đầu tiên nếu thiếu nó. Chỉ hash SHA-256 của code được lưu lại —
+không lưu plaintext — nên một khi đã in ra, bản ghi duy nhất còn lại là bất
+cứ thứ gì đã bắt được dòng log đó. Điều này cũng có nghĩa **SkimMail không
+bao giờ hiện lại code đó cho bạn được nữa**: không có tính năng "hiện lại",
+cố tình như vậy, và `claim-code --show` chỉ tồn tại để giải thích điều đó và
+trỏ bạn sang `--rotate`.
+
+Đọc code (xem [Installation](Installation-vi) để biết lệnh chính xác theo
+từng cách cài):
+
+```bash
+sudo journalctl -u skimmail | grep 'claim code'   # apt — bắt buộc sudo
+docker logs skimmail 2>&1 | grep 'claim code'     # Docker
+```
+
+Mất code, hoặc log đã xoay vòng qua mất rồi? Tạo một code mới — code cũ ngừng
+dùng được ngay khi bạn làm việc này:
+
+```bash
+sudo -u skimmail skimmail --data-dir /var/lib/skimmail claim-code --rotate
+```
+
+Restore một backup lên một instance quay lại trạng thái setup lần đầu (một
+bản không có credential nào, hoặc restore lên một target hoàn toàn mới) sẽ
+tự động tạo và in ra một code mới — một code đã dùng hết không bao giờ được
+xem là "đã claim" theo kiểu một bản release cũ từng làm, điều mà nếu còn thì
+sẽ để *bất kỳ ai* tạo tài khoản admin trong khoảng thời gian đó.
+
+Trên một mạng thật sự kín — nơi không ai không đáng tin có thể chạm tới port
+trước bạn — bạn có thể bỏ qua hẳn cổng này bằng `SKIMMAIL_SKIP_CLAIM=1`. Làm
+điều này một cách có chủ đích: nó gỡ bỏ biện pháp kiểm soát duy nhất đứng
+giữa "container đã khởi động" và "instance thuộc về bất kỳ ai hỏi trước".
+
+## Screen lock
+
+Screen lock khi rảnh (idle) là một ranh giới truy cập thật, không phải một
+lớp vẽ đè lên app. Trước **1.9.0**, lock được vẽ hoàn toàn ở trình duyệt:
+session bên dưới vẫn hợp lệ hoàn toàn suốt thời gian đó, nên API vẫn trả lời
+bình thường, và reload tab đang khoá làm lock biến mất trong khi dữ liệu vẫn
+còn trên màn hình.
+
+Từ 1.9.0, khoá một session là việc **server** làm. Một session đang khoá:
+
+- vẫn giữ danh tính (vẫn là *bạn*, vẫn đang đăng nhập) nhưng mất khả năng
+  với tới: mọi route API trả về `423 Locked`, trừ vài route mà chính màn
+  hình khoá cần dùng (`/api/auth/unlock`, `/api/auth/logout`,
+  `/api/auth/me`, `/api/server-info`);
+- **sống sót qua một lần reload** — không có state phía client để mất, vì
+  chính server là thứ đang thực thi việc khoá;
+- **không** làm ngừng thư của bạn. Sync nền vẫn chạy và thư mới vẫn tới
+  trong khi session đang khoá — lock là ranh giới cho người ngồi trước bàn
+  phím, không phải nút tạm dừng cho service.
+
+Unlock sẽ xác thực lại passcode hiện tại của bạn (và mã 2FA, nếu bạn đã bật
+two-factor) qua cùng cơ chế chống brute-force như lúc đăng nhập — nó không
+tạo session mới, nên thời hạn của lần đăng nhập gốc không đổi. Lock không
+hề được cung cấp dưới `AUTH_MODE=none`: không có credential để khoá đằng
+sau, thì cũng chẳng có gì để unlock.
+
+Hai setting điều khiển việc này, đều ở Settings ▸ Security ▸ Timeouts và đều
+thuộc Plane 2 (xem [Configuration](Configuration-vi)):
+
+| Setting | Mặc định từ environment | Ý nghĩa |
+|---|---|---|
+| Auto-lock after | `AUTO_LOCK_MINUTES` (`0` = không bao giờ) | Số phút không hoạt động trước khi client tự khoá |
+| Session expires after | `SESSION_TTL_HOURS` (`720` = 30 ngày) | Một lần đăng nhập kéo dài bao lâu trước khi phải đăng nhập lại |
+
+## Trusted proxy
+
+`X-Forwarded-For` là một header mà client *bắt đầu viết* và mỗi proxy đứng
+trước instance của bạn *nối thêm vào* — nên địa chỉ client viết luôn nằm ở
+vị trí **trái nhất**, còn địa chỉ mà proxy gần bạn nhất thực sự quan sát
+được nằm ở vị trí **phải nhất**. SkimMail đọc header này từ phải sang trái,
+dừng lại ở hop đầu tiên không được công nhận là proxy của chính bạn. Điều
+này quan trọng vì client có thể viết bất cứ gì vào header đó — một phiên bản
+code cũ hơn từng tin vào entry trái nhất, nghĩa là kẻ tấn công có thể đặt
+một `X-Forwarded-For` mới ở mỗi request và rơi vào một rate-limit bucket mới
+mỗi lần, vô hiệu hoá cả login lockout lẫn per-IP limiter, và ghi vào audit
+log bất kỳ địa chỉ nào chúng muốn.
+
+Hai setting điều khiển việc này:
+
+- **`TRUST_PROXY`** (Plane 1, `trust_proxy`) — mặc định tắt. Khi tắt,
+  `X-Forwarded-For` bị bỏ qua hoàn toàn và địa chỉ TCP peer trực tiếp chính
+  là địa chỉ của client, hết.
+- **`TRUSTED_PROXIES`** — danh sách CIDR (cách nhau bằng dấu phẩy) gồm các
+  hop được tính là hạ tầng *của bạn* chứ không phải client. Để trống, các
+  địa chỉ loopback và private được coi là proxy (một sidecar hay một nginx
+  cùng host), đúng cho trường hợp phổ biến và không sai cho trường hợp nào
+  khác.
+
+**Hậu quả của việc cấu hình sai chạy theo cả hai chiều.** Bật `TRUST_PROXY`
+chỉ có ý nghĩa khi bản thân SkimMail **không** thể chạm tới trực tiếp bởi
+bất kỳ ai ngoài reverse proxy thật của bạn — code không có cách nào phân
+biệt "kết nối này đi qua proxy của tôi" với "kết nối này là kẻ lạ giả làm
+proxy của tôi", ngoại trừ kiểm tra nó thực sự đến từ đâu. Cụ thể:
+
+- Nếu reverse proxy của bạn đứng ở một địa chỉ **public** (một CDN edge, một
+  tunnel exit) và bạn để `TRUSTED_PROXIES` trống, SkimMail sẽ không nhận ra
+  nó là proxy chút nào, và địa chỉ được dùng để rate-limit, lockout và audit
+  log sẽ sai.
+- Nếu port của SkimMail có thể chạm tới bởi bất kỳ ai **khác** ngoài proxy
+  của bạn — hoặc nếu bạn đặt `TRUSTED_PROXIES` quá rộng — một kẻ tấn công
+  chạm được thẳng vào port đó có thể tự viết `X-Forwarded-For` của riêng
+  chúng và khiến SkimMail tin vào bất kỳ địa chỉ nào chúng chọn, đúng là lỗ
+  hổng giả mạo mà cách đọc-từ-phải-sang-trái đã vá cho trường hợp mặc định.
+
+Quy tắc gói trong một câu: chỉ bật `TRUST_PROXY` khi port không thể chạm tới
+bằng cách nào khác ngoài qua proxy thật của bạn, và đặt `TRUSTED_PROXIES`
+đúng bằng địa chỉ thật của proxy đó bất cứ khi nào nó không phải sẵn là
+loopback hay một dải private.
+
+## Encryption at rest
+
+SkimMail mã hoá dữ liệu at-rest theo **hai lớp độc lập**, và chúng che chắn
+những thứ khác nhau. Biết một setting thuộc lớp nào cho bạn biết chính xác
+nó bảo vệ gì và không bảo vệ gì — và có một điều đáng nói thẳng không cần dè
+dặt: **SkimMail không mã hoá thư của bạn at-rest.**
+
+| Lớp | Che chắn | Cách làm |
+|---|---|---|
+| **1 — Bọc secret** | Credential tài khoản, OAuth token, TOTP secret, secret của proxy/tunnel, secret key của S3 dùng cho backup | Luôn AES-256-GCM, dưới một master key 32 byte. `KEY_PROVIDER` quyết định *chính key đó* được lưu ra sao. |
+| **2 — Nội dung** | Subject thư, người gửi/nhận, **nội dung thư** (`DATA_DIR/blobs/`), file `skimmail.db`, chỉ mục tìm kiếm full-text | **SkimMail không mã hoá.** Hãy mã hoá volume bên dưới thay vào đó. |
+
+### Lớp 1 — `KEY_PROVIDER`
+
+- **`file`** (mặc định) — master key là 32 byte thô tại `DATA_DIR/master.key`,
+  quyền `0600`. Bảo vệ chỉ dựa vào quyền hệ thống file: ai copy được
+  `DATA_DIR` là có cả key *lẫn* ciphertext cạnh nhau, giải mã được mọi
+  credential đã lưu. Chỉ an toàn khi bản thân volume đã được mã hoá (Lớp 2).
+- **`passphrase`** (khuyến nghị) — master key được sinh một lần rồi lưu ở
+  dạng **đã bọc** trong `DATA_DIR/keyring.json`, mã hoá bằng một
+  key-encryption-key dẫn xuất (Argon2id) từ một unlock secret riêng, nằm
+  ngoài data directory. Một `DATA_DIR` bị copy khi đó vô dụng nếu thiếu
+  secret này. Nó cố tình **không phải** mật khẩu đăng nhập của bạn — sync
+  vẫn chạy không cần người trông coi qua các lần restart, nên cần một secret
+  mà tiến trình nền tự đọc được. Đổi secret bất cứ lúc nào bằng `skimmail
+  rekey`, lệnh này chỉ bọc lại cùng một key mà không mã hoá lại bất kỳ dữ
+  liệu nào.
+
+Kết hợp `passphrase` với một volume đã mã hoá nghĩa là một ổ đĩa hay backup
+bị lấy trộm không lộ cả credential lẫn thư của bạn. `file` trên một volume
+chưa mã hoá — mặc định zero-config — lộ cả hai.
+
+### Lớp 2 — nội dung thư
+
+Nội dung thư, header và chỉ mục tìm kiếm là **plaintext** trên đĩa, cố tình
+như vậy: mã hoá chúng trong app sẽ phá vỡ bản build pure-Go và tìm kiếm
+full-text. Biện pháp giảm thiểu được ghi nhận là **mã hoá volume**, không
+phải mã hoá nội dung — LUKS/dm-crypt hoặc một ZFS dataset đã mã hoá bên dưới
+`DATA_DIR`, ổ đĩa cloud đã mã hoá (EBS, disk encryption của GCP/Azure) bên
+dưới volume của container, hoặc S3 server-side encryption (SSE-S3/SSE-KMS)
+nếu blob backend của bạn là S3. Bất kỳ cách nào trong số này che chắn cùng
+lúc file database, nội dung thư đã cache, và file chứa key thô, ở tầng lưu
+trữ chứ không phải bên trong app.
+
+**Một `DATA_DIR` bị lấy trộm sẽ lộ ra gì:**
+
+| Cấu hình | Credential / token | Nội dung thư |
+|---|---|---|
+| `file` + volume chưa mã hoá (mặc định) | lộ | lộ |
+| `passphrase` + volume chưa mã hoá | được bảo vệ | vẫn lộ |
+| `file` + volume đã mã hoá | được bảo vệ (nhờ volume) | được bảo vệ (nhờ volume) |
+| `passphrase` + volume đã mã hoá | được bảo vệ hai lớp | được bảo vệ |
+
+## Những gì trang này không che chắn
+
+- **Phân quyền theo từng user đã có từ 1.10.0.** Mỗi account, group, thư,
+  attachment và cờ người gửi thuộc về đúng một user, và điều đó được thực thi
+  ở tầng dữ liệu chứ không phải ở giao diện; yêu cầu vượt ranh giới nhận lại
+  "không tìm thấy" chứ không phải "không có quyền" — vì từ chối một dòng cụ
+  thể chính là xác nhận dòng đó tồn tại. Vai trò gồm `owner`, `operator` và
+  `viewer`; ranh giới giữa chúng là một bước phân quyền duy nhất trong
+  middleware, nên không thể thêm route mà quên quyết định ai được gọi. Trên
+  mọi bản TRƯỚC 1.10.0, một "user" thứ hai là một admin thứ hai chứ không
+  phải chủ sở hữu một hộp thư riêng. Chi tiết đầy đủ, gồm bảng vai trò và lệnh
+  `skimmail user`: **[Người dùng và phân quyền](Users-and-roles-vi)**.
+- **Một host đã bị root và đang chạy nằm ngoài phạm vi của mọi cơ chế ở
+  trên.** Claim code, screen lock, và cả hai lớp encryption đều giả định
+  kẻ tấn công chưa có sẵn mức truy cập đó vào tiến trình đang sống.
+
+---
+
+SkimMail · skimmail@base101.app · 2026-09-10 · commit `8ceb7c4`

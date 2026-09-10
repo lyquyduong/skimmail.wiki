@@ -1,0 +1,281 @@
+**English** · [Tiếng Việt](Users-and-roles-vi) · [中文](Users-and-roles-zh)
+
+# Users and roles
+
+Since **1.10.0**, `AUTH_MODE=users` means what it says: each account owns its
+own mailboxes and cannot see anyone else's.
+
+That is worth stating bluntly because it was not true before. On **1.9.1 and
+earlier**, `AUTH_MODE=users` gave you separate sign-ins over a single shared
+instance — a second person could read every mailbox, delete any account and
+download the audit log. If you are running an older version with more than one
+sign-in, treat every user as a full administrator until you upgrade.
+
+Everything on this page is done from a shell on the host. There is no Users
+screen; that belongs to a later release. The reasoning is that a permission
+model should be exercised before it gets a UI, and host access is already the
+right bar for creating accounts.
+
+## Do you need any of this?
+
+Only if you run `AUTH_MODE=users`.
+
+| Mode | Who exists |
+|---|---|
+| `passphrase` (default) | One implicit owner. One shared passphrase. No rows in the users table, nothing to manage. |
+| `none` | No authentication at all. Everyone is the owner. |
+| `users` | Named accounts with roles — this page. |
+
+Switch an existing instance with `skimmail config set auth.mode users`. See
+[Configuration](Configuration) for the three configuration planes and which
+settings the environment can lock.
+
+> **Upgrading with 2FA already enrolled?** Read the 2FA note under
+> [Gotchas](#gotchas) before you upgrade. It is a fix, but it can surprise you.
+
+## The three roles
+
+| | `owner` | `operator` | `viewer` |
+|---|---|---|---|
+| Read their own mail | ✅ | ✅ | ✅ |
+| Own session, passcode, 2FA, push devices | ✅ | ✅ | ✅ |
+| Add / edit accounts, run a sync, re-authenticate | ✅ | ✅ | — |
+| Act on mail: flag, archive, move, delete, snooze, bulk | ✅ | ✅ | — |
+| Groups, rules, notification channels, sender flags | ✅ | ✅ | — |
+| Egress: create and assign proxies, WireGuard, relay | ✅ | ✅ | — |
+| Watch the live log | ✅ | ✅ | — |
+| Instance configuration (`BASE_URL`, OAuth apps, auth mode) | ✅ | — | — |
+| Backup, restore, storage engine, database migration | ✅ | — | — |
+| Plugins: install, update, uninstall | ✅ | — | — |
+| Licence, updates, remote access (tunnels) | ✅ | — | — |
+| Audit log, security settings, log download and truncate | ✅ | — | — |
+| **Delete an account** (destroys the mail cached under it) | ✅ | — | — |
+
+The line between `owner` and `operator` is "run the instance, without the
+power to destroy or reconfigure it". An operator keeps the mail flowing;
+everything with a blast radius, and everything you would use to investigate an
+operator, stays with the owner.
+
+Two consequences that surprise people:
+
+- **`operator` can watch the log but not download it.** A live tail is how you
+  diagnose a failing sync. A whole log file is a different shape of thing to
+  hand out, and truncating one destroys evidence.
+- **`operator` cannot delete an account.** Deleting one deletes every message
+  cached under it. An operator who needs a mailbox to stop can turn its sync
+  off instead.
+
+Roles are **instance-wide**, not per-mailbox. In 1.10.0 an account has exactly
+one owner; sharing a single mailbox between two people is not modelled.
+
+## The first user
+
+You do not create the first user with this command. In `users` mode, the very
+first sign-in creates the first account and makes it the `owner` — the same
+first-run flow as any other mode, gated by the
+[claim code](Security#the-claim-code).
+
+If you switched an existing `passphrase` instance to `users` mode, the upgrade
+assigns all existing mail, groups, senders and devices to that owner. Nothing
+moves between people and nothing is lost.
+
+## The command
+
+```
+skimmail --data-dir <path> user <command>
+```
+
+`--data-dir` is not optional in practice. The binary **does not read**
+`/etc/default/skimmail` — that file is systemd's `EnvironmentFile`, read by
+systemd and not by SkimMail — so a bare `skimmail user list` resolves its data
+directory to `./data` relative to your shell and will not find your instance.
+The packaged path is `/var/lib/skimmail`.
+
+```bash
+sudo -u skimmail skimmail --data-dir /var/lib/skimmail user list
+```
+
+For Docker, run it inside the container with the data directory the container
+uses:
+
+```bash
+docker compose exec skimmail skimmail --data-dir /data user list
+```
+
+### `list`
+
+```bash
+skimmail --data-dir /var/lib/skimmail user list
+```
+
+```
+ID  USERNAME  ROLE      ACCOUNTS  CREATED
+1   alice     owner     4         2026-09-10
+2   bob       operator  0         2026-09-10
+```
+
+`ACCOUNTS` is how many mailboxes that person owns — the number that decides
+whether they can be deleted without leaving mail behind. An instance in
+`passphrase` or `none` mode prints `(no users …)`, which is correct: the owner
+there is implicit and has no row.
+
+### `add`
+
+```bash
+skimmail --data-dir /var/lib/skimmail user add bob --role operator
+```
+
+The default role is `viewer`, deliberately: the least surprising thing a new
+account can do is read.
+
+A new user starts owning **no mailboxes**, and cannot see anybody else's. Add
+accounts while signed in as them.
+
+### `passwd`
+
+```bash
+skimmail --data-dir /var/lib/skimmail user passwd bob
+```
+
+Existing sessions keep working. Changing a password is not the same act as
+revoking access, and treating it as one would sign somebody out of the machine
+they are sitting at because they rotated a credential. To end their sessions,
+delete the user or have them sign out.
+
+### `role`
+
+```bash
+skimmail --data-dir /var/lib/skimmail user role bob viewer
+```
+
+**Takes effect at their next sign-in.** A session carries the role it was
+minted with. If you need a demotion to apply immediately, change it and then
+end their session.
+
+Demoting the only `owner` is refused: an instance with users but no owner
+cannot change its own configuration, install a plugin or restore a backup, and
+the only way back is a shell on the host.
+
+### `rename`
+
+```bash
+skimmail --data-dir /var/lib/skimmail user rename alcie alice
+```
+
+Changes only the name used to sign in. Password, role and mailboxes are
+untouched, and nobody is signed out.
+
+This exists because of the tier limits below. On Community Edition — one
+sign-in — a name mistyped at first login could otherwise not be corrected:
+adding the right one hits the limit and deleting the wrong one takes the mail
+with it.
+
+### `delete`
+
+```bash
+skimmail --data-dir /var/lib/skimmail user delete bob
+skimmail --data-dir /var/lib/skimmail user delete bob --reassign-to alice
+```
+
+Deleting someone who still owns mailboxes is **refused** unless you say where
+those mailboxes should go. An orphaned account would keep syncing — it still
+has credentials, and the sync daemon runs outside any user's scope — while
+being invisible to every person who could manage it. Mail arriving into a
+mailbox nobody can open is worse than either outcome you actually wanted.
+
+`--reassign-to` moves **everything user-owned** together: accounts, groups,
+sender flags, push devices and the undo log. Handing over the mailboxes while
+losing the organisation around them would be a half-migration.
+
+Two guards:
+
+- Removing the only `owner` **while other users remain** is refused — same
+  reason as demotion.
+- Removing the **very last user** is allowed. The users table goes empty,
+  which is exactly the state the instance bootstrapped from: the next sign-in
+  creates the first administrator again.
+
+## How many sign-ins your tier allows
+
+| Tier | Sign-ins |
+|---|---|
+| Community — free | **1** |
+| Sponsor | **3** |
+| Pro | unlimited |
+
+Community Edition is one person, which is what it has always effectively been.
+Sponsor's three is the smallest number at which the role model means anything:
+an owner, an operator and a viewer can all exist at once.
+
+The count is shown in **Settings ▸ License** beside accounts, connections and
+storage. In `passphrase` and `none` mode it reads **0 of 1** — the owner there
+is implicit and has no row, so nothing is being consumed.
+
+**The limit gates creation only.** An instance that is over it — an expired
+licence, a restored backup — keeps every user it has and every mailbox they
+own; it simply cannot add another until one is removed or a licence is
+applied. Nothing is ever locked away because a licence lapsed. Restoring a
+backup is never refused for being over a limit either: recovery is not the
+moment to enforce commercial terms.
+
+## Passwords are never a command-line argument
+
+`skimmail user add` and `passwd` read the password from the terminal with echo
+off, or from standard input when stdin is not a terminal:
+
+```bash
+echo 'correct horse battery staple' \
+  | skimmail --data-dir /var/lib/skimmail user add bob --role operator
+```
+
+There is deliberately no `--password` flag. A password in `argv` is visible in
+`ps` to every other user on the machine and lands in your shell history —
+a worse leak than the one this whole feature exists to close.
+
+Echo is suppressed with `stty`. If `stty` is unavailable, SkimMail says so and
+what you type is visible; it does not pretend otherwise.
+
+## What a viewer actually cannot reach
+
+Two things worth knowing when you test this:
+
+- **Crossing a user boundary returns "not found", never "forbidden".** Asking
+  for somebody else's message gets the same answer as asking for a message
+  that does not exist. Refusing a *specific* row would confirm that row
+  exists, which is the same information leak one level up.
+- **The boundary is enforced in the server, not in the interface.** Settings
+  hides the tabs a role cannot use, but hiding is cosmetic — the API answers
+  403 whether or not the button was drawn.
+
+## Gotchas
+
+**2FA may start prompting again after upgrading to 1.10.0.** If you had run
+`skimmail config set auth.mode users` on an instance that already had 2FA
+enrolled, the enrolment was written under one identity and read back under
+another, so the second factor quietly stopped being required. Upgrading
+repairs that link. It is a fix, not a regression — but check you still have
+your authenticator or your recovery codes **before** you upgrade.
+
+**A role change does not apply to a session already open.** See
+[`role`](#role) above.
+
+**`skimmail user` needs the instance's data directory, not its database URL.**
+Even on Postgres or MySQL, pass `--data-dir`: that is where the master key
+lives, and the database connection string is read from the bootstrap file
+inside it.
+
+**Restoring a multi-user archive works again as of 1.10.0.** 1.9.0 refused
+those archives on purpose, because restoring one was the only way to create a
+second user and a second user could read everything. That is no longer true.
+
+## See also
+
+- [Security](Security) — the claim code, screen lock, encryption at rest, and
+  what the authorization boundary does and does not defend against
+- [Configuration](Configuration) — `AUTH_MODE` and the three configuration
+  planes
+- [Troubleshooting](Troubleshooting) — when a command cannot find the instance
+
+---
+
+SkimMail · skimmail@base101.app · 2026-09-10 · commit `4f9bb9c`
