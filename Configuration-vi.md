@@ -163,6 +163,8 @@ variable làm gì với plane đó.
 | `SYNC_RATE_PER_MIN` | Số lần bắt đầu sync tối đa mỗi phút | `10` |
 | `SYNC_DEPTH_DAYS` | Cửa sổ sync header tính theo ngày; `0` = toàn bộ lịch sử | `30` |
 | `SYNC_MAX_RETRIES` | Số lần lỗi liên tiếp trước khi tự dừng sync một tài khoản; `0` = không bao giờ | `3` |
+| `CACHE_MAX_SIZE_MB` | Dọn bớt nội dung thư đã cache khi vượt tổng này; `0` = không giới hạn | `2048` |
+| `BODY_TTL_DAYS` | Xoá nội dung thư đã cache cũ hơn số ngày này; `0` = không bao giờ hết hạn | `90` |
 | `CLIENT_IDLE_GRACE` | Khoảng thời gian không có client trước khi idle-downscale | `30m` |
 | `IDLE_DOWNSCALE_WHEN_NO_CLIENT` | Hạ IDLE→poll khi không có trình duyệt nào mở | `false` |
 | `MAX_IDLE_CONNECTIONS` | Giới hạn số kết nối IMAP IDLE cùng lúc; `0` = không giới hạn | `0` |
@@ -170,11 +172,18 @@ variable làm gì với plane đó.
 | `LOG_MAX_SIZE_MB` | Xoay vòng file log ở kích thước này | `10` |
 | `LOG_MAX_BACKUPS` | Số file log đã xoay vòng được giữ lại | `3` |
 
+`CACHE_MAX_SIZE_MB` và `BODY_TTL_DAYS` đúng nghĩa là Plane 2 — giá trị lưu qua
+`PUT /api/settings/cache` sẽ ghi đè chúng — nhưng **1.11.0 không có màn hình
+nào cho việc đó**: panel nằm trong Settings ▸ Storage, mà tab này đang ẩn ở
+bản này. Nếu bạn không tự gọi API, environment là tất cả câu chuyện. Xem
+[Cache nội dung thư](Feature-Message-body-cache-vi).
+
 ### Chỉ đọc lúc khởi động, không có UI hay CLI nào ghi đè được
 
 | Biến | Làm gì | Mặc định |
 |---|---|---|
 | `MAX_CONNS_PER_ACCOUNT` | Số kết nối IMAP cùng lúc cho mỗi tài khoản (giới hạn 1–14) | `10` |
+| `BLOB_ENCRYPT` | Mã hoá nội dung thư đã cache trên đĩa (AES-256-GCM, khoá dẫn xuất từ master key). Đọc thì luôn giải mã, nên tắt đi không bao giờ làm mất cache đang có. Giá trị phải đúng là `true`; mọi giá trị khác, kể cả `1`, đều là tắt | `true` |
 | `LOG_FILE` | Đường dẫn file log xoay vòng; rỗng = chỉ stdout/journal | *(rỗng; apt tự đặt `/var/log/skimmail/skimmail.log`)* |
 | `LOG_FORMAT` | `text` (key=value) \| `json` | `text` |
 | `FIREBASE_ENABLED` / `FIREBASE_CREDENTIALS` | Push trên di động qua Firebase (FCM), tuỳ chọn; hầu hết người tự host không cần cái này — Web Push trên trình duyệt hoạt động mà không cần cấu hình gì | `false` / *(rỗng)* |
@@ -183,10 +192,12 @@ variable làm gì với plane đó.
 | `REVOCATION_FEED_URL` | Ghi đè nơi lấy danh sách license-id đã bị thu hồi | *(rỗng = feed mặc định)* |
 
 Hai mảng tính năng đã compile sẵn vào binary nhưng tab Settings của chúng
-đang bị ẩn ở 1.9.1 (công cụ AI, và công tắc chọn storage engine/S3 blob
+đang bị ẩn ở 1.11.0 (công cụ AI, và công tắc chọn storage engine/S3 blob
 backend) — environment variable của chúng cố tình bị bỏ khỏi bảng này cho
-tới khi tab đó được bật lại. Xem [Home](Home-vi) để biết cái gì đang bị ẩn và
-vì sao.
+tới khi tab đó được bật lại. Ba biến body cache ở trên là ngoại lệ: panel của
+chúng ẩn cùng phần còn lại của tab đó, nhưng bản thân các biến vẫn chạy và vẫn
+được ghi lại ở đây, vì hôm nay đó là cách duy nhất đổi các giới hạn ấy. Xem
+[Home](Home-vi) để biết cái gì đang bị ẩn và vì sao.
 
 ## Lối thoát hiểm từ shell: `skimmail config`
 
@@ -228,4 +239,4 @@ chỉ sống ở đúng một chỗ duy nhất.
 
 ---
 
-SkimMail · skimmail@base101.app · 2026-09-10 · commit `8ceb7c4`
+SkimMail · skimmail@base101.app · 2026-09-11 · commit `71b2b21`

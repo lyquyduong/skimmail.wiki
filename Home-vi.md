@@ -8,7 +8,7 @@ Outlook, đóng gói thành một binary Go duy nhất đã nhúng sẵn giao di
 SQLite nằm sẵn bên trong, nên một bản cài chạy được không cần database server,
 không cần message queue, không cần bất kỳ dịch vụ ngoài nào.
 
-> **Bản hiện tại: 1.9.1** (09/09/2026) · Linux và macOS, amd64 và arm64 ·
+> **Bản hiện tại: 1.11.0** (11/09/2026) · Linux và macOS, amd64 và arm64 ·
 > Community Edition miễn phí.
 
 ---
@@ -49,7 +49,9 @@ trước khi bạn kịp làm điều đó — xem [Security](Security-vi).
   Google/Azure app credentials **của bạn** — SkimMail không có app dùng chung và
   không gọi về nhà cung cấp nào.
 - **Unified inbox** với threading nhẹ và bố cục ba khung. Khung đọc thư chạy
-  sandbox: HTML được sanitize và ảnh từ xa bị chặn cho tới khi bạn cho phép.
+  sandbox: HTML được sanitize và ảnh từ xa bị giữ lại cho tới khi bạn bấm
+  **Show images** — và khi bạn bấm, chính SkimMail đi lấy ảnh, qua egress của
+  account đó. Xem [Ảnh từ xa trong thư](Feature-Remote-images-vi).
 - **Account group** — đặt tên, gán màu, để mười hai hộp thư vẫn dễ nhìn.
 - **Nhận thư tức thời** qua IMAP IDLE đẩy xuống trình duyệt bằng WebSocket, có
   polling làm phương án dự phòng. Backend vẫn sync kể cả khi không có trình
@@ -79,6 +81,10 @@ trước khi bạn kịp làm điều đó — xem [Security](Security-vi).
   cảnh báo khi lỗi lặp lại.
 - **Backup và restore** — archive đã mã hoá, chạy theo lịch, đổ về thư mục cục
   bộ hoặc bất kỳ bucket S3-compatible nào.
+- **Cache nội dung thư có giới hạn và được mã hoá** — nội dung thư giữ trên đĩa
+  để lần đọc thứ hai là tức thì, mặc định mã hoá at-rest, chặn theo dung lượng
+  lẫn tuổi, và bị xoá cùng account mà nó thuộc về. Xem
+  [Cache nội dung thư](Feature-Message-body-cache-vi).
 - **Tự cập nhật** từ các bản release đã ký (minisign + SHA-256), hoặc
   `apt upgrade` nếu bạn cài bằng package.
 - **Plugin** cài theo nhu cầu — Cloudflare Tunnel, Tailscale, và WireGuard
@@ -98,9 +104,11 @@ Biết trước giới hạn sẽ tiết kiệm cho bạn cả một vòng đán
   user là `owner`, `operator` hoặc `viewer`. Tạo bằng `skimmail user add`.
   Trước 1.10.0 thì nhiều lượt đăng nhập đều thấy cùng một instance, nên đừng
   chạy instance dùng chung trên bản cũ hơn.
-- **Tính năng AI và tab Storage đang bị ẩn trong 1.9.1.** Code nằm sẵn trong
+- **Tính năng AI và tab Storage đang bị ẩn trong 1.11.0.** Code nằm sẵn trong
   binary; giao diện bị tắt. Ở bản này bạn không dùng được chúng, và wiki cũng
-  không mô tả chúng cho tới khi chúng được bật.
+  không mô tả chúng cho tới khi chúng được bật. Hệ quả thực tế duy nhất: panel
+  chỉnh body cache nằm trong tab đó, nên trong 1.11.0 cache chỉ cấu hình được
+  bằng biến môi trường.
 - **Đây chưa phải một dự án source-available.** SkimMail cấp phép theo
   **Business Source License 1.1** và phân phối dưới dạng binary đã build. Nó sẽ
   chuyển sang **AGPL-3.0-or-later sau ngày 23/07/2030**.
@@ -137,8 +145,11 @@ bản này.
 **Tham khảo** — [Người dùng và phân quyền](Users-and-roles-vi) · [Security](Security-vi) · [Operations](Operations-vi) ·
 [Troubleshooting](Troubleshooting-vi) · [FAQ](FAQ-vi)
 
-**Feature** — mỗi tính năng một trang; danh sách những gì đã có và những gì còn
-chưa được viết nằm ở `docs/wiki/_index.yml` trong repo nguồn.
+**Feature** — [Ảnh từ xa trong thư](Feature-Remote-images-vi) ·
+[Cache nội dung thư](Feature-Message-body-cache-vi)
+
+Mỗi tính năng một trang; danh sách những gì đã có và những gì còn chưa được
+viết nằm ở `docs/wiki/_index.yml` trong repo nguồn.
 
 ---
 
@@ -154,4 +165,4 @@ chưa được viết nằm ở `docs/wiki/_index.yml` trong repo nguồn.
 
 ---
 
-SkimMail · skimmail@base101.app · 2026-09-10 · commit `7580c1a`
+SkimMail · skimmail@base101.app · 2026-09-11 · commit `71b2b21`

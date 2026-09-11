@@ -7,7 +7,7 @@
 OAuth，打包成单个内嵌 React 界面的 Go 可执行文件。SQLite 已内置，因此一套可用的
 安装不需要数据库服务器、不需要消息队列，也不需要任何外部服务。
 
-> **当前版本：1.9.1**（2026-09-09）· Linux 与 macOS，amd64 与 arm64 ·
+> **当前版本：1.11.0**（2026-09-11）· Linux 与 macOS，amd64 与 arm64 ·
 > Community Edition 免费。
 
 ---
@@ -45,7 +45,8 @@ docker compose up -d
 - **Gmail 与 Outlook 的 OAuth**（IMAP 上的 XOAUTH2）。可选，并且使用**你自己的**
   Google 或 Azure 应用凭据 —— SkimMail 没有共享应用，也不会回连任何厂商。
 - **统一收件箱**，含轻量会话线索与三栏布局。阅读窗格运行在沙箱中：HTML 会被净化，
-  远程图片在你允许之前一律拦截。
+  远程图片在你按下 **Show images** 之前一律拦下——而当你按下时，是 SkimMail 自己
+  经由该账户的 egress 去取。见[邮件中的远程图片](Feature-Remote-images-zh)。
 - **账户分组** —— 可命名、可着色，让十几个邮箱依然清晰。
 - **实时收信** —— IMAP IDLE 通过 WebSocket 推送到浏览器，并以轮询作为兜底。无论
   浏览器是否打开，后端都持续同步。
@@ -70,6 +71,9 @@ docker compose up -d
   出去。
 - **同步健康度** —— 一块看板显示哪些账户落后，并在反复失败时自动停止并告警。
 - **备份与恢复** —— 加密归档，按计划执行，可写入本地目录或任意兼容 S3 的存储桶。
+- **有上限且加密的邮件正文缓存** —— 正文留在磁盘上，第二次阅读即时完成；默认静态
+  加密，按容量与保留期限封顶，并随所属账户一起删除。见
+  [邮件正文缓存](Feature-Message-body-cache-zh)。
 - **自我升级** —— 基于已签名的发行版（minisign + SHA-256）；若用软件包安装，则用
   `apt upgrade`。
 - **插件按需安装** —— Cloudflare Tunnel、Tailscale 以及 WireGuard 引擎，使基础
@@ -87,8 +91,10 @@ docker compose up -d
   并看到自己的邮箱，角色为 `owner`、`operator` 或 `viewer`，用 `skimmail user add`
   创建。1.10.0 之前，各自独立的登录看到的仍是同一套实例，所以不要在更旧的版本上
   运行共享实例。
-- **1.9.1 中 AI 功能与 Storage 设置页处于隐藏状态。** 代码就在可执行文件里，但界面
-  被关闭了。本版本你无法使用它们，在它们开启之前，wiki 也不会记录它们。
+- **1.11.0 中 AI 功能与 Storage 设置页处于隐藏状态。** 代码就在可执行文件里，但界
+  面被关闭了。本版本你无法使用它们，在它们开启之前，wiki 也不会记录它们。唯一的
+  实际影响是：正文缓存的面板就在那个标签页里，所以在 1.11.0 中，缓存只能通过环境
+  变量配置。
 - **它目前不是 source-available 项目。** SkimMail 采用 **Business Source License
   1.1** 授权，以编译后的二进制形式分发，并将在 **2030 年 7 月 23 日之后转为
   AGPL-3.0-or-later**。
@@ -122,8 +128,10 @@ Pro 还包含未来对托管式 **AI Triage** 服务的访问权 —— 该服�
 **参考** —— [用户与角色](Users-and-roles-zh) · [Security](Security-zh) · [Operations](Operations-zh) ·
 [Troubleshooting](Troubleshooting-zh) · [FAQ](FAQ-zh)
 
-**功能** —— 每个功能一页；哪些已写、哪些仍缺，记录在源码仓库的
-`docs/wiki/_index.yml` 中。
+**功能** —— [邮件中的远程图片](Feature-Remote-images-zh) ·
+[邮件正文缓存](Feature-Message-body-cache-zh)
+
+每个功能一页；哪些已写、哪些仍缺，记录在源码仓库的 `docs/wiki/_index.yml` 中。
 
 ---
 
@@ -138,4 +146,4 @@ Pro 还包含未来对托管式 **AI Triage** 服务的访问权 —— 该服�
 
 ---
 
-SkimMail · skimmail@base101.app · 2026-09-10 · commit `7580c1a`
+SkimMail · skimmail@base101.app · 2026-09-11 · commit `71b2b21`

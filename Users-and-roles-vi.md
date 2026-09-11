@@ -46,6 +46,8 @@ nào có thể bị environment khoá lại.
 | Xem log trực tiếp | ✅ | ✅ | — |
 | Cấu hình instance (`BASE_URL`, OAuth app, chế độ auth) | ✅ | — | — |
 | Backup, restore, storage engine, migration database | ✅ | — | — |
+| Giới hạn body cache và purge cache (1.11.0) | ✅ | — | — |
+| Bật/tắt ảnh từ xa cho cả instance (1.11.0) | ✅ | — | — |
 | Plugin: cài, cập nhật, gỡ | ✅ | — | — |
 | Licence, cập nhật, remote access (tunnel) | ✅ | — | — |
 | Audit log, thiết lập bảo mật, tải và xoá log | ✅ | — | — |
@@ -272,4 +274,4 @@ hai thì đọc được mọi thứ. Điều đó không còn đúng nữa.
 
 ---
 
-SkimMail · skimmail@base101.app · 2026-09-10 · commit `4f9bb9c`
+SkimMail · skimmail@base101.app · 2026-09-11 · commit `71b2b21`

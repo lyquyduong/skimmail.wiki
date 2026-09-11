@@ -164,6 +164,64 @@ prevent.
   and set its connection to **Direct** yourself. SkimMail will never make
   that choice for you silently.
 
+## An image stays broken after you press Show images
+
+**Symptom.** You press **Show images** and some or all of the pictures render
+as the browser's broken-image mark.
+
+**Cause.** That mark is deliberate — SkimMail never answers with a blank
+pixel, because a blank pixel is indistinguishable from a tracking pixel that
+loaded successfully. Something refused the image, and the usual candidates
+are:
+
+- **The format.** Only PNG, JPEG, GIF, WebP, BMP and ICO are served. **SVG is
+  always refused** (it is a document that can carry a script), and **AVIF is
+  refused** because Go's content sniffer cannot recognise it — allowing it
+  would mean trusting the sender's own label.
+- **The size or the time.** Over 5 MiB, or slower than 10 seconds.
+- **The address is inside your network.** Loopback, private, link-local and
+  metadata addresses are refused even when you asked for the image.
+- **The egress.** The image is fetched through that account's own egress. If
+  that path is down the fetch fails; and if the egress is an HTTP proxy that
+  refuses CONNECT on port 80, plain-`http://` images cannot be fetched through
+  it at all.
+- **Beyond the 200th image** in one message, or an image referenced with a
+  relative address or embedded in the message (`cid:`) — those are withheld
+  and never shown.
+
+**Fix.** For a format refusal there is nothing to configure; the image is not
+coming. For anything else, check that account's connection in Settings ▸
+Connections, and read
+[Remote images in mail](Feature-Remote-images) for the full list of limits.
+
+## Disk usage does not drop after upgrading to 1.11.0
+
+**Symptom.** 1.11.0 says it garbage-collects cached message bodies, but the
+data directory or the bucket is exactly as large as before.
+
+**Cause.** Two different reasons, depending on your storage engine:
+
+- **On S3, nothing is ever deleted automatically.** The one-time pass on the
+  first start of 1.11.0 counts objects that no message accounts for and stops
+  there, because that bucket may also hold your backup archives. The startup
+  log line ends with `needs_purge=true`.
+- **On the filesystem, orphans are deleted** by that same one-time pass, but
+  the *size ceiling* is enforced lazily: a pass rides an ordinary request
+  after roughly 64 MiB of new bodies have been cached. An idle instance
+  therefore stays over the ceiling until somebody opens some mail.
+
+**Fix.** On S3, and only once you are sure the bucket holds nothing but
+SkimMail's cache, call the manual purge — it is owner-only and API-only in
+1.11.0:
+
+```bash
+curl -sS -b /tmp/skim.cookies -X POST http://localhost:8080/api/settings/cache/purge
+```
+
+On the filesystem, read the startup log for the `reconciled body cache` line
+before assuming nothing happened. Details for both:
+[Message body cache](Feature-Message-body-cache).
+
 ## Bonus: two more, closely related
 
 **Restoring a backup asks for a claim code again.** A backup that carries no
@@ -183,4 +241,4 @@ rather than run without being able to decrypt its own credentials — see
 
 ---
 
-SkimMail · skimmail@base101.app · 2026-09-10 · commit `8ceb7c4`
+SkimMail · skimmail@base101.app · 2026-09-11 · commit `71b2b21`

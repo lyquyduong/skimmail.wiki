@@ -163,6 +163,8 @@ environment variable does to that plane.
 | `SYNC_RATE_PER_MIN` | Max sync starts per minute | `10` |
 | `SYNC_DEPTH_DAYS` | Header sync window in days; `0` = full history | `30` |
 | `SYNC_MAX_RETRIES` | Consecutive failures before auto-stopping an account's sync; `0` = never | `3` |
+| `CACHE_MAX_SIZE_MB` | Evict cached message bodies above this total; `0` = no ceiling | `2048` |
+| `BODY_TTL_DAYS` | Drop cached message bodies older than this; `0` = never expire | `90` |
 | `CLIENT_IDLE_GRACE` | No-client window before idle-downscale | `30m` |
 | `IDLE_DOWNSCALE_WHEN_NO_CLIENT` | Downgrade IDLE→poll when no browser is open | `false` |
 | `MAX_IDLE_CONNECTIONS` | Cap on concurrent IMAP IDLE connections; `0` = no cap | `0` |
@@ -170,11 +172,18 @@ environment variable does to that plane.
 | `LOG_MAX_SIZE_MB` | Rotate the log file at this size | `10` |
 | `LOG_MAX_BACKUPS` | Rotated log files to keep | `3` |
 
+`CACHE_MAX_SIZE_MB` and `BODY_TTL_DAYS` are Plane 2 in the strict sense — a
+value saved through `PUT /api/settings/cache` overrides them — but **1.11.0
+has no screen for that**: the panel lives in Settings ▸ Storage, which is
+hidden in this release. Unless you call the API yourself, the environment is
+the whole story. See [Message body cache](Feature-Message-body-cache).
+
 ### Boot-only, no UI or CLI override at all
 
 | Variable | What it does | Default |
 |---|---|---|
 | `MAX_CONNS_PER_ACCOUNT` | Concurrent IMAP connections per account (clamped 1–14) | `10` |
+| `BLOB_ENCRYPT` | Encrypt cached message bodies at rest (AES-256-GCM, key derived from the master key). Reads decrypt regardless, so turning it off never strands an existing cache. The value must be exactly `true`; anything else, `1` included, means off | `true` |
 | `LOG_FILE` | Path to a rotating log file; empty = stdout/journal only | *(empty; apt sets `/var/log/skimmail/skimmail.log`)* |
 | `LOG_FORMAT` | `text` (key=value) \| `json` | `text` |
 | `FIREBASE_ENABLED` / `FIREBASE_CREDENTIALS` | Optional mobile push via Firebase (FCM); most self-hosters don't need this — browser Web Push works with no setup | `false` / *(empty)* |
@@ -183,9 +192,12 @@ environment variable does to that plane.
 | `REVOCATION_FEED_URL` | Override where the revoked-license-id list is fetched from | *(empty = default feed)* |
 
 Two feature areas are compiled into the binary but their Settings tabs are
-hidden in 1.9.1 (AI tools, and the Storage engine/S3 blob backend switch) —
+hidden in 1.11.0 (AI tools, and the Storage engine/S3 blob backend switch) —
 their environment variables are intentionally left out of this table until
-the tab is turned back on. See [Home](Home) for what's hidden and why.
+the tab is turned back on. The body-cache knobs above are the exception: the
+panel is hidden with the rest of that tab, but the variables work and are
+documented, because they are the only way to change those limits today. See
+[Home](Home) for what's hidden and why.
 
 ## The shell escape hatch: `skimmail config`
 
@@ -227,4 +239,4 @@ everything**, and everything else lives in exactly one place.
 
 ---
 
-SkimMail · skimmail@base101.app · 2026-09-10 · commit `8ceb7c4`
+SkimMail · skimmail@base101.app · 2026-09-11 · commit `71b2b21`

@@ -46,6 +46,8 @@ settings the environment can lock.
 | Watch the live log | ✅ | ✅ | — |
 | Instance configuration (`BASE_URL`, OAuth apps, auth mode) | ✅ | — | — |
 | Backup, restore, storage engine, database migration | ✅ | — | — |
+| Body-cache limits and cache purge (1.11.0) | ✅ | — | — |
+| Remote images on/off for the whole instance (1.11.0) | ✅ | — | — |
 | Plugins: install, update, uninstall | ✅ | — | — |
 | Licence, updates, remote access (tunnels) | ✅ | — | — |
 | Audit log, security settings, log download and truncate | ✅ | — | — |
@@ -278,4 +280,4 @@ second user and a second user could read everything. That is no longer true.
 
 ---
 
-SkimMail · skimmail@base101.app · 2026-09-10 · commit `4f9bb9c`
+SkimMail · skimmail@base101.app · 2026-09-11 · commit `71b2b21`

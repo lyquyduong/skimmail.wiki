@@ -151,6 +151,8 @@ Settings ▸（安装/关于）现在会把**公开 URL** 显示为锁定状态�
 | `SYNC_RATE_PER_MIN` | 每分钟最多开始的同步次数 | `10` |
 | `SYNC_DEPTH_DAYS` | 按天数计的邮件头同步窗口；`0` = 全部历史 | `30` |
 | `SYNC_MAX_RETRIES` | 连续失败多少次后自动停止某账户的同步；`0` = 永不自动停止 | `3` |
+| `CACHE_MAX_SIZE_MB` | 缓存的邮件正文总量超过此值时开始清理；`0` = 不限制 | `2048` |
+| `BODY_TTL_DAYS` | 删除缓存超过此天数的邮件正文；`0` = 永不过期 | `90` |
 | `CLIENT_IDLE_GRACE` | 没有客户端连接多久之后触发 idle-downscale | `30m` |
 | `IDLE_DOWNSCALE_WHEN_NO_CLIENT` | 没有浏览器打开时把 IDLE 降级为轮询 | `false` |
 | `MAX_IDLE_CONNECTIONS` | 并发 IMAP IDLE 连接数上限；`0` = 不限制 | `0` |
@@ -158,11 +160,18 @@ Settings ▸（安装/关于）现在会把**公开 URL** 显示为锁定状态�
 | `LOG_MAX_SIZE_MB` | 日志文件轮转的大小阈值 | `10` |
 | `LOG_MAX_BACKUPS` | 保留的已轮转日志文件数量 | `3` |
 
+严格来说，`CACHE_MAX_SIZE_MB` 和 `BODY_TTL_DAYS` 属于 Plane 2——通过
+`PUT /api/settings/cache` 保存的值会覆盖它们——但 **1.11.0 没有对应的界
+面**：面板在 Settings ▸ Storage 里，而这个标签页在本版本中是隐藏的。只要你
+不自己去调 API，environment 就是全部。见
+[邮件正文缓存](Feature-Message-body-cache-zh)。
+
 ### 仅在启动时读取，没有任何 UI 或 CLI 可以覆盖
 
 | 变量 | 作用 | 默认值 |
 |---|---|---|
 | `MAX_CONNS_PER_ACCOUNT` | 每个账户的并发 IMAP 连接数（限制在 1–14 之间） | `10` |
+| `BLOB_ENCRYPT` | 对磁盘上缓存的邮件正文加密（AES-256-GCM，密钥由主密钥派生）。读取始终解密，因此关闭它不会使现有缓存失效。值必须恰好是 `true`；其它任何值（包括 `1`）都表示关闭 | `true` |
 | `LOG_FILE` | 轮转日志文件的路径；为空则只输出到 stdout/journal | *(空；apt 会设为 `/var/log/skimmail/skimmail.log`)* |
 | `LOG_FORMAT` | `text`（key=value 格式）\| `json` | `text` |
 | `FIREBASE_ENABLED` / `FIREBASE_CREDENTIALS` | 通过 Firebase（FCM）实现的移动端推送，可选；大多数自托管用户不需要这个——浏览器 Web Push 无需任何配置即可使用 | `false` / *(空)* |
@@ -170,10 +179,12 @@ Settings ▸（安装/关于）现在会把**公开 URL** 显示为锁定状态�
 | `UPDATE_FEED_URL` | 覆盖自我更新使用的发行版源地址（用于内网镜像） | *(空 = GitHub Releases)* |
 | `REVOCATION_FEED_URL` | 覆盖获取已吊销授权码列表的地址 | *(空 = 默认源)* |
 
-有两块功能已经编译进了二进制文件，但它们的 Settings 标签页在 1.9.1 中处
+有两块功能已经编译进了二进制文件，但它们的 Settings 标签页在 1.11.0 中处
 于隐藏状态（AI 工具，以及 Storage 引擎/S3 blob 后端的切换开关）——在对应
-标签页重新打开之前，它们的环境变量被有意排除在这张表之外。哪些功能被隐
-藏、为什么被隐藏，见 [Home](Home-zh)。
+标签页重新打开之前，它们的环境变量被有意排除在这张表之外。上面那三个正文缓
+存的变量是例外：面板随该标签页一起被隐藏，但变量本身照常生效，也照常写在这
+里，因为今天要改这些上限只有这一条路。哪些功能被隐藏、为什么被隐藏，见
+[Home](Home-zh)。
 
 ## Shell 里的应急出口：`skimmail config`
 
@@ -210,4 +221,4 @@ skimmail config export                              # 打印数据库里当前�
 
 ---
 
-SkimMail · skimmail@base101.app · 2026-09-10 · commit `8ceb7c4`
+SkimMail · skimmail@base101.app · 2026-09-11 · commit `71b2b21`

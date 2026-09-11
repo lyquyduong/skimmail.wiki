@@ -86,7 +86,7 @@ sudo systemctl status skimmail
 curl http://localhost:8080/healthz
 ```
 
-A healthy instance answers `{"status":"ok","version":"1.9.1"}`. Live logs:
+A healthy instance answers `{"status":"ok","version":"1.11.0"}`. Live logs:
 `sudo journalctl -u skimmail -f` (a rotating file also exists at
 `/var/log/skimmail/skimmail.log`, viewable and configurable from Settings ▸
 Logs once you're signed in).
@@ -168,13 +168,13 @@ Name the container `skimmail` — the commands below assume it. The image sets
 `DATA_DIR=/data` and `LISTEN_ADDR=:8080` itself; `skimmail-data` is a named
 volume so your data survives `docker rm`. To pin a specific release instead
 of `latest`, use the **`v`-prefixed** tag, e.g.
-`ghcr.io/lyquyduong/skimmail:v1.9.1`.
+`ghcr.io/lyquyduong/skimmail:v1.11.0`.
 
 ### Verify it started
 
 ```bash
 docker ps                              # shows skimmail as Up
-curl http://localhost:8080/healthz     # {"status":"ok","version":"1.9.1"}
+curl http://localhost:8080/healthz     # {"status":"ok","version":"1.11.0"}
 ```
 
 The image is **distroless** (no shell, no package manager inside it) —
@@ -239,7 +239,7 @@ docker compose up -d
 
 This pulls `ghcr.io/lyquyduong/skimmail:latest`, publishes port 8080, and
 creates a named volume for `/data`. To pin a version:
-`SKIMMAIL_VERSION=v1.9.1 docker compose up -d`. Uncomment `BASE_URL`,
+`SKIMMAIL_VERSION=v1.11.0 docker compose up -d`. Uncomment `BASE_URL`,
 `AUTH_MODE`, or `DB_DRIVER`/`DATABASE_URL` in the file **before** the first
 start if you want Postgres or MySQL from day one — see
 [Configuration](Configuration) for what changing the database after data
@@ -249,7 +249,7 @@ exists actually requires.
 
 ```bash
 docker compose ps
-curl http://localhost:8080/healthz     # {"status":"ok","version":"1.9.1"}
+curl http://localhost:8080/healthz     # {"status":"ok","version":"1.11.0"}
 ```
 
 ### First run: the claim code
@@ -304,16 +304,16 @@ follows the pattern `skimmail_<version>_<os>_<arch>.tar.gz`, e.g. for the
 current release on Linux/amd64:
 
 ```bash
-curl -fsSLO https://github.com/lyquyduong/skimmail/releases/download/v1.9.1/skimmail_v1.9.1_linux_amd64.tar.gz
-tar xzf skimmail_v1.9.1_linux_amd64.tar.gz
+curl -fsSLO https://github.com/lyquyduong/skimmail/releases/download/v1.11.0/skimmail_v1.11.0_linux_amd64.tar.gz
+tar xzf skimmail_v1.11.0_linux_amd64.tar.gz
 ```
 
 That extracts a single executable, already named for its own version and
-platform (e.g. `skimmail_v1.9.1_linux_amd64`) and already marked executable —
+platform (e.g. `skimmail_v1.11.0_linux_amd64`) and already marked executable —
 no `chmod +x` needed. Rename it if you'd rather type something shorter:
 
 ```bash
-mv skimmail_v1.9.1_linux_amd64 skimmail
+mv skimmail_v1.11.0_linux_amd64 skimmail
 DATA_DIR=./skimmail-data ./skimmail
 ```
 
@@ -334,7 +334,7 @@ installs one for you automatically the way the apt package does.
 ### Verify it started
 
 ```bash
-curl http://localhost:8080/healthz     # {"status":"ok","version":"1.9.1"}
+curl http://localhost:8080/healthz     # {"status":"ok","version":"1.11.0"}
 ```
 
 ### First run: the claim code
@@ -379,4 +379,4 @@ If you wired up your own systemd unit or other supervisor, remove that too.
 
 ---
 
-SkimMail · skimmail@base101.app · 2026-09-10 · commit `8ceb7c4`
+SkimMail · skimmail@base101.app · 2026-09-11 · commit `71b2b21`

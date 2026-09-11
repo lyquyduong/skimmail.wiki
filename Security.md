@@ -143,13 +143,15 @@ loopback or a private range.
 
 SkimMail encrypts data at rest in **two independent layers**, and they cover
 different things. Knowing which layer a setting belongs to tells you exactly
-what it does and doesn't protect — and there is one thing worth stating
-without qualification: **SkimMail does not encrypt your mail at rest.**
+what it does and doesn't protect — and one thing changed in 1.11.0: **cached
+message bodies are now encrypted at rest, and nothing else about your mail
+is.**
 
 | Layer | Covers | How |
 |---|---|---|
 | **1 — Secret wrap** | Account credentials, OAuth tokens, TOTP secrets, proxy/tunnel secrets, the S3 backup secret key | Always AES-256-GCM, under a 32-byte master key. `KEY_PROVIDER` decides how *that key* is stored. |
-| **2 — Content** | Message subjects, senders/recipients, **bodies** (`DATA_DIR/blobs/`), the `skimmail.db` file, the full-text search index | **Not encrypted by SkimMail.** Encrypt the volume underneath instead. |
+| **2 — Content** | Cached message **bodies** (`DATA_DIR/blobs/`) | AES-256-GCM since 1.11.0, under a key derived from the master key. On by default (`BLOB_ENCRYPT`). |
+| **2 — Content** | Message subjects, senders/recipients, the `skimmail.db` file, the full-text search index | **Not encrypted by SkimMail.** Encrypt the volume underneath instead. |
 
 ### Layer 1 — `KEY_PROVIDER`
 
@@ -173,23 +175,38 @@ unencrypted volume — the zero-config default — exposes both.
 
 ### Layer 2 — mail content
 
-Message bodies, headers and the search index are **plaintext** on disk, by
-design: encrypting them in-app would break the pure-Go build and full-text
-search. The documented mitigation is to **encrypt the volume**, not the
-content — LUKS/dm-crypt or an encrypted ZFS dataset under `DATA_DIR`,
-encrypted cloud disks (EBS, GCP/Azure disk encryption) under a container's
-volume, or S3 server-side encryption (SSE-S3/SSE-KMS) if your blob backend is
-S3. Any of these covers the database file, the cached bodies, and the
-plaintext-key file together, at the storage layer rather than inside the app.
+**Cached message bodies are encrypted since 1.11.0** — AES-256-GCM, under a
+key derived from the master key, on by default (`BLOB_ENCRYPT=true`). There is
+no new secret to back up: the key is derived, never stored. Bodies written by
+earlier releases stay readable, so upgrading needs no migration, and turning
+the setting off never strands an existing cache. Full behaviour:
+[Message body cache](Feature-Message-body-cache).
+
+**Everything else about your mail is still plaintext on disk**, by design:
+subjects, addresses, dates, snippets and the full-text search index live in
+the database, and encrypting them in-app would break the pure-Go build and
+search itself. The documented mitigation for those is to **encrypt the
+volume**, not the content — LUKS/dm-crypt or an encrypted ZFS dataset under
+`DATA_DIR`, encrypted cloud disks (EBS, GCP/Azure disk encryption) under a
+container's volume, or S3 server-side encryption (SSE-S3/SSE-KMS) if your blob
+backend is S3. Any of these covers the database file, the cached bodies, and
+the plaintext-key file together, at the storage layer rather than inside the
+app.
 
 **What a stolen `DATA_DIR` exposes:**
 
-| Setup | Credentials / tokens | Mail content |
-|---|---|---|
-| `file` + plain volume (default) | exposed | exposed |
-| `passphrase` + plain volume | protected | still exposed |
-| `file` + encrypted volume | protected (by the volume) | protected (by the volume) |
-| `passphrase` + encrypted volume | protected twice over | protected |
+| Setup | Credentials / tokens | Cached bodies | Subjects, addresses, search index |
+|---|---|---|---|
+| `file` + plain volume (default) | exposed | exposed\* | exposed |
+| `passphrase` + plain volume | protected | protected\* | still exposed |
+| `file` + encrypted volume | protected (by the volume) | protected | protected (by the volume) |
+| `passphrase` + encrypted volume | protected twice over | protected twice over | protected (by the volume) |
+
+\* Body encryption is only as good as the master key it derives from. With
+`KEY_PROVIDER=file` that key sits in the same directory, so whoever copied
+`DATA_DIR` can decrypt the cache — it raises the bar against a casual `grep`,
+nothing more. With `passphrase` the key is not on the disk at all, and the
+cached bodies really are unreadable without the unlock secret.
 
 ## What this does not cover
 
@@ -203,10 +220,17 @@ plaintext-key file together, at the storage layer rather than inside the app.
   BEFORE 1.10.0 a second sign-in was a second administrator, not a separate
   mailbox owner. Full detail, including the role table and the `skimmail user`
   command: **[Users and roles](Users-and-roles)**.
+- **Opening a message can still tell the sender.** If you press **Show
+  images**, SkimMail fetches them from the sender's server — through that
+  account's egress, with no cookies and no `Referer`, but the fetch itself
+  tells the sender the message was opened and when. Images are withheld by
+  default and the whole feature can be switched off instance-wide; what it
+  cannot do is make a fetched image invisible. See
+  [Remote images in mail](Feature-Remote-images).
 - **A rooted, running host is out of scope for every mechanism above.** The
   claim code, the screen lock, and both encryption layers all assume the
   attacker doesn't already have that level of access to the live process.
 
 ---
 
-SkimMail · skimmail@base101.app · 2026-09-10 · commit `8ceb7c4`
+SkimMail · skimmail@base101.app · 2026-09-11 · commit `71b2b21`

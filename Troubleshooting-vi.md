@@ -160,6 +160,62 @@ có gì báo cho bạn biết chuyện đó đã xảy ra. Degraded là phiên b
   tự đặt connection của nó thành **Direct**. SkimMail sẽ không bao giờ tự ý
   chọn điều đó thay bạn.
 
+## Ảnh vẫn vỡ sau khi bạn bấm Show images
+
+**Triệu chứng.** Bạn bấm **Show images** và một phần hoặc toàn bộ ảnh hiện ra
+là dấu ảnh vỡ của trình duyệt.
+
+**Nguyên nhân.** Dấu đó là cố ý — SkimMail không bao giờ trả về một pixel
+trắng, vì pixel trắng thì không phân biệt được với một tracking pixel đã tải
+thành công. Có gì đó đã từ chối tấm ảnh, và các ứng viên thường gặp là:
+
+- **Định dạng.** Chỉ PNG, JPEG, GIF, WebP, BMP và ICO được phục vụ. **SVG
+  luôn bị từ chối** (nó là document và có thể mang script), còn **AVIF bị từ
+  chối** vì bộ sniff nội dung của Go không nhận ra nó — cho qua tức là tin vào
+  nhãn của chính người gửi.
+- **Kích thước hoặc thời gian.** Quá 5 MiB, hoặc chậm hơn 10 giây.
+- **Địa chỉ nằm trong mạng của bạn.** Loopback, private, link-local và địa chỉ
+  metadata đều bị từ chối ngay cả khi bạn đã yêu cầu hiện ảnh.
+- **Egress.** Ảnh được lấy qua chính egress của account đó. Nếu đường đó đang
+  hỏng thì lượt lấy hỏng theo; và nếu egress là proxy HTTP từ chối CONNECT
+  trên cổng 80 thì ảnh `http://` thuần hoàn toàn không lấy qua đó được.
+- **Từ tấm thứ 201 trở đi** trong một lá thư, hoặc ảnh trỏ bằng địa chỉ tương
+  đối hay nhúng trong thư (`cid:`) — những thứ đó bị giữ lại và không bao giờ
+  hiện.
+
+**Cách sửa.** Nếu là từ chối vì định dạng thì không có gì để cấu hình; tấm ảnh
+đó sẽ không về. Với mọi trường hợp còn lại, kiểm tra connection của account
+trong Settings ▸ Connections, và đọc
+[Ảnh từ xa trong thư](Feature-Remote-images-vi) để biết đủ danh sách giới hạn.
+
+## Dung lượng đĩa không giảm sau khi nâng lên 1.11.0
+
+**Triệu chứng.** 1.11.0 nói là có dọn rác nội dung thư đã cache, nhưng thư mục
+dữ liệu hoặc bucket vẫn to y như cũ.
+
+**Nguyên nhân.** Hai lý do khác nhau, tuỳ storage engine của bạn:
+
+- **Trên S3, không có gì bị xoá tự động cả.** Lượt chạy một lần ở lần khởi
+  động đầu tiên của 1.11.0 chỉ đếm những object không lá thư nào nhận là của
+  mình rồi dừng ở đó, vì bucket ấy có thể đang chứa cả archive backup của bạn.
+  Dòng log lúc khởi động kết thúc bằng `needs_purge=true`.
+- **Trên filesystem, blob mồ côi bị xoá** bởi chính lượt chạy một lần đó,
+  nhưng *trần dung lượng* thì áp một cách lười: một lượt dọn cưỡi lên một
+  request bình thường sau khi đã cache thêm khoảng 64 MiB nội dung mới. Vì vậy
+  một instance nằm không sẽ ở trên trần cho tới khi có người mở thư.
+
+**Cách sửa.** Trên S3, và chỉ khi bạn chắc chắn bucket không chứa gì ngoài
+cache của SkimMail, hãy gọi lệnh purge thủ công — trong 1.11.0 nó chỉ dành cho
+`owner` và chỉ có ở API:
+
+```bash
+curl -sS -b /tmp/skim.cookies -X POST http://localhost:8080/api/settings/cache/purge
+```
+
+Trên filesystem, hãy đọc dòng `reconciled body cache` trong log khởi động
+trước khi kết luận là chẳng có gì xảy ra. Chi tiết cho cả hai:
+[Cache nội dung thư](Feature-Message-body-cache-vi).
+
 ## Thêm hai mục nữa, liên quan gần
 
 **Restore một backup lại hỏi claim code.** Một backup không mang theo
@@ -180,4 +236,4 @@ mã được credential của chính nó — xem [Security](Security-vi) để b
 
 ---
 
-SkimMail · skimmail@base101.app · 2026-09-10 · commit `8ceb7c4`
+SkimMail · skimmail@base101.app · 2026-09-11 · commit `71b2b21`

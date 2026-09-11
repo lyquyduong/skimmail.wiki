@@ -141,13 +141,15 @@ loopback hay một dải private.
 
 SkimMail mã hoá dữ liệu at-rest theo **hai lớp độc lập**, và chúng che chắn
 những thứ khác nhau. Biết một setting thuộc lớp nào cho bạn biết chính xác
-nó bảo vệ gì và không bảo vệ gì — và có một điều đáng nói thẳng không cần dè
-dặt: **SkimMail không mã hoá thư của bạn at-rest.**
+nó bảo vệ gì và không bảo vệ gì — và 1.11.0 đổi đúng một điều: **nội dung thư
+đã cache giờ được mã hoá at-rest, còn mọi thứ khác về thư của bạn thì
+không.**
 
 | Lớp | Che chắn | Cách làm |
 |---|---|---|
 | **1 — Bọc secret** | Credential tài khoản, OAuth token, TOTP secret, secret của proxy/tunnel, secret key của S3 dùng cho backup | Luôn AES-256-GCM, dưới một master key 32 byte. `KEY_PROVIDER` quyết định *chính key đó* được lưu ra sao. |
-| **2 — Nội dung** | Subject thư, người gửi/nhận, **nội dung thư** (`DATA_DIR/blobs/`), file `skimmail.db`, chỉ mục tìm kiếm full-text | **SkimMail không mã hoá.** Hãy mã hoá volume bên dưới thay vào đó. |
+| **2 — Nội dung** | **Nội dung thư** đã cache (`DATA_DIR/blobs/`) | AES-256-GCM từ 1.11.0, dưới một key dẫn xuất từ master key. Mặc định bật (`BLOB_ENCRYPT`). |
+| **2 — Nội dung** | Subject thư, người gửi/nhận, file `skimmail.db`, chỉ mục tìm kiếm full-text | **SkimMail không mã hoá.** Hãy mã hoá volume bên dưới thay vào đó. |
 
 ### Lớp 1 — `KEY_PROVIDER`
 
@@ -171,24 +173,38 @@ chưa mã hoá — mặc định zero-config — lộ cả hai.
 
 ### Lớp 2 — nội dung thư
 
-Nội dung thư, header và chỉ mục tìm kiếm là **plaintext** trên đĩa, cố tình
-như vậy: mã hoá chúng trong app sẽ phá vỡ bản build pure-Go và tìm kiếm
-full-text. Biện pháp giảm thiểu được ghi nhận là **mã hoá volume**, không
-phải mã hoá nội dung — LUKS/dm-crypt hoặc một ZFS dataset đã mã hoá bên dưới
-`DATA_DIR`, ổ đĩa cloud đã mã hoá (EBS, disk encryption của GCP/Azure) bên
-dưới volume của container, hoặc S3 server-side encryption (SSE-S3/SSE-KMS)
-nếu blob backend của bạn là S3. Bất kỳ cách nào trong số này che chắn cùng
-lúc file database, nội dung thư đã cache, và file chứa key thô, ở tầng lưu
-trữ chứ không phải bên trong app.
+**Nội dung thư đã cache được mã hoá từ 1.11.0** — AES-256-GCM, dưới một key
+dẫn xuất từ master key, mặc định bật (`BLOB_ENCRYPT=true`). Không phát sinh bí
+mật mới nào phải backup: key được dẫn xuất chứ không lưu lại. Nội dung do các
+bản trước ghi vẫn đọc được, nên nâng cấp không cần migration, và tắt setting
+này đi cũng không bao giờ làm mất cache đang có. Hành vi đầy đủ:
+[Cache nội dung thư](Feature-Message-body-cache-vi).
+
+**Mọi thứ còn lại về thư của bạn vẫn là plaintext trên đĩa**, cố tình như vậy:
+subject, địa chỉ, ngày, trích đoạn và chỉ mục tìm kiếm full-text nằm trong
+database, mà mã hoá chúng trong app sẽ phá vỡ bản build pure-Go và phá luôn
+chính việc tìm kiếm. Biện pháp giảm thiểu được ghi nhận cho những thứ đó là
+**mã hoá volume**, không phải mã hoá nội dung — LUKS/dm-crypt hoặc một ZFS
+dataset đã mã hoá bên dưới `DATA_DIR`, ổ đĩa cloud đã mã hoá (EBS, disk
+encryption của GCP/Azure) bên dưới volume của container, hoặc S3 server-side
+encryption (SSE-S3/SSE-KMS) nếu blob backend của bạn là S3. Bất kỳ cách nào
+trong số này che chắn cùng lúc file database, nội dung thư đã cache, và file
+chứa key thô, ở tầng lưu trữ chứ không phải bên trong app.
 
 **Một `DATA_DIR` bị lấy trộm sẽ lộ ra gì:**
 
-| Cấu hình | Credential / token | Nội dung thư |
-|---|---|---|
-| `file` + volume chưa mã hoá (mặc định) | lộ | lộ |
-| `passphrase` + volume chưa mã hoá | được bảo vệ | vẫn lộ |
-| `file` + volume đã mã hoá | được bảo vệ (nhờ volume) | được bảo vệ (nhờ volume) |
-| `passphrase` + volume đã mã hoá | được bảo vệ hai lớp | được bảo vệ |
+| Cấu hình | Credential / token | Nội dung thư đã cache | Subject, địa chỉ, chỉ mục tìm kiếm |
+|---|---|---|---|
+| `file` + volume chưa mã hoá (mặc định) | lộ | lộ\* | lộ |
+| `passphrase` + volume chưa mã hoá | được bảo vệ | được bảo vệ\* | vẫn lộ |
+| `file` + volume đã mã hoá | được bảo vệ (nhờ volume) | được bảo vệ | được bảo vệ (nhờ volume) |
+| `passphrase` + volume đã mã hoá | được bảo vệ hai lớp | được bảo vệ hai lớp | được bảo vệ (nhờ volume) |
+
+\* Mã hoá nội dung thư chỉ chắc chắn bằng đúng master key mà nó dẫn xuất ra.
+Với `KEY_PROVIDER=file`, key đó nằm ngay trong cùng thư mục, nên ai copy được
+`DATA_DIR` là giải mã được cache — nó chỉ nâng rào so với một lệnh `grep` tuỳ
+hứng, không hơn. Với `passphrase`, key không nằm trên đĩa, và nội dung thư đã
+cache thật sự không đọc được nếu thiếu unlock secret.
 
 ## Những gì trang này không che chắn
 
@@ -202,10 +218,17 @@ trữ chứ không phải bên trong app.
   mọi bản TRƯỚC 1.10.0, một "user" thứ hai là một admin thứ hai chứ không
   phải chủ sở hữu một hộp thư riêng. Chi tiết đầy đủ, gồm bảng vai trò và lệnh
   `skimmail user`: **[Người dùng và phân quyền](Users-and-roles-vi)**.
+- **Mở một lá thư vẫn có thể báo cho người gửi biết.** Nếu bạn bấm **Show
+  images**, SkimMail đi lấy ảnh từ server của người gửi — qua egress của
+  account đó, không cookie và không `Referer`, nhưng bản thân lượt lấy đó nói
+  với người gửi rằng thư đã được mở và mở lúc nào. Ảnh mặc định bị giữ lại và
+  cả tính năng có thể tắt cho toàn instance; thứ nó không làm được là khiến
+  một tấm ảnh đã lấy trở nên vô hình. Xem
+  [Ảnh từ xa trong thư](Feature-Remote-images-vi).
 - **Một host đã bị root và đang chạy nằm ngoài phạm vi của mọi cơ chế ở
   trên.** Claim code, screen lock, và cả hai lớp encryption đều giả định
   kẻ tấn công chưa có sẵn mức truy cập đó vào tiến trình đang sống.
 
 ---
 
-SkimMail · skimmail@base101.app · 2026-09-10 · commit `8ceb7c4`
+SkimMail · skimmail@base101.app · 2026-09-11 · commit `71b2b21`

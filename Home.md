@@ -8,7 +8,7 @@ as a single Go binary that embeds its React interface. SQLite is built in, so a
 working install needs no database server, no message queue, and no external
 service of any kind.
 
-> **Current release: 1.9.1** (2026-09-09) · Linux and macOS, amd64 and arm64 ·
+> **Current release: 1.11.0** (2026-09-11) · Linux and macOS, amd64 and arm64 ·
 > Community Edition is free.
 
 ---
@@ -48,8 +48,10 @@ instance before you do — see [Security](Security).
   *your own* Google or Azure application credentials — SkimMail has no shared
   app and phones no vendor.
 - **Unified inbox** with lightweight threading and a three-pane layout. The
-  reading pane is sandboxed: HTML is sanitised and remote images are blocked
-  until you ask for them.
+  reading pane is sandboxed: HTML is sanitised and remote images are withheld
+  until you press **Show images** — and when you do, SkimMail fetches them
+  itself, through that account's own egress. See
+  [Remote images in mail](Feature-Remote-images).
 - **Account groups** — named and colour-coded, so twelve mailboxes stay legible.
 - **Real-time delivery** via IMAP IDLE pushed to the browser over a WebSocket,
   with polling as a fallback. The backend keeps syncing whether or not a browser
@@ -80,6 +82,10 @@ instance before you do — see [Security](Security).
   stop-and-alert on repeated failures.
 - **Backup and restore** — encrypted archives on a schedule, to a local folder
   or any S3-compatible bucket.
+- **A bounded, encrypted message cache** — bodies are kept on disk so the
+  second read is instant, encrypted at rest by default, capped by size and age,
+  and deleted with the account they belong to. See
+  [Message body cache](Feature-Message-body-cache).
 - **Self-update** from signed releases (minisign + SHA-256), or `apt upgrade`
   when you installed the package.
 - **Plugins** installed on demand — Cloudflare Tunnel, Tailscale, and the
@@ -99,9 +105,11 @@ Knowing the edges saves you an evaluation.
   an `owner`, an `operator` or a `viewer`. Create them with `skimmail user add`.
   Before 1.10.0 separate sign-ins all saw the same instance, so do not run a
   shared instance on an older version.
-- **AI features and the Storage settings tab are hidden in 1.9.1.** The code is
-  in the binary; the interface is switched off. They are not available to you in
-  this release, and the wiki does not document them until they are.
+- **AI features and the Storage settings tab are hidden in 1.11.0.** The code
+  is in the binary; the interface is switched off. They are not available to you
+  in this release, and the wiki does not document them until they are. The one
+  practical consequence: the body-cache panel lives in that tab, so in 1.11.0
+  the cache is configured through environment variables only.
 - **It is not a source-available project today.** SkimMail is licensed under the
   **Business Source License 1.1** and distributed as compiled binaries. It
   converts to **AGPL-3.0-or-later after 23 July 2030**.
@@ -138,8 +146,11 @@ part of this release.
 **Reference** — [Users and roles](Users-and-roles) · [Security](Security) · [Operations](Operations) ·
 [Troubleshooting](Troubleshooting) · [FAQ](FAQ)
 
-**Features** — one page per feature; the index of what exists and what is still
-undocumented lives in `docs/wiki/_index.yml` in the source repository.
+**Features** — [Remote images in mail](Feature-Remote-images) ·
+[Message body cache](Feature-Message-body-cache)
+
+One page per feature; the index of what exists and what is still undocumented
+lives in `docs/wiki/_index.yml` in the source repository.
 
 ---
 
@@ -155,4 +166,4 @@ undocumented lives in `docs/wiki/_index.yml` in the source repository.
 
 ---
 
-SkimMail · skimmail@base101.app · 2026-09-10 · commit `7580c1a`
+SkimMail · skimmail@base101.app · 2026-09-11 · commit `71b2b21`
