@@ -1,0 +1,125 @@
+**English** · [Tiếng Việt](FAQ-vi) · [中文](FAQ-zh)
+
+# FAQ
+
+Questions this project actually gets, answered from the source rather than from
+how it ought to work. Where the honest answer is "it does not do that", that is
+the answer.
+
+## Can SkimMail send mail?
+
+**No, and that is the point.** SkimMail reads mail. It does not send, and it
+has no outbound SMTP path at all.
+
+That is a deliberate boundary, not a missing feature. The moment a product
+sends mail it inherits deliverability — SPF, DKIM, DMARC, reputation, blocklists
+— which is a full-time job orthogonal to reading well. Every hour not spent on
+deliverability is an hour spent on the inbox.
+
+## Why do images not load, and how do I change that?
+
+By default remote images are withheld, because loading one tells the sender
+that the message was opened, when, and roughly from where. That is the whole
+mechanism behind a tracking pixel.
+
+You can change it per message (**Show images**), per sender (**Always from this
+sender** / **Never**), or for the whole instance. Full detail on
+[Remote images in mail](Feature-Remote-images).
+
+When images are shown, **the server fetches them, not your browser** — and it
+does so through the same network path that account uses for mail. The sender's
+server sees your instance, not you.
+
+## An image still shows as broken after I pressed Show images
+
+Most often the format. SkimMail decides what an image is by **inspecting the
+bytes**, not by believing the sender's `Content-Type`, and it serves only
+common raster formats.
+
+- **SVG is refused on purpose.** It is a document, not a picture: an SVG can
+  carry a `<script>`, and served from SkimMail's own origin that would be a
+  script running in your session.
+- **AVIF is refused** because Go's content sniffer cannot recognise it.
+  Admitting it would mean trusting the sender's label — the one thing this
+  design does not do.
+
+Other causes: the sender's server is down or refuses us, the image is over
+5 MB, or the address resolves to a private network (refused as SSRF).
+
+## I deleted an account and the storage figure did not drop
+
+On **S3**, that is expected. The one-time cleanup pass counts objects it cannot
+account for and stops, because that bucket may also hold your backup archives.
+It will not delete something it is not certain about. See *What the cache does
+on its own* in [Operations](Operations) for the purge command.
+
+On **filesystem** storage it should drop. If it has not, the reconciliation
+pass may not have run yet — it runs once, at startup.
+
+Note also that only filesystem storage counts toward the Community storage
+meter at all: the meter measures `DATA_DIR`, and S3 blobs are not in it.
+
+## `go version -m` says `vcs.modified=true`. Is my binary tampered with?
+
+No. It means the source tree had uncommitted changes when the binary was
+compiled — in practice, the release script rebuilding and re-embedding the web
+UI while the compiler was already running. `vcs.revision` still matches the
+release tag, and the artifact is still signed.
+
+It has happened on several releases and is recorded on each affected release
+page rather than quietly fixed by re-cutting a tag, because re-cutting would
+hand different bytes to anyone who had already downloaded the old ones. The
+cause is now blocked in the release script itself.
+
+## Does SkimMail have AI features?
+
+There is code for summarising, categorising and extracting actions, and it is
+**switched off in the shipped build**. No AI screen is reachable, and nothing
+leaves your instance for a model provider.
+
+If that changes it will be a deliberate release with its own consent step,
+because sending message content to a third party is a different product from
+the one you installed.
+
+## Is MySQL supported?
+
+**Experimental.** SQLite is the default and Postgres is the recommended
+"serious database" target. MySQL builds and the schema exists, but its
+full-text search behaves differently and it has had far less real use. The
+install wizard labels it as experimental for that reason.
+
+## Where is my data, and what happens if I uninstall?
+
+One directory — `/var/lib/skimmail` for the apt package. **Neither
+`apt remove` nor `apt purge` deletes it.** Most people expect `purge` to, and
+it does not: there is no removal script, so nothing automated ever deletes your
+mail. Erasing it is a manual `rm -rf`.
+
+The same directory holds `master.key`, without which the database cannot be
+read at all. Back up both together or neither. See [Operations](Operations).
+
+## Can two people share one instance?
+
+Yes, from 1.10.0, with `AUTH_MODE=users`. Each person's accounts, groups,
+messages and sender preferences are theirs alone, and there are three roles —
+owner, operator, viewer. Before 1.10.0 that mode existed in name only: a second
+person could read every mailbox on the instance.
+
+Sign-ins are a licensed resource: Community 1, Sponsor 3, Pro unlimited. The
+limit gates **creating** a user and never blocks reading or restoring — an
+instance that is over the limit keeps everyone it has. Users are managed from
+the host with `skimmail user`; see [Users and roles](Users-and-roles).
+
+## Why is there no Storage settings tab?
+
+It is hidden in this release. The blob-engine switch and the database migration
+screen behind it are not finished, and shipping a half-built screen that
+touches where your mail is stored is worse than shipping none.
+
+The consequence is that the cache limits are environment variables for now —
+see [Configuration](Configuration).
+
+---
+
+**Reference** — [Home](Home) · [Troubleshooting](Troubleshooting) ·
+[Operations](Operations) · [Security](Security)
