@@ -211,7 +211,7 @@ encrypting.
 > limit in Settings ▸ Security pushes them out, and they come back encrypted.
 
 Two feature areas are compiled into the binary but their Settings tabs are
-still hidden in 1.12.0 (AI tools, and the Storage engine/S3 blob backend
+still hidden in 1.13.0 (AI tools, and the Storage engine/S3 blob backend
 switch) — their environment variables are intentionally left out of this table
 until the tab is turned back on. The body-cache knobs above used to share that
 fate; since 1.11.1 their panel lives in Settings ▸ Security instead, so they
@@ -257,4 +257,4 @@ everything**, and everything else lives in exactly one place.
 
 ---
 
-SkimMail · skimmail@base101.app · 2026-09-13 · commit `59e3951`
+SkimMail · skimmail@base101.app · 2026-09-14 · commit `37dc713`

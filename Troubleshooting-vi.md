@@ -251,14 +251,173 @@ gọi route này không"; không có gì kiểm tra "câu lệnh này chạm và
 của ai". `ResetGroups` là cái tệ nhất, vì các câu lệnh của nó hoàn toàn không
 mang điều kiện chủ sở hữu nào.
 
-**Cách sửa.** Nâng lên **1.12.0**, nơi cả năm đều mang điều kiện đó và mỗi cái
-đều có một test sẽ đỏ nếu điều kiện bị gỡ. Không có thay đổi cấu hình nào và
-cũng không có cách lách trên bản cũ hơn — nếu instance của bạn có nhiều hơn một
-người đăng nhập thì đây không phải bản nâng cấp tuỳ chọn. **Instance một người
-dùng chưa bao giờ bị ảnh hưởng**, vì không có user thứ hai nào để vươn sang.
-Group đã bị xoá thì không lấy lại được, trừ khi khôi phục từ
+**Cách sửa.** Nâng lên **1.13.0**. 1.12.0 sửa năm lỗ đó; 1.13.0 sửa **thêm sáu
+lỗ nữa** cùng hình dạng, trong đó có việc tìm kiếm trả về tiêu đề và người gửi
+của mọi tài khoản cho bất kỳ ai đăng nhập được. Giờ tất cả đều mang điều kiện
+chủ sở hữu, và mỗi cái đều có một test sẽ đỏ nếu điều kiện bị gỡ. Không có thay
+đổi cấu hình nào và cũng không có cách lách trên bản cũ hơn — nếu instance của
+bạn có nhiều hơn một người đăng nhập thì đây không phải bản nâng cấp tuỳ chọn.
+**Instance một người dùng chưa bao giờ bị ảnh hưởng**, vì không có user thứ hai
+nào để vươn sang. Group đã bị xoá thì không lấy lại được, trừ khi khôi phục từ
 [backup](Operations-vi). Xem
 [Người dùng và phân quyền](Users-and-roles-vi).
+
+## Nâng lên 1.13.0 xong máy chủ không boot (trùng khoá ở bảng `senders`)
+
+**Triệu chứng.** Gói cài đặt xong xuôi rồi **SkimMail không lên**. Đây không
+phải khởi động chậm hay một tính năng bị hỏng: tiến trình thoát ngay trong lúc
+khởi động, trước cả khi mở cổng. Với systemd thì unit chuyển sang `failed`
+(`systemctl status skimmail`); với Docker thì container thoát và restart policy
+đưa nó vào vòng lặp. `/healthz` không trả lời gì cả, vì không có gì đang lắng
+nghe.
+
+Dòng cuối trong log nêu tên migration `0016_sender_user_backfill.sql` kèm lỗi
+trùng khoá trên bảng `senders`:
+
+```
+open store err="run migrations: store: migration 0016_sender_user_backfill.sql: UNIQUE constraint failed: senders.user_id, senders.email"
+```
+
+Đó là câu chữ của SQLite. Cùng lỗi đó trên **PostgreSQL** đọc là `duplicate key
+value violates unique constraint "senders_pkey"`, còn trên **MySQL** là
+`Error 1062: Duplicate entry '…' for key 'PRIMARY'`. Cả ba là cùng một vấn đề;
+bản phát hành đưa migration đó xuống cả ba engine y hệt nhau.
+
+**Khởi động lại không giúp được gì, và cũng không làm mọi thứ tệ hơn.** Một
+migration chỉ được ghi nhận là đã áp dụng sau khi transaction của nó commit,
+nên mỗi lần khởi động đều chạy lại 0016, đụng đúng chỗ trùng khoá đó, rollback
+rồi thoát. Bạn khởi động lại bao nhiêu lần cũng được: database vẫn y nguyên như
+1.12.0 để lại.
+
+**Nguyên nhân.** Migration đó nhận nuôi những dòng người gửi được lưu mà không
+có chủ — đúng các mute/VIP mà 1.13.0 đi cứu — bằng cách chuyển chúng sang user
+đầu tiên. Bảng `senders` khoá theo (chủ sở hữu, địa chỉ), và hoàn toàn có thể
+tồn tại hai dòng cho cùng một địa chỉ: một dòng ghi không có chủ (mute hoặc VIP
+đặt trong khoảng 1.10.0–1.12.0) và một dòng ghi *có* chủ (lựa chọn về ảnh, hoặc
+URL unsubscribe được cache khi bạn bấm nút unsubscribe một chạm — cả hai đường
+này luôn ghi đúng chủ sở hữu). Chuyển dòng thứ nhất đè lên dòng thứ hai là đụng
+khoá.
+
+Cách dễ dính nhất lại là cặp thao tác bình thường nhất: bạn unsubscribe một
+newsletter rồi mute người gửi đó, hoặc bạn chọn *Luôn* / *Không bao giờ nhận ảnh
+từ người này* cho một người mà bạn cũng đã mute.
+
+**Cách sửa.** Vì không có gì bị áp dụng dở dang, **quay về 1.12.0 là chạy lại
+được ngay** — cài lại gói cũ, hoặc chạy lại tag container cũ, instance sẽ lên
+như trước. Đó là cách an toàn cho tới khi có bản sửa.
+
+Để biết mình có dính hay không — tốt nhất là *trước khi* nâng cấp — hỏi thẳng
+database. Câu này chỉ đọc, an toàn với instance đang chạy:
+
+```sql
+SELECT email FROM senders WHERE user_id = 0 AND email IN (
+  SELECT email FROM senders WHERE user_id = (SELECT COALESCE(MIN(id), 1) FROM users));
+```
+
+Mỗi địa chỉ nó in ra là một va chạm; không in ra gì nghĩa là bạn sẽ không dính.
+
+Nếu bạn muốn tự vá để đi tiếp, **hãy backup trước** (Settings ▸ Backup, hoặc
+dừng service rồi copy `DATA_DIR`), sau đó gộp các cờ mồ côi vào dòng đã có chủ
+rồi xoá phần thừa:
+
+```sql
+UPDATE senders SET
+  muted = CASE WHEN email IN (SELECT email FROM (SELECT email FROM senders WHERE user_id = 0 AND muted = 1) t) THEN 1 ELSE muted END,
+  vip   = CASE WHEN email IN (SELECT email FROM (SELECT email FROM senders WHERE user_id = 0 AND vip   = 1) t) THEN 1 ELSE vip   END
+WHERE user_id = (SELECT COALESCE(MIN(id), 1) FROM users);
+
+DELETE FROM senders WHERE user_id = 0 AND email IN (
+  SELECT email FROM (SELECT email FROM senders WHERE user_id = (SELECT COALESCE(MIN(id), 1) FROM users)) t);
+```
+
+Hai câu này giữ nguyên mọi mute, VIP, lựa chọn về ảnh và URL unsubscribe bạn
+đang có. Khởi động 1.13.0 sau đó, migration sẽ không còn gì để đụng khoá nữa.
+
+**Hai câu lệnh trên đã được kiểm tới đâu:** câu phát hiện và câu vá đã chạy trên
+**cả ba engine** — SQLite, **PostgreSQL 16** và **MySQL 8.4**, hai cái sau trên
+máy chủ thật chứ không phải mô phỏng. Ở cả ba, câu phát hiện chỉ ra đúng cùng một
+địa chỉ va chạm, câu vá chạy sạch, và migration của 1.13.0 sau đó **hoàn tất** thay
+vì hỏng — giữ nguyên mọi mute, VIP, quyết định ảnh và unsubscribe URL, không đụng
+vào hàng của người dùng khác.
+
+Tính khả chuyển là cố ý: lớp bọc `SELECT … FROM (…) t` bên trong là vì MySQL không
+cho đọc trực tiếp bảng mà nó đang UPDATE hay DELETE, còn alias `t` là vì PostgreSQL
+bắt buộc phải có.
+
+Dù vậy vẫn cứ sao lưu. Đây là thư của bạn, các câu lệnh do tay người chạy, và một
+câu lệnh đã được kiểm không đồng nghĩa với một người gõ đã được kiểm.
+
+## Sau khi nâng cấp, Settings ▸ Security hiện những người gửi bạn không nhận ra
+
+**Triệu chứng.** Bạn nâng một instance **nhiều người dùng** lên 1.13.0, mở
+Settings ▸ Security, và danh sách mute/VIP mới có những địa chỉ bạn chưa từng
+mute.
+
+**Nguyên nhân.** Trước 1.13.0, mute được ghi mà không thuộc về ai cả. Khi nâng
+cấp thì phải gán những dòng đó cho một ai đó, nếu không các mute sẽ ngừng hoạt
+động, mà chủ sở hữu gốc thì chưa bao giờ được ghi lại — nên tất cả rơi vào user
+đầu tiên trên instance. Nếu đó là bạn, bạn vừa thừa kế mute của mọi người.
+
+**Cách sửa.** Gỡ những dòng không phải của bạn ngay tại panel đó: mỗi dòng đều
+có nút bỏ mute / bỏ VIP. Không có gì khác bị ảnh hưởng — mute chỉ ẩn thư, chưa
+bao giờ xoá thư nào.
+
+Trên bản cài một người dùng thì chuyện này không xảy ra: user đầu tiên là bạn,
+và đó vốn là mute của bạn.
+
+## Một tài khoản Gmail hoặc Outlook bạn đã kết nối bị mất
+
+**Triệu chứng.** Bạn thêm hộp thư bằng **Sign in with Google** hoặc **Sign in
+with Microsoft**, màn hình cấp quyền chạy xong — mà tài khoản không có trong
+danh sách. Hai người kết nối cùng một hộp thư thì lượt sau thay chỗ lượt trước.
+
+**Nguyên nhân.** Từ 1.10.0 đến 1.12.0, đường OAuth lưu tài khoản mà không ghi
+chủ sở hữu. Danh sách tài khoản chỉ hiện những tài khoản bạn sở hữu, nên nó
+không hiện gì; còn daemon sync nền chạy ngoài mọi phạm vi user, nên nó vẫn cần
+mẫn kéo thư của hộp thư đó về một dòng không ai nhìn thấy.
+
+**Cách sửa.** Nâng lên **1.13.0** rồi kết nối lại hộp thư — luồng cấp quyền giờ
+ghi đúng chủ sở hữu và tài khoản sẽ hiện ra. Hai người kết nối cùng một hộp thư
+thì mỗi người có một tài khoản riêng.
+
+**Điều nâng cấp không làm** là nhận nuôi những tài khoản đã lỡ tạo kiểu đó.
+Không có migration nào cho chúng: dòng vô hình vẫn nằm đó, vẫn sync, và vẫn bị
+tính vào giới hạn số tài khoản của bậc bạn đang dùng — nên nếu Accounts báo bạn
+đã chạm giới hạn trong khi hiện ít hộp thư hơn thế, đây là lý do. Ở 1.13.0, xoá
+nó cần truy cập trực tiếp database; không có cách nào trong sản phẩm chạm tới
+một dòng không thuộc về ai.
+
+## "Tìm trên máy chủ chạy từng hộp thư một"
+
+**Triệu chứng.** Bạn bấm tab **Máy chủ** dưới ô tìm kiếm khi đang ở hộp thư hợp
+nhất, và thay vì kết quả thì nhận một dòng thông báo kèm một hàng nút tài khoản.
+
+**Nguyên nhân.** Tầng máy chủ mở một kết nối tới mail server và tìm trong INBOX
+của tài khoản đó. Với hộp thư hợp nhất thì sẽ là mỗi tài khoản một kết nối, nên
+SkimMail không làm.
+
+**Cách sửa.** Bấm một trong các nút tài khoản trong thông báo — nó chuyển sang
+tài khoản đó và chạy lại đúng câu tìm kiếm ở chế độ máy chủ. Hoặc chọn tài khoản
+ở sidebar trước rồi hãy tìm.
+
+Thông báo này mới có ở **1.13.0**. Trước đó, tab Máy chủ ở hộp thư hợp nhất trông
+vẫn hoạt động nhưng lặng lẽ chỉ trả kết quả từ cache — tức là trả lời một câu
+hỏi khác. Xem [Tìm kiếm](Feature-Search-vi).
+
+## Chuyển vào thư mục bị lỗi, hoặc hiện sai danh sách thư mục
+
+**Triệu chứng.** Bạn bấm **Chuyển vào thư mục** ở khung đọc và danh sách thư mục
+không giống thư mục của lá thư đang mở — hoặc bạn chọn một thư mục và lệnh
+chuyển thất bại, lá thư quay lại danh sách.
+
+**Nguyên nhân.** Bộ chọn liệt kê thư mục của tài khoản **đang chọn ở sidebar**.
+Ở hộp thư hợp nhất, hoặc ở view [Đã gắn sao](Feature-Starred-vi), lá thư bạn mở
+có thể thuộc một tài khoản khác, và thư mục bạn chọn có thể không tồn tại trên
+server của nó. SkimMail chỉ xoá bản cache sau khi mail server chấp nhận lệnh
+chuyển, nên một lệnh bị từ chối không thay đổi gì cả.
+
+**Cách sửa.** Chọn đúng tài khoản của lá thư ở sidebar trước, rồi mở thư và
+chuyển. Xem [Chuyển vào thư mục](Feature-Move-to-folder-vi).
 
 ## Thêm hai mục nữa, liên quan gần
 
@@ -280,4 +439,4 @@ mã được credential của chính nó — xem [Security](Security-vi) để b
 
 ---
 
-SkimMail · skimmail@base101.app · 2026-09-13 · commit `59e3951`
+SkimMail · skimmail@base101.app · 2026-09-14 · commit `37dc713`

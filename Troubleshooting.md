@@ -255,13 +255,173 @@ counts that were too high because they counted mail belonging to everyone.
 checked "whose rows does this statement touch". `ResetGroups` was the worst of
 them, because its statements carried no owner predicate at all.
 
-**Fix.** Upgrade to **1.12.0**, where all five carry the predicate and each has
-a test that fails if it is removed. There is no configuration change and no
-workaround on an older release — if more than one person signs in to your
+**Fix.** Upgrade to **1.13.0**. 1.12.0 fixed those five; 1.13.0 fixed **six
+more** of the same shape, including search returning every account's subjects
+and senders to anyone who could sign in. Each carries the predicate now, and
+each has a test that fails if it is removed. There is no configuration change
+and no workaround on an older release — if more than one person signs in to your
 instance, this upgrade is not optional. **Single-user instances were never
 affected**, because there was no second user to reach across to. Groups already
 deleted are not recoverable except from a [backup](Operations). See
 [Users and roles](Users-and-roles).
+
+## 1.13.0 does not boot after the upgrade (duplicate key in `senders`)
+
+**Symptom.** The upgrade installs fine and then **SkimMail never comes up**.
+This is not a slow start or a degraded feature: the process exits during
+startup, before it opens a port. Under systemd the unit goes to `failed`
+(`systemctl status skimmail`); under Docker the container exits and your
+restart policy puts it in a loop. Nothing answers on `/healthz` because nothing
+is listening.
+
+The last line in the log names migration `0016_sender_user_backfill.sql` and a
+duplicate-key failure on the `senders` table:
+
+```
+open store err="run migrations: store: migration 0016_sender_user_backfill.sql: UNIQUE constraint failed: senders.user_id, senders.email"
+```
+
+That wording is SQLite's. The same failure on **PostgreSQL** reads `duplicate
+key value violates unique constraint "senders_pkey"`, and on **MySQL**
+`Error 1062: Duplicate entry '…' for key 'PRIMARY'`. All three are the same
+problem; the release ships that migration identically to every engine.
+
+**Restarting does not help, and it does not make things worse.** A migration is
+only recorded as applied after its transaction commits, so every start re-runs
+0016, hits the same collision, rolls back and exits again. You can restart as
+many times as you like: the database stays exactly as 1.12.0 left it.
+
+**Cause.** That migration adopts sender rows that were saved without an owner —
+the muted and VIP senders 1.13.0 rescues — by moving them onto the first user.
+The `senders` table is keyed on (owner, address), and it is possible to hold two
+rows for the same address: one written without an owner (a mute or a VIP set
+between 1.10.0 and 1.12.0) and one written *with* one (an image decision, or an
+unsubscribe URL cached when you used the one-click unsubscribe button, both of
+which always recorded the owner). Moving the first onto the second collides.
+
+The most likely way to have both is the most ordinary pair of actions there is:
+you unsubscribed from a newsletter and muted the sender, or you chose *Always* /
+*Never from this sender* for someone you also muted.
+
+**Fix.** Because nothing is half-applied, **rolling back to 1.12.0 gets you
+running again immediately** — reinstall the previous package, or start the
+previous container tag, and the instance boots as it did before. That is the
+safe response until a corrected release ships.
+
+To see whether you are affected — ideally *before* you upgrade — ask the
+database directly. This is read-only and safe on a running instance:
+
+```sql
+SELECT email FROM senders WHERE user_id = 0 AND email IN (
+  SELECT email FROM senders WHERE user_id = (SELECT COALESCE(MIN(id), 1) FROM users));
+```
+
+Any address it prints is a collision; no output means this will not happen to
+you.
+
+If you would rather repair it and go on, **take a backup first** (Settings ▸
+Backup, or stop the service and copy `DATA_DIR`), then fold the stranded flags
+onto the row that already exists and delete the leftovers:
+
+```sql
+UPDATE senders SET
+  muted = CASE WHEN email IN (SELECT email FROM (SELECT email FROM senders WHERE user_id = 0 AND muted = 1) t) THEN 1 ELSE muted END,
+  vip   = CASE WHEN email IN (SELECT email FROM (SELECT email FROM senders WHERE user_id = 0 AND vip   = 1) t) THEN 1 ELSE vip   END
+WHERE user_id = (SELECT COALESCE(MIN(id), 1) FROM users);
+
+DELETE FROM senders WHERE user_id = 0 AND email IN (
+  SELECT email FROM (SELECT email FROM senders WHERE user_id = (SELECT COALESCE(MIN(id), 1) FROM users)) t);
+```
+
+Both keep every mute, VIP, image decision and unsubscribe URL you had. Start
+1.13.0 afterwards and the migration finds nothing left to collide with.
+
+**How far these two statements are verified:** the detection query and the
+repair were executed against **all three engines** — SQLite, **PostgreSQL 16**
+and **MySQL 8.4**, the last two on real servers, not simulated. In each case the
+detection named the same colliding address, the repair applied cleanly, and the
+1.13.0 migration then completed instead of failing, leaving every mute, VIP,
+image decision and unsubscribe URL intact and other users' rows untouched.
+
+The portability is deliberate: the inner `SELECT … FROM (…) t` wrapper is there
+because MySQL refuses to read a table it is updating or deleting from directly,
+and the alias `t` is there because PostgreSQL requires one.
+
+Take the backup anyway. This is your mail, the statements are being run by hand,
+and a verified statement is not the same thing as a verified typist.
+
+## Senders you do not recognise appear in Settings ▸ Security after upgrading
+
+**Symptom.** You upgrade a **multi-user** instance to 1.13.0, open Settings ▸
+Security, and the new muted/VIP list contains addresses you never muted.
+
+**Cause.** Before 1.13.0, muting was recorded against no one in particular. The
+upgrade has to give those rows to somebody or the mutes stop working, and the
+original owner was never written down — so they all go to the first user on the
+instance. If that is you, you have inherited everybody's mutes.
+
+**Fix.** Remove the ones that are not yours, from that same panel: each row has
+an unmute / un-VIP button. Nothing else is affected — a mute hides mail, it
+never deleted any.
+
+On a single-user install this cannot happen: the first user is you, and they
+were your mutes all along.
+
+## A Gmail or Outlook account you connected is missing
+
+**Symptom.** You added a mailbox with **Sign in with Google** or **Sign in with
+Microsoft**, the consent screen completed successfully — and the account is not
+in your account list. Two people connecting the same mailbox saw the second
+sign-in replace the first.
+
+**Cause.** Between 1.10.0 and 1.12.0 the OAuth path saved the account without
+recording an owner. The account list only shows accounts you own, so it showed
+nothing; the background sync daemon runs outside any user's scope, so it kept
+fetching that mailbox's mail into a row nobody could see.
+
+**Fix.** Upgrade to **1.13.0** and connect the mailbox again — the consent flow
+now records the owner, and the account appears. Two people connecting the same
+mailbox get one account each.
+
+**What the upgrade does not do** is adopt the accounts already created that way.
+There is no migration for them: the invisible row stays, keeps syncing, and
+keeps counting against your tier's account limit — so if Accounts says you are
+at the limit while showing fewer mailboxes than that, this is why. Removing it
+needs direct database access in 1.13.0; there is no in-product way to reach a
+row nobody owns.
+
+## "Server search runs one mailbox at a time"
+
+**Symptom.** You press the **Server** tab under the search box while the unified
+inbox is open, and instead of results you get a notice and a row of account
+buttons.
+
+**Cause.** The server tier opens a connection to a mail server and searches that
+account's INBOX. Across a unified inbox that would mean one connection per
+account, so SkimMail does not do it.
+
+**Fix.** Press one of the account buttons in the notice — it switches to that
+account and re-runs the same query as a server search. Or select an account in
+the sidebar first, then search.
+
+This notice is new in **1.13.0**. Before it, the Server tab in the unified inbox
+looked active and quietly returned cache-only results, which is the same thing
+as answering a different question. See [Search](Feature-Search).
+
+## Move to folder fails, or offers the wrong folders
+
+**Symptom.** You press **Move to folder** in the reading pane and the folder list
+does not look like the folders of the message you are reading — or you pick one
+and the move fails, and the message comes back into the list.
+
+**Cause.** The picker lists the folders of the account **selected in the
+sidebar**. In the unified inbox, or in the [Starred](Feature-Starred) view, the
+message you have open can belong to a different account, and the folder you
+chose may not exist on its server. SkimMail deletes its cached copy only after
+the mail server accepts the move, so a refused move changes nothing.
+
+**Fix.** Select the message's own account in the sidebar first, then open the
+message and move it. See [Move to folder](Feature-Move-to-folder).
 
 ## Bonus: two more, closely related
 
@@ -282,4 +442,4 @@ rather than run without being able to decrypt its own credentials — see
 
 ---
 
-SkimMail · skimmail@base101.app · 2026-09-13 · commit `59e3951`
+SkimMail · skimmail@base101.app · 2026-09-14 · commit `37dc713`

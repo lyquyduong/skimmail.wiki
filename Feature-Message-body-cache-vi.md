@@ -196,7 +196,7 @@ Nó cũng dừng khi cache đã chạm trần — bơm vào một cache đầy l
 ta vừa đọc để chứa thứ không ai hỏi. Các lượt lấy giãn nhau 250 ms để nhà cung
 cấp không thấy một cơn dồn dập.
 
-1.12.0 vẫn **không có công tắc tắt prefetch**.
+1.13.0 vẫn **không có công tắc tắt prefetch**.
 
 ## Những gì nó không làm
 
@@ -220,4 +220,4 @@ cấp không thấy một cơn dồn dập.
 
 ---
 
-SkimMail · skimmail@base101.app · 2026-09-13 · commit `59e3951`
+SkimMail · skimmail@base101.app · 2026-09-14 · commit `37dc713`

@@ -193,7 +193,7 @@ It also stops when the cache is already at its ceiling — filling a full cache
 would evict something a human read in order to store something nobody asked
 for. Fetches are spaced 250 ms apart so a provider does not see a burst.
 
-1.12.0 still has **no switch to turn prefetch off**.
+1.13.0 still has **no switch to turn prefetch off**.
 
 ## What it does not do
 
@@ -218,4 +218,4 @@ for. Fetches are spaced 250 ms apart so a provider does not see a burst.
 
 ---
 
-SkimMail · skimmail@base101.app · 2026-09-13 · commit `59e3951`
+SkimMail · skimmail@base101.app · 2026-09-14 · commit `37dc713`

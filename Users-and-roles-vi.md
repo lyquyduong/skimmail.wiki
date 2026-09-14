@@ -42,6 +42,7 @@ nào có thể bị environment khoá lại.
 | Thêm / sửa account, chạy sync, xác thực lại | ✅ | ✅ | — |
 | Thao tác trên thư: cờ, lưu trữ, di chuyển, xoá, snooze, hàng loạt | ✅ | ✅ | — |
 | Nhóm, rules, kênh thông báo, cờ người gửi | ✅ | ✅ | — |
+| Xem danh sách mute / VIP của chính mình (Settings ▸ Security, 1.13.0) | ✅ | ✅ | ✅ |
 | Egress: tạo và gán proxy, WireGuard, relay | ✅ | ✅ | — |
 | Xem log trực tiếp | ✅ | ✅ | — |
 | Cấu hình instance (`BASE_URL`, OAuth app, chế độ auth) | ✅ | — | — |
@@ -244,13 +245,21 @@ Hai điều đáng biết khi bạn kiểm thử:
   cùng một rò rỉ thông tin, lùi lên một cấp.
 - **Ranh giới được thực thi ở server, không phải ở giao diện.** Settings ẩn
   những tab mà vai trò đó không dùng được, nhưng ẩn chỉ là thẩm mỹ — API vẫn
-  trả 403 dù nút có được vẽ ra hay không.
+  trả 403 dù nút có được vẽ ra hay không. Chiều ngược lại cũng đúng, và đó mới
+  là nửa quan trọng: một tính năng bị ẩn khỏi giao diện ở bản này vẫn đang được
+  phục vụ. Route của nó vẫn đăng ký và vẫn trả lời bất cứ ai chạm tới cổng.
+- **Chính các lượt đọc của `viewer` mới là thứ đáng kiểm thử.** Cả hai lỗ nặng
+  nhất mà 1.13.0 bịt — tìm kiếm và digest AI — đều là GET ở mức `viewer`, không
+  phải thao tác ghi có đặc quyền. Đọc vượt ranh giới chẳng cần vai trò nào cả,
+  nếu câu truy vấn quên hỏi xem nó đang chạm vào dòng dữ liệu của ai.
 
-## Hãy chạy 1.12.0 nếu có nhiều hơn một người đăng nhập
+## Hãy chạy 1.13.0 nếu có nhiều hơn một người đăng nhập
 
-1.10.0 dựng nên ranh giới; **1.12.0 bịt năm lỗ thủng trên đó**. Mỗi lỗ đều là
-một route có kiểm tra *vai trò* của người gọi rồi chạy một câu lệnh chạm vào
-dòng dữ liệu của người khác:
+1.10.0 dựng nên ranh giới, và phải mất hai bản nữa mới hoàn tất. Mọi lỗ thủng
+đều cùng một hình dạng: một route có kiểm tra *vai trò* của người gọi rồi chạy
+một câu lệnh chạm vào dòng dữ liệu của người khác.
+
+### Năm lỗ đã bịt ở 1.12.0
 
 | Thao tác | Nó làm sai chuyện gì |
 |---|---|
@@ -260,18 +269,65 @@ dòng dữ liệu của người khác:
 | Xoá một device nhận push | có thể xoá device do user khác đăng ký |
 | Số đếm split-inbox | đếm cả thư của mọi người, nên con số làm lộ người khác có bao nhiêu thư |
 
-Từ đó suy ra hai điều, và chúng kéo về hai hướng ngược nhau:
+### Sáu lỗ nữa đã bịt ở 1.13.0
+
+Sáu lỗ này nặng hơn năm lỗ của 1.12.0, vì hai trong số đó chỉ là lượt đọc mà
+một `viewer` — vai trò thấp nhất — thực hiện được qua đúng màn hình sản phẩm
+có sẵn, và một trong số đó gửi thư ra bên thứ ba.
+
+| Thao tác | Nó làm sai chuyện gì |
+|---|---|
+| **Tìm kiếm** | trả về kết quả từ **mọi tài khoản trên instance**: tiêu đề, địa chỉ người gửi, dòng preview và bản tóm tắt AI đã cache. Chỉ cần ghi id tài khoản của người khác vào request là nhắm được vào đúng một hộp thư |
+| **Digest AI "catch me up"** | cùng một lỗi, nhưng hậu quả lớn hơn: digest đọc *những dòng đầu của nội dung thư* rồi gửi sang nhà cung cấp AI của instance. Một người bấm nút là thư chưa đọc của mọi người đi tới một LLM |
+| **Archive / Move / Delete** | tác động lên thư của người khác. Thư bị chuyển trên chính mail server của họ **trước khi** kiểm tra quyền sở hữu; lệnh xoá có ràng buộc chạy sau đó không khớp dòng nào, mà không khớp gì thì không phải lỗi, nên người gọi nhận `200 OK` kèm token hoàn tác |
+| **Tóm tắt AI** | đọc được xuyên tài khoản qua cache kết quả, vì cache trả lời *trước* khi kiểm tra quyền sở hữu — đường rẻ nhất lại là đường không có ai canh |
+| **Tài khoản OAuth** | "Sign in with Google/Microsoft" lưu tài khoản mà không ghi chủ sở hữu. Nó thuộc về không ai cả, biến mất khỏi danh sách tài khoản, và hai người kết nối cùng một hộp thư thì đè token của nhau |
+| **Mute người gửi** | áp cho toàn instance — một người mute là cả nhà mất sạch thư của người gửi đó — trong khi những mute/VIP bạn đặt lại được ghi vào nơi không ai đọc lại, nên Settings không bao giờ hiện chúng |
+
+Digest chỉ chạy khi AI đã bật và tính năng digest đã bật. Số instance như vậy
+ít hơn hẳn, và điều đó **không** giống với "tab AI bị ẩn ở bản này": ẩn một tab
+quyết định giao diện vẽ gì, không quyết định server trả lời gì. Route vẫn được
+đăng ký trong cả hai trường hợp.
+
+### Nâng cấp làm gì với các mute của bạn
+
+Có một migration chạy đúng một lần, ở lần khởi động đầu tiên của 1.13.0. Nó gán
+lại mọi người gửi bị mute hoặc đánh VIP mà không có chủ cho **user đầu tiên
+trên instance**.
+
+- **Bản cài một người dùng — tức mặc định:** đó chính là bạn. Các mute vẫn chạy
+  như cũ, không phải làm gì thêm.
+- **Bản cài nhiều người dùng:** chủ sở hữu gốc chưa bao giờ được ghi lại và
+  không khôi phục được, nên mọi mute/VIP mồ côi đều rơi vào user đầu tiên. Hãy
+  mở **Settings ▸ Security** và rà lại danh sách nếu thấy lạ; mỗi dòng đều có
+  nút gỡ.
+
+Không có bước này thì bản phát hành sẽ bị hiểu là "1.13.0 tự bỏ mute của tôi":
+bộ lọc per-user mới sẽ không khớp dòng cũ nào cả.
+
+Có **một trường hợp migration này thất bại và instance không khởi động được**.
+Nó được mô tả kèm đúng thông báo lỗi ở
+[Xử lý sự cố](Troubleshooting-vi).
+
+### Tóm lại điều đó nghĩa là gì với bạn
 
 - **Nếu bạn chạy một instance dùng chung, hãy nâng cấp.** Không có cấu hình nào
-  giảm nhẹ được bất kỳ lỗ nào trong năm lỗ đó trên bản cũ hơn. Group đã bị xoá
-  thì không lấy lại được, trừ khi khôi phục từ [backup](Operations-vi).
+  giảm nhẹ được bất kỳ lỗ nào trong mười một lỗ đó trên bản cũ hơn. Group đã bị
+  xoá thì không lấy lại được, trừ khi khôi phục từ [backup](Operations-vi).
 - **Nếu bạn là người duy nhất đăng nhập — tức mặc định — thì chưa điều nào từng
-  áp lên bạn.** Cả năm đều cần một user thứ hai để vươn sang. Đây không phải lý
-  do để nghi ngờ một bản 1.10.0 hay 1.11.x cài ở chế độ một người dùng.
+  áp lên bạn.** Lỗ nào cũng cần một user thứ hai để vươn sang. Đây không phải
+  lý do để nghi ngờ một bản 1.10.0, 1.11.x hay 1.12.0 cài ở chế độ một người
+  dùng.
+- **Một trong số đó để lại dấu vết mà nâng cấp không dọn.** Tài khoản thêm bằng
+  "Sign in with Google/Microsoft" trong khoảng 1.10.0–1.12.0 được ghi không có
+  chủ, và sau khi nâng cấp vẫn thế — không hiện trong danh sách tài khoản, vẫn
+  được daemon nền sync, và vẫn bị tính vào giới hạn số tài khoản của bậc bạn
+  đang dùng. 1.13.0 chặn việc tạo thêm bản ghi kiểu đó; nó không nhận nuôi
+  những bản ghi cũ. Xem [Xử lý sự cố](Troubleshooting-vi).
 
-Mỗi bản sửa giờ đều có một test sẽ đỏ nếu điều kiện chủ sở hữu bị gỡ, và một
-lượt quét riêng kiểm tra mọi hàm có cùng hình dạng, chứ không chỉ năm hàm đã
-tình cờ được phát hiện.
+Mỗi bản sửa đều có một test sẽ đỏ nếu điều kiện chủ sở hữu bị gỡ, và một lượt
+quét riêng kiểm tra mọi hàm có cùng hình dạng, chứ không chỉ những hàm tình cờ
+được phát hiện.
 
 ## Bẫy thường gặp
 
@@ -301,4 +357,4 @@ hai thì đọc được mọi thứ. Điều đó không còn đúng nữa.
 
 ---
 
-SkimMail · skimmail@base101.app · 2026-09-13 · commit `59e3951`
+SkimMail · skimmail@base101.app · 2026-09-14 · commit `37dc713`

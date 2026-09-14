@@ -169,7 +169,7 @@ curl -sS -b /tmp/skim.cookies -X POST http://localhost:8080/api/settings/cache/p
 容，去装没人要的东西。两次获取之间间隔 250 ms，免得在服务商那边看起来像一阵突
 发流量。
 
-1.12.0 仍然**没有关闭预取的开关**。
+1.13.0 仍然**没有关闭预取的开关**。
 
 ## 它不做的事
 
@@ -189,4 +189,4 @@ curl -sS -b /tmp/skim.cookies -X POST http://localhost:8080/api/settings/cache/p
 
 ---
 
-SkimMail · skimmail@base101.app · 2026-09-13 · commit `59e3951`
+SkimMail · skimmail@base101.app · 2026-09-14 · commit `37dc713`

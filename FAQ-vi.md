@@ -105,6 +105,12 @@ gửi của mỗi người là của riêng họ, và có ba vai trò — owner,
 Trước 1.10.0 chế độ đó chỉ tồn tại trên danh nghĩa: người thứ hai đọc được mọi
 hộp thư trên instance.
 
+**Hãy dùng 1.13.0 trước khi cho ai đó dùng chung.** Từ 1.10.0 đến 1.12.0 có mười
+một thao tác chặn theo vai trò mà không chặn theo chủ sở hữu — năm cái sửa ở
+1.12.0, sáu cái ở 1.13.0, nặng nhất trong sáu cái sau là **tìm kiếm trả về tiêu
+đề và người gửi của mọi tài khoản cho bất kỳ ai đăng nhập được**. Instance một
+người dùng chưa bao giờ bị ảnh hưởng.
+
 Số lượt đăng nhập là tài nguyên có giới hạn: Community 1, Sponsor 3, Pro không
 giới hạn. Giới hạn chỉ chặn **tạo mới** và không bao giờ chặn đọc hay phục hồi —
 instance vượt trần vẫn giữ nguyên mọi người đang có. Quản lý người dùng từ máy
@@ -112,7 +118,7 @@ chủ bằng `skimmail user`; xem [Người dùng và vai trò](Users-and-roles-
 
 ## Sao không thấy tab Storage trong cài đặt?
 
-Nó đang ẩn ở bản này, và ở 1.12.0 vẫn vậy. Phần chuyển blob engine và màn hình
+Nó đang ẩn ở bản này, và ở 1.13.0 vẫn vậy. Phần chuyển blob engine và màn hình
 migrate cơ sở dữ liệu nằm sau nó chưa xong, mà ship một màn hình làm dở đụng tới
 **nơi thư của bạn được lưu** thì tệ hơn là không ship gì.
 
@@ -143,6 +149,28 @@ label ra dưới dạng thư mục IMAP và không báo keyword nào cả, nên 
 hiện. Tính năng này dành cho Dovecot, Cyrus, Mailcow và tương tự. Xem
 [Server keyword](Feature-Server-keywords-vi).
 
+## Xem lại những thư đã gắn sao ở đâu?
+
+**Sidebar ▸ Đã gắn sao**, từ 1.13.0. Nó liệt kê mọi thư đã gắn sao trên tất cả
+tài khoản của bạn. Trước đó ngôi sao chỉ ghi được mà không đọc lại được: bạn đặt
+được nó và SkimMail không có chỗ nào hiện lại. Xem
+[Đã gắn sao](Feature-Starred-vi).
+
+## Lỡ mute nhầm một người gửi thì gỡ thế nào?
+
+**Settings ▸ Security**, từ 1.13.0 — mọi người gửi bạn đã mute hoặc đánh VIP đều
+nằm ở đó kèm nút gỡ. Panel bị ẩn khi danh sách rỗng. Lưu ý: ở 1.13.0 tiêu đề và
+các nút của panel hiện ra chuỗi khoá chưa dịch (`settings.sendersUnmute` và
+tương tự); chúng vẫn chạy đúng. Xem
+[Người gửi mute và VIP](Feature-Muted-and-VIP-senders-vi).
+
+## Sao ở hộp thư hợp nhất tôi không chuyển được thư sang thư mục khác?
+
+Chuyển được, nhưng bộ chọn thư mục liệt kê thư mục của tài khoản **đang chọn ở
+sidebar**, mà trong danh sách hợp nhất thì đó chưa chắc là tài khoản của lá thư
+đang mở. Hãy chọn tài khoản đó trước. Xem
+[Chuyển vào thư mục](Feature-Move-to-folder-vi).
+
 ## `BLOB_ENCRYPT=1` là bật hay tắt?
 
 **Bật.** Chỉ `false`, `0`, `no` và `off` mới tắt mã hoá nội dung thư đã cache;
@@ -161,4 +189,4 @@ hưởng được mã hoá lại.
 
 ---
 
-SkimMail · skimmail@base101.app · 2026-09-13 · commit `59e3951`
+SkimMail · skimmail@base101.app · 2026-09-14 · commit `37dc713`

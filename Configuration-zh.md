@@ -193,7 +193,7 @@ Plane 1 的方向相反：在 Plane 1 里设了变量就等于锁死输入框，
 > 被就地重写；它们会一直保持未加密，直到离开缓存为止。在 Settings ▸ Security
 > 里调低容量上限或保留天数即可把它们挤出去，再回来时就是加密的了。
 
-有两块功能已经编译进了二进制文件，但它们的 Settings 标签页在 1.12.0 中仍处
+有两块功能已经编译进了二进制文件，但它们的 Settings 标签页在 1.13.0 中仍处
 于隐藏状态（AI 工具，以及 Storage 引擎/S3 blob 后端的切换开关）——在对应标签
 页重新打开之前，它们的环境变量被有意排除在这张表之外。上面那几个正文缓存变量
 曾经也是同样的处境；从 1.11.1 起它们的面板改到了 Settings ▸ Security，因此现
@@ -235,4 +235,4 @@ skimmail config export                              # 打印数据库里当前�
 
 ---
 
-SkimMail · skimmail@base101.app · 2026-09-13 · commit `59e3951`
+SkimMail · skimmail@base101.app · 2026-09-14 · commit `37dc713`

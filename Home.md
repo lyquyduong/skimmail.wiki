@@ -8,7 +8,7 @@ as a single Go binary that embeds its React interface. SQLite is built in, so a
 working install needs no database server, no message queue, and no external
 service of any kind.
 
-> **Current release: 1.12.0** (2026-09-13) · Linux and macOS, amd64 and arm64 ·
+> **Current release: 1.13.0** (2026-09-14) · Linux and macOS, amd64 and arm64 ·
 > Community Edition is free.
 
 ---
@@ -56,13 +56,21 @@ instance before you do — see [Security](Security).
 - **Real-time delivery** via IMAP IDLE pushed to the browser over a WebSocket,
   with polling as a fallback. The backend keeps syncing whether or not a browser
   is open.
-- **Two-tier search** — a local SQLite FTS5 index, with an optional server-side
-  search when the local index cannot answer.
+- **Two-tier search** — a local SQLite FTS5 index over subjects and senders,
+  with an optional server-side search when the local index cannot answer. See
+  [Search](Feature-Search).
 
 **Getting through it quickly**
 
-- Snooze, pin, split-inbox bundles, multi-select with bulk actions, VIP and
-  muted senders, and one-click unsubscribe (RFC 8058).
+- Snooze, pin, split-inbox bundles with message counts, multi-select with bulk
+  actions, and one-click unsubscribe (RFC 8058).
+- **Starred** — everything you marked, across every account, in one view
+  ([Starred](Feature-Starred), 1.13.0) — and **Move to folder** in the reading
+  pane, with the same undo as Archive
+  ([Move to folder](Feature-Move-to-folder), 1.13.0).
+- **Muted and VIP senders**, listed and undoable in Settings ▸ Security, and
+  yours alone rather than the whole instance's since 1.13.0. See
+  [Muted and VIP senders](Feature-Muted-and-VIP-senders).
 - Keyboard-first throughout, plus a focus/triage mode and a command palette
   (<kbd>⌘K</kbd>).
 - Installable as a **PWA**, with browser **web push** for the mail you actually
@@ -107,15 +115,16 @@ Knowing the edges saves you an evaluation.
 - **It does not send mail.** SkimMail is a reader. There is no compose window,
   no SMTP, and no deliverability surface to manage. This is a design decision,
   not a gap waiting to be filled.
-- **Per-user access control arrived in 1.10.0, and was repaired in 1.12.0.**
-  Under `AUTH_MODE=users` each account owns its own mailboxes and cannot see
-  anyone else's, and each user is an `owner`, an `operator` or a `viewer`.
-  Create them with `skimmail user add`. Before 1.10.0 separate sign-ins all saw
-  the same instance. Five operations still crossed the boundary until 1.12.0 —
-  most seriously, Reset groups deleted every user's groups — so **run 1.12.0 on
-  any shared instance**. Single-user installs were never affected. See
-  [Users and roles](Users-and-roles).
-- **AI features and the Storage settings tab are still hidden in 1.12.0.** The
+- **Per-user access control arrived in 1.10.0 and took three releases to
+  finish.** Under `AUTH_MODE=users` each account owns its own mailboxes and
+  cannot see anyone else's, and each user is an `owner`, an `operator` or a
+  `viewer`. Create them with `skimmail user add`. Before 1.10.0 separate
+  sign-ins all saw the same instance. Five operations still crossed the
+  boundary until 1.12.0 and **six more until 1.13.0** — including search, which
+  returned everybody's subjects and senders to anyone who could sign in — so
+  **run 1.13.0 on any shared instance**. Single-user installs were never
+  affected. See [Users and roles](Users-and-roles).
+- **AI features and the Storage settings tab are still hidden in 1.13.0.** The
   code is in the binary; the interface is switched off. They are not available
   to you in this release, and the wiki does not document them until they are.
   The body-cache panel used to be stranded in that tab; since 1.11.1 it lives in
@@ -159,7 +168,10 @@ part of this release.
 **Features** — [Remote images in mail](Feature-Remote-images) ·
 [Message body cache](Feature-Message-body-cache) · [Tags](Feature-Tags) ·
 [Server keywords](Feature-Server-keywords) ·
-[Screenshot-safe mode](Feature-Screenshot-safe-mode)
+[Screenshot-safe mode](Feature-Screenshot-safe-mode) ·
+[Starred](Feature-Starred) · [Move to folder](Feature-Move-to-folder) ·
+[Muted and VIP senders](Feature-Muted-and-VIP-senders) ·
+[Search](Feature-Search)
 
 One page per feature; the index of what exists and what is still undocumented
 lives in `docs/wiki/_index.yml` in the source repository.
@@ -178,4 +190,4 @@ lives in `docs/wiki/_index.yml` in the source repository.
 
 ---
 
-SkimMail · skimmail@base101.app · 2026-09-13 · commit `59e3951`
+SkimMail · skimmail@base101.app · 2026-09-14 · commit `37dc713`

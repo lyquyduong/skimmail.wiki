@@ -105,6 +105,12 @@ messages and sender preferences are theirs alone, and there are three roles —
 owner, operator, viewer. Before 1.10.0 that mode existed in name only: a second
 person could read every mailbox on the instance.
 
+**Be on 1.13.0 before you share one.** Eleven operations were gated by role but
+not by owner between 1.10.0 and 1.12.0 — five fixed in 1.12.0, six in 1.13.0,
+the worst of the last six being that **search returned every account's subjects
+and senders to anyone who could sign in**. Single-user instances were never
+affected.
+
 Sign-ins are a licensed resource: Community 1, Sponsor 3, Pro unlimited. The
 limit gates **creating** a user and never blocks reading or restoring — an
 instance that is over the limit keeps everyone it has. Users are managed from
@@ -112,7 +118,7 @@ the host with `skimmail user`; see [Users and roles](Users-and-roles).
 
 ## Why is there no Storage settings tab?
 
-It is hidden in this release, and still is in 1.12.0. The blob-engine switch and
+It is hidden in this release, and still is in 1.13.0. The blob-engine switch and
 the database migration screen behind it are not finished, and shipping a
 half-built screen that touches where your mail is stored is worse than shipping
 none.
@@ -143,6 +149,27 @@ presents labels as IMAP folders and reports no keywords at all, so there is
 nothing to show. The feature is for Dovecot, Cyrus, Mailcow and similar. See
 [Server keywords](Feature-Server-keywords).
 
+## Where can I see everything I starred?
+
+**Sidebar ▸ Starred**, since 1.13.0. It lists every starred message across all
+your accounts. Before that the star was write-only: you could set it and nothing
+in SkimMail would show it back to you. See [Starred](Feature-Starred).
+
+## I muted a sender by mistake. How do I undo it?
+
+**Settings ▸ Security**, since 1.13.0 — every sender you have muted or marked
+VIP is listed there with an undo button. The panel is hidden while the list is
+empty. Note that in 1.13.0 its heading and buttons show untranslated
+placeholders (`settings.sendersUnmute` and friends); they work. See
+[Muted and VIP senders](Feature-Muted-and-VIP-senders).
+
+## Why can I not move a message into another folder from the unified inbox?
+
+You can, but the folder picker offers the folders of the account **selected in
+the sidebar**, which in a unified list is not necessarily the account the open
+message belongs to. Select that account first. See
+[Move to folder](Feature-Move-to-folder).
+
 ## Is `BLOB_ENCRYPT=1` on or off?
 
 **On.** Only `false`, `0`, `no` and `off` turn encryption of cached bodies off;
@@ -161,4 +188,4 @@ re-encrypted.
 
 ---
 
-SkimMail · skimmail@base101.app · 2026-09-13 · commit `59e3951`
+SkimMail · skimmail@base101.app · 2026-09-14 · commit `37dc713`

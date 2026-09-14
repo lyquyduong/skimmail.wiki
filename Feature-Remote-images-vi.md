@@ -214,7 +214,11 @@ việc **có** bị nhìn thấy hay không.
   instance; quyết định theo người gửi đi theo user chứ không theo hộp thư.
 - **Không có danh sách những người gửi bạn đã ra quyết định.** Giao diện chỉ
   hiện quyết định đó ngay trên một lá thư của người gửi ấy, không ở đâu khác;
-  soát lại hay xoá hàng loạt là việc 1.12.0 chưa làm được.
+  soát lại hay xoá hàng loạt là việc 1.13.0 chưa làm được. Panel người gửi thêm
+  vào Settings ▸ Security ở 1.13.0 là một danh sách khác — nó chỉ chứa người gửi
+  bị mute và VIP, không chứa quyết định về ảnh, dù cả hai được lưu trên cùng một
+  người gửi. Xem
+  [Người gửi mute và VIP](Feature-Muted-and-VIP-senders-vi).
 - **Nó không nhớ "hiện một lần"** — do thiết kế, không phải do bỏ sót.
 - **Nó không làm cho việc mở thư trở nên riêng tư.** Xem đoạn ở trên.
 
@@ -229,4 +233,4 @@ việc **có** bị nhìn thấy hay không.
 
 ---
 
-SkimMail · skimmail@base101.app · 2026-09-13 · commit `59e3951`
+SkimMail · skimmail@base101.app · 2026-09-14 · commit `37dc713`

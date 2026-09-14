@@ -8,7 +8,7 @@ Outlook, đóng gói thành một binary Go duy nhất đã nhúng sẵn giao di
 SQLite nằm sẵn bên trong, nên một bản cài chạy được không cần database server,
 không cần message queue, không cần bất kỳ dịch vụ ngoài nào.
 
-> **Bản hiện tại: 1.12.0** (13/09/2026) · Linux và macOS, amd64 và arm64 ·
+> **Bản hiện tại: 1.13.0** (14/09/2026) · Linux và macOS, amd64 và arm64 ·
 > Community Edition miễn phí.
 
 ---
@@ -56,13 +56,21 @@ trước khi bạn kịp làm điều đó — xem [Security](Security-vi).
 - **Nhận thư tức thời** qua IMAP IDLE đẩy xuống trình duyệt bằng WebSocket, có
   polling làm phương án dự phòng. Backend vẫn sync kể cả khi không có trình
   duyệt nào mở.
-- **Tìm kiếm hai tầng** — index SQLite FTS5 tại chỗ, kèm tuỳ chọn tìm phía server
-  khi index cục bộ không trả lời được.
+- **Tìm kiếm hai tầng** — index SQLite FTS5 tại chỗ cho tiêu đề và người gửi,
+  kèm tuỳ chọn tìm phía server khi index cục bộ không trả lời được. Xem
+  [Tìm kiếm](Feature-Search-vi).
 
 **Xử lý thư thật nhanh**
 
-- Snooze, pin, split-inbox bundle, chọn nhiều thư và thao tác hàng loạt, VIP và
-  mute người gửi, unsubscribe một chạm (RFC 8058).
+- Snooze, pin, split-inbox bundle kèm số lượng thư, chọn nhiều thư và thao tác
+  hàng loạt, unsubscribe một chạm (RFC 8058).
+- **Đã gắn sao** — mọi thư bạn đánh dấu, trên mọi tài khoản, gom vào một view
+  ([Đã gắn sao](Feature-Starred-vi), 1.13.0) — và **Chuyển vào thư mục** ngay ở
+  khung đọc, hoàn tác y như Archive
+  ([Chuyển vào thư mục](Feature-Move-to-folder-vi), 1.13.0).
+- **Người gửi bị mute và VIP** được liệt kê và gỡ được ở Settings ▸ Security, và
+  từ 1.13.0 là của riêng bạn chứ không còn của cả instance. Xem
+  [Người gửi mute và VIP](Feature-Muted-and-VIP-senders-vi).
 - Ưu tiên bàn phím trong toàn bộ ứng dụng, kèm chế độ focus/triage và command
   palette (<kbd>⌘K</kbd>).
 - Cài được như **PWA**, kèm **web push** trên trình duyệt cho đúng những thư bạn
@@ -106,15 +114,16 @@ Biết trước giới hạn sẽ tiết kiệm cho bạn cả một vòng đán
 - **Không gửi thư.** SkimMail là trình đọc. Không có cửa sổ soạn thư, không
   SMTP, không có bề mặt deliverability nào phải lo. Đây là một quyết định thiết
   kế, không phải một khoảng trống chờ được lấp.
-- **Phân quyền theo từng user đã có từ 1.10.0, và được vá ở 1.12.0.** Với
+- **Phân quyền theo từng user có từ 1.10.0, và phải mất ba bản mới xong.** Với
   `AUTH_MODE=users`, mỗi tài khoản sở hữu hộp thư của riêng mình và không thấy
   của người khác; mỗi user là `owner`, `operator` hoặc `viewer`. Tạo bằng
   `skimmail user add`. Trước 1.10.0 thì nhiều lượt đăng nhập đều thấy cùng một
-  instance. Tới tận 1.12.0 vẫn còn năm thao tác vượt qua ranh giới đó — nặng
-  nhất là Reset groups xoá group của mọi user — nên **hãy chạy 1.12.0 trên mọi
-  instance dùng chung**. Bản cài một người dùng chưa bao giờ bị ảnh hưởng. Xem
-  [Người dùng và phân quyền](Users-and-roles-vi).
-- **Tính năng AI và tab Storage vẫn bị ẩn trong 1.12.0.** Code nằm sẵn trong
+  instance. Tới tận 1.12.0 vẫn còn năm thao tác vượt qua ranh giới đó, và
+  **thêm sáu thao tác nữa tới tận 1.13.0** — trong đó có tìm kiếm, vốn trả về
+  tiêu đề và người gửi của mọi người cho bất kỳ ai đăng nhập được — nên **hãy
+  chạy 1.13.0 trên mọi instance dùng chung**. Bản cài một người dùng chưa bao
+  giờ bị ảnh hưởng. Xem [Người dùng và phân quyền](Users-and-roles-vi).
+- **Tính năng AI và tab Storage vẫn bị ẩn trong 1.13.0.** Code nằm sẵn trong
   binary; giao diện bị tắt. Ở bản này bạn không dùng được chúng, và wiki cũng
   không mô tả chúng cho tới khi chúng được bật. Panel chỉnh body cache từng bị
   kẹt trong tab đó; từ 1.11.1 nó nằm ở Settings ▸ Security, nên giới hạn cache,
@@ -158,7 +167,11 @@ bản này.
 **Feature** — [Ảnh từ xa trong thư](Feature-Remote-images-vi) ·
 [Cache nội dung thư](Feature-Message-body-cache-vi) · [Tag](Feature-Tags-vi) ·
 [Server keyword](Feature-Server-keywords-vi) ·
-[Chế độ an toàn khi chụp màn hình](Feature-Screenshot-safe-mode-vi)
+[Chế độ an toàn khi chụp màn hình](Feature-Screenshot-safe-mode-vi) ·
+[Đã gắn sao](Feature-Starred-vi) ·
+[Chuyển vào thư mục](Feature-Move-to-folder-vi) ·
+[Người gửi mute và VIP](Feature-Muted-and-VIP-senders-vi) ·
+[Tìm kiếm](Feature-Search-vi)
 
 Mỗi tính năng một trang; danh sách những gì đã có và những gì còn chưa được
 viết nằm ở `docs/wiki/_index.yml` trong repo nguồn.
@@ -177,4 +190,4 @@ viết nằm ở `docs/wiki/_index.yml` trong repo nguồn.
 
 ---
 
-SkimMail · skimmail@base101.app · 2026-09-13 · commit `59e3951`
+SkimMail · skimmail@base101.app · 2026-09-14 · commit `37dc713`

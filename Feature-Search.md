@@ -1,0 +1,108 @@
+**English** · [Tiếng Việt](Feature-Search-vi) · [中文](Feature-Search-zh)
+
+# Search
+
+SkimMail searches in **two tiers**. **Cache** is a local full-text index and is
+instant. **Server** additionally asks your mail server, which is slower and can
+find mail SkimMail never downloaded. You choose between them with the two tabs
+under the search box.
+
+Since **1.13.0**, search returns your own mail only, and choosing *Server* in
+the unified inbox says what it needs instead of quietly answering a different
+question.
+
+## Cache — the default
+
+Every message SkimMail has synced is in a local full-text index. Typing in the
+search box queries that index and nothing leaves the machine.
+
+What it matches:
+
+- **the subject and the sender address**, and nothing else. Message bodies are
+  not indexed — the index has a column for them and SkimMail deliberately writes
+  it empty, so searching for a phrase you remember from inside a message will
+  not find it.
+- **word prefixes**. `inv` matches `invoice`; typing more terms narrows the
+  result, because all terms must match.
+
+The result list is capped at **200 messages**, newest first.
+
+## Server — one mailbox at a time
+
+Press the **Server** tab and SkimMail also asks the mail server itself, which
+knows about mail older or larger than your local sync window.
+
+- It searches the account's **INBOX only**.
+- Matching headers are **fetched into the cache**, so they behave like any other
+  message afterwards, and the rows that were genuinely new are tagged **FROM
+  SERVER** in the result list.
+- If the provider search fails — the account is offline, its egress is down, the
+  server does not support the query — the failure is logged and you still get
+  the cache results. It degrades rather than erroring.
+
+**It needs exactly one account.** Searching the server across a unified inbox
+would mean opening one connection per mailbox, so SkimMail does not do it.
+
+Until 1.13.0 the tab still *looked* active in the unified inbox and silently
+returned cache-only results. Now it shows a notice — *"Server search runs one
+mailbox at a time, so the unified inbox cannot use it. Pick an account and this
+search re-runs there:"* — followed by a button per account. Pressing one
+switches to that account and re-runs the same query as a server search.
+
+## Search is per-user, since 1.13.0
+
+On a multi-user instance before 1.13.0, the search box returned matches from
+**every account on the server**: subjects, sender addresses, preview lines and
+any cached AI summary. Any signed-in person could read them, including a
+`viewer`, which is the lowest role there is — and by naming another user's
+account id in the request they could aim the search at one particular person's
+mailbox.
+
+1.13.0 restricts both halves of the query — which messages the index may return,
+and which rows may then be loaded — to accounts the asking user owns.
+
+**Single-user instances were never affected**; there was nobody else's mail to
+find. If more than one person signs in to your instance, this is one of the six
+reasons to be on 1.13.0. See [Users and roles](Users-and-roles).
+
+## Limits
+
+| | |
+|---|---|
+| Cache tier searches | subject + sender address |
+| Server tier searches | the account's INBOX, through the provider |
+| Result cap | 200 |
+| Query syntax | terms are prefix-matched and AND-ed; no operators, quotes or field prefixes |
+| Scope | your own accounts only (1.13.0) |
+
+- **No message bodies, no attachment contents, no attachment names.**
+- **No filters** — no `from:`, no date range, no "unread only", no sort control.
+- **Muted and snoozed mail is included.** The inbox hides both; search answers
+  the question you asked. See
+  [Muted and VIP senders](Feature-Muted-and-VIP-senders).
+- **Full-text search behaves differently on MySQL** than on SQLite and Postgres.
+  MySQL is labelled Experimental in the setup wizard, and this is one of the
+  reasons. See [Configuration](Configuration).
+- **A server search writes to your cache.** Matching headers are stored, which
+  is what makes them appear in ordinary lists afterwards; it also means a
+  server search costs a provider connection.
+
+## What it does not do
+
+- **It does not search what you never synced, from the Cache tab.** That is what
+  the Server tab is for, and only for the INBOX of one account.
+- **It does not search folders other than INBOX on the server tier**, even
+  though the cache tier happily returns matches from every folder it has.
+- **It does not save searches**, and there is no search history.
+- **It does not rank by relevance.** Results are newest first, always.
+
+## See also
+
+- [Starred](Feature-Starred) — the other way to get back to a message you
+  remember marking
+- [Users and roles](Users-and-roles) — the per-user boundary this now respects
+- [Configuration](Configuration) — `SYNC_DEPTH_DAYS`, and the database dialects
+
+---
+
+SkimMail · skimmail@base101.app · 2026-09-14 · commit `37dc713`

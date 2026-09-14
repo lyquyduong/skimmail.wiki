@@ -220,16 +220,19 @@ cached bodies really are unreadable without the unlock secret.
 
 ## What this does not cover
 
-- **Per-user access control exists as of 1.10.0.** Every account, group,
-  message, attachment and sender flag belongs to exactly one user, enforced in
-  the data layer rather than the interface, and a request across that boundary
-  is answered "not found" rather than "forbidden" — because refusing a
-  specific row confirms it exists. Roles are `owner`, `operator` and `viewer`;
-  the boundary between them is a single authorization step in the middleware,
-  so a route cannot be added without deciding who may call it. On any version
-  BEFORE 1.10.0 a second sign-in was a second administrator, not a separate
-  mailbox owner. Full detail, including the role table and the `skimmail user`
-  command: **[Users and roles](Users-and-roles)**.
+- **Per-user access control exists as of 1.10.0, and reached every surface in
+  1.13.0.** Every account, group, message, attachment and sender flag belongs
+  to exactly one user, enforced in the data layer rather than the interface,
+  and a request across that boundary is answered "not found" rather than
+  "forbidden" — because refusing a specific row confirms it exists. Roles are
+  `owner`, `operator` and `viewer`; the boundary between them is a single
+  authorization step in the middleware, so a route cannot be added without
+  deciding who may call it. That describes the design from 1.10.0 on; it did
+  not describe every query until 1.13.0 — sender flags in particular were
+  instance-wide the whole time. On any version BEFORE 1.10.0 a second sign-in
+  was a second administrator, not a separate mailbox owner. Full detail,
+  including the role table and the `skimmail user` command:
+  **[Users and roles](Users-and-roles)**.
 - **Opening a message can still tell the sender.** If you press **Show
   images**, SkimMail fetches them from the sender's server — through that
   account's egress, with no cookies and no `Referer`, but the fetch itself
@@ -238,19 +241,38 @@ cached bodies really are unreadable without the unlock secret.
   switched off for the instance from **Settings ▸ Security ▸ Remote images**
   (owner only, a screen since 1.11.1). What it cannot do is make a fetched
   image invisible. See [Remote images in mail](Feature-Remote-images).
-- **Upgrade to 1.12.0 if more than one person signs in.** Five operations
-  shipped in 1.10.0 were gated by role but not by owner, so they read or wrote
-  across the user boundary they were supposed to enforce: **Reset groups
-  deleted every user's groups instance-wide**, snooze and pin could be applied
-  to another person's message, a push-notification device could be deleted out
-  of another person's account, and split-inbox counts were computed over
-  everyone's mail. All five are fixed in 1.12.0. **Single-user instances — the
-  default — were never exposed**, because there was no second user to reach
-  across to. Details: [Users and roles](Users-and-roles).
+- **Upgrade to 1.13.0 if more than one person signs in.** Eleven operations
+  shipped between 1.10.0 and 1.12.0 were gated by role but not by owner, so
+  they read or wrote across the user boundary they were supposed to enforce.
+  **1.12.0 closed five** of them: **Reset groups deleted every user's groups
+  instance-wide**, snooze and pin could be applied to another person's message,
+  a push-notification device could be deleted out of another person's account,
+  and split-inbox counts were computed over everyone's mail. **1.13.0 closed
+  six more**, and two of them were reachable by a plain `viewer` through a
+  screen the product actually ships:
+
+  | | What it did |
+  |---|---|
+  | **Search** | returned matches from every account on the instance — subjects, senders, preview lines and cached AI summaries |
+  | **The AI "catch me up" digest** | read the opening lines of *everybody's* unread mail and posted them to the instance's AI vendor |
+  | **Archive / Move / Delete** | moved another user's message on their real mail server *before* the ownership check ran, then reported success |
+  | **AI summaries** | were served from the result cache, which answered before the ownership check |
+  | **OAuth accounts** | were saved with no owner: they belonged to nobody, vanished from the account list, and a second person connecting the same mailbox overwrote the first |
+  | **Muting a sender** | applied to the whole instance, while the mutes and VIPs you set were written where nothing read them back |
+
+  The digest only runs on an instance where AI is enabled and the digest
+  feature is switched on. Note what that does *not* mean: the AI **tab** is
+  hidden in this release, and hiding a tab is a display decision, not a
+  boundary — the routes stay registered and answer anything that can reach the
+  port. Treat `GET /api/digest` as live.
+
+  **Single-user instances — the default — were never exposed**, because there
+  was no second user to reach across to. Details, and what the upgrade does to
+  your muted senders: [Users and roles](Users-and-roles).
 - **A rooted, running host is out of scope for every mechanism above.** The
   claim code, the screen lock, and both encryption layers all assume the
   attacker doesn't already have that level of access to the live process.
 
 ---
 
-SkimMail · skimmail@base101.app · 2026-09-13 · commit `59e3951`
+SkimMail · skimmail@base101.app · 2026-09-14 · commit `37dc713`

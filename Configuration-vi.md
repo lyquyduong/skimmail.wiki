@@ -210,7 +210,7 @@ cái duy nhất coi một giá trị không nhận diện được là "bật". 
 > mã hoá.
 
 Hai mảng tính năng đã compile sẵn vào binary nhưng tab Settings của chúng vẫn
-bị ẩn ở 1.12.0 (công cụ AI, và công tắc chọn storage engine/S3 blob backend) —
+bị ẩn ở 1.13.0 (công cụ AI, và công tắc chọn storage engine/S3 blob backend) —
 environment variable của chúng cố tình bị bỏ khỏi bảng này cho tới khi tab đó
 được bật lại. Các biến body cache ở trên từng chung số phận ấy; từ 1.11.1
 panel của chúng chuyển sang Settings ▸ Security, nên giờ vừa được ghi lại vừa
@@ -256,4 +256,4 @@ chỉ sống ở đúng một chỗ duy nhất.
 
 ---
 
-SkimMail · skimmail@base101.app · 2026-09-13 · commit `59e3951`
+SkimMail · skimmail@base101.app · 2026-09-14 · commit `37dc713`

@@ -42,6 +42,7 @@ settings the environment can lock.
 | Add / edit accounts, run a sync, re-authenticate | ✅ | ✅ | — |
 | Act on mail: flag, archive, move, delete, snooze, bulk | ✅ | ✅ | — |
 | Groups, rules, notification channels, sender flags | ✅ | ✅ | — |
+| See their own muted / VIP list (Settings ▸ Security, 1.13.0) | ✅ | ✅ | ✅ |
 | Egress: create and assign proxies, WireGuard, relay | ✅ | ✅ | — |
 | Watch the live log | ✅ | ✅ | — |
 | Instance configuration (`BASE_URL`, OAuth apps, auth mode) | ✅ | — | — |
@@ -247,13 +248,22 @@ Two things worth knowing when you test this:
   exists, which is the same information leak one level up.
 - **The boundary is enforced in the server, not in the interface.** Settings
   hides the tabs a role cannot use, but hiding is cosmetic — the API answers
-  403 whether or not the button was drawn.
+  403 whether or not the button was drawn. The reverse also holds, and it is
+  the more important half: a feature hidden from the interface in this release
+  is still served. Its routes are registered and answer anything that reaches
+  the port.
+- **A viewer's reads are the ones worth testing.** Both of the worst holes
+  closed in 1.13.0 — search and the AI digest — were `viewer`-level GETs, not
+  privileged writes. Reading across the boundary needs no role at all if the
+  query forgets to ask whose rows it is touching.
 
-## Run 1.12.0 if more than one person signs in
+## Run 1.13.0 if more than one person signs in
 
-1.10.0 built the boundary; **1.12.0 closed five holes in it**. Every one was a
-route that checked the caller's *role* and then ran a statement that touched
-rows belonging to somebody else:
+1.10.0 built the boundary and two releases were needed to finish it. Every hole
+was the same shape: a route that checked the caller's *role* and then ran a
+statement that touched rows belonging to somebody else.
+
+### Five closed in 1.12.0
 
 | Operation | What it did wrong |
 |---|---|
@@ -263,18 +273,63 @@ rows belonging to somebody else:
 | Delete a push device | could delete a device registered by another user |
 | Split-inbox counts | counted mail belonging to everyone, so the numbers leaked how much mail other people had |
 
-Two things follow from this, and they pull in opposite directions:
+### Six more closed in 1.13.0
+
+These are worse than the 1.12.0 five, because two of them are plain reads that
+a `viewer` — the lowest role there is — could perform through a screen the
+product ships, and one of them sends mail to a third party.
+
+| Operation | What it did wrong |
+|---|---|
+| **Search** | returned matches from **every account on the instance**: subjects, sender addresses, preview lines and cached AI summaries. Naming somebody else's account id in the request aimed it at one particular mailbox |
+| **The AI "catch me up" digest** | the same flaw, with a bigger consequence: the digest reads the *opening lines of message bodies* and posts them to the instance's AI vendor. One person pressing it sent everybody's unread mail to an LLM |
+| **Archive / Move / Delete** | acted on another user's message. The message was moved on their real mail server **before** the ownership check ran; the scoped delete that followed matched nothing, which is not an error, so the caller got `200 OK` and an undo token |
+| **AI summaries** | were readable across accounts through the result cache, which answered *before* the ownership check — so the cheap path was the unguarded one |
+| **OAuth accounts** | "Sign in with Google/Microsoft" saved the account with no owner at all. It belonged to nobody, disappeared from the account list, and two people connecting the same mailbox overwrote each other's stored token |
+| **Muting a sender** | was instance-wide — one person's mute emptied that sender out of everybody's inbox — while the mutes and VIPs you set were written where nothing read them back, which is why Settings never showed them |
+
+The digest needs AI enabled and the digest feature switched on before it runs at
+all. That is a smaller population than the others, and it is **not** the same as
+"the AI tab is hidden in this release": hiding a tab decides what the interface
+draws, not what the server answers. The routes are registered either way.
+
+### What upgrading does to your muted senders
+
+One migration runs on first start of 1.13.0. It re-assigns muted and VIP senders
+that were saved without an owner to **the first user on the instance**.
+
+- **Single-user install — the default:** that is simply you. Your mutes keep
+  working; nothing to do.
+- **Multi-user install:** the original owner was never recorded and cannot be
+  recovered, so every stranded mute and VIP lands on the first user. Open
+  **Settings ▸ Security** and review the list if it looks unfamiliar; each entry
+  has an undo button.
+
+Without this step the release would have read as "1.13.0 un-muted my senders":
+the new per-user filter would have matched none of the old rows.
+
+There is one case in which this migration **fails and the instance does not
+start**. It is described, with the exact error, under
+[Troubleshooting](Troubleshooting).
+
+### What this all means for you
 
 - **If you run a shared instance, upgrade.** There is no configuration that
-  mitigates any of the five on an older release. Groups already deleted are not
-  recoverable except from a [backup](Operations).
+  mitigates any of the eleven on an older release. Groups already deleted are
+  not recoverable except from a [backup](Operations).
 - **If you are the only person who signs in — the default — none of it ever
-  applied to you.** Every one of the five needed a second user to reach across
-  to. This is not a reason to distrust a single-user 1.10.0 or 1.11.x install.
+  applied to you.** Every one needed a second user to reach across to. This is
+  not a reason to distrust a single-user 1.10.0, 1.11.x or 1.12.0 install.
+- **One of them leaves a trace that upgrading does not clean up.** An account
+  added through "Sign in with Google/Microsoft" between 1.10.0 and 1.12.0 was
+  written with no owner and stays that way after the upgrade — invisible in the
+  account list, still synced by the background daemon, and still counted
+  against your tier's account limit. 1.13.0 stops new ones being created; it
+  does not adopt the old ones. See [Troubleshooting](Troubleshooting).
 
-Each fix now has a test that fails if the owner condition is removed, and a
-separate sweep checks every function of that shape rather than the five that
-were found by hand.
+Each fix has a test that fails if the owner condition is removed, and a separate
+sweep checks every function of that shape rather than only the ones found by
+hand.
 
 ## Gotchas
 
@@ -307,4 +362,4 @@ second user and a second user could read everything. That is no longer true.
 
 ---
 
-SkimMail · skimmail@base101.app · 2026-09-13 · commit `59e3951`
+SkimMail · skimmail@base101.app · 2026-09-14 · commit `37dc713`

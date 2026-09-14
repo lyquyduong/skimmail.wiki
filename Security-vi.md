@@ -218,16 +218,19 @@ cache thật sự không đọc được nếu thiếu unlock secret.
 
 ## Những gì trang này không che chắn
 
-- **Phân quyền theo từng user đã có từ 1.10.0.** Mỗi account, group, thư,
-  attachment và cờ người gửi thuộc về đúng một user, và điều đó được thực thi
-  ở tầng dữ liệu chứ không phải ở giao diện; yêu cầu vượt ranh giới nhận lại
-  "không tìm thấy" chứ không phải "không có quyền" — vì từ chối một dòng cụ
-  thể chính là xác nhận dòng đó tồn tại. Vai trò gồm `owner`, `operator` và
-  `viewer`; ranh giới giữa chúng là một bước phân quyền duy nhất trong
-  middleware, nên không thể thêm route mà quên quyết định ai được gọi. Trên
-  mọi bản TRƯỚC 1.10.0, một "user" thứ hai là một admin thứ hai chứ không
-  phải chủ sở hữu một hộp thư riêng. Chi tiết đầy đủ, gồm bảng vai trò và lệnh
-  `skimmail user`: **[Người dùng và phân quyền](Users-and-roles-vi)**.
+- **Phân quyền theo từng user có từ 1.10.0, và tới 1.13.0 mới phủ hết mọi bề
+  mặt.** Mỗi account, group, thư, attachment và cờ người gửi thuộc về đúng một
+  user, và điều đó được thực thi ở tầng dữ liệu chứ không phải ở giao diện;
+  yêu cầu vượt ranh giới nhận lại "không tìm thấy" chứ không phải "không có
+  quyền" — vì từ chối một dòng cụ thể chính là xác nhận dòng đó tồn tại. Vai
+  trò gồm `owner`, `operator` và `viewer`; ranh giới giữa chúng là một bước
+  phân quyền duy nhất trong middleware, nên không thể thêm route mà quên quyết
+  định ai được gọi. Đó là mô tả thiết kế từ 1.10.0 trở đi; nó chưa mô tả đúng
+  mọi câu truy vấn cho tới 1.13.0 — riêng cờ người gửi thì suốt thời gian đó
+  vẫn áp cho toàn instance. Trên mọi bản TRƯỚC 1.10.0, một "user" thứ hai là
+  một admin thứ hai chứ không phải chủ sở hữu một hộp thư riêng. Chi tiết đầy
+  đủ, gồm bảng vai trò và lệnh `skimmail user`:
+  **[Người dùng và phân quyền](Users-and-roles-vi)**.
 - **Mở một lá thư vẫn có thể báo cho người gửi biết.** Nếu bạn bấm **Show
   images**, SkimMail đi lấy ảnh từ server của người gửi — qua egress của
   account đó, không cookie và không `Referer`, nhưng bản thân lượt lấy đó nói
@@ -236,19 +239,39 @@ cache thật sự không đọc được nếu thiếu unlock secret.
   toàn instance từ **Settings ▸ Security ▸ Ảnh từ xa** (chỉ `owner`, có màn
   hình từ 1.11.1). Thứ nó không làm được là khiến một tấm ảnh đã lấy trở nên
   vô hình. Xem [Ảnh từ xa trong thư](Feature-Remote-images-vi).
-- **Hãy nâng lên 1.12.0 nếu có nhiều hơn một người đăng nhập.** Năm thao tác
-  ra mắt ở 1.10.0 được chặn theo vai trò nhưng không chặn theo chủ sở hữu, nên
-  chúng đọc hoặc ghi vượt qua đúng cái ranh giới user mà chúng phải bảo vệ:
-  **Reset groups xoá group của mọi user trên toàn instance**, snooze và pin có
-  thể áp lên thư của người khác, một device nhận push có thể bị xoá khỏi tài
-  khoản người khác, và số đếm split-inbox được tính trên thư của tất cả mọi
-  người. Cả năm đã được sửa ở 1.12.0. **Instance một người dùng — tức mặc
-  định — chưa bao giờ bị ảnh hưởng**, vì không có user thứ hai nào để vươn
-  sang. Chi tiết: [Người dùng và phân quyền](Users-and-roles-vi).
+- **Hãy nâng lên 1.13.0 nếu có nhiều hơn một người đăng nhập.** Từ 1.10.0 đến
+  1.12.0 có mười một thao tác được chặn theo vai trò nhưng không chặn theo chủ
+  sở hữu, nên chúng đọc hoặc ghi vượt qua đúng cái ranh giới user mà chúng
+  phải bảo vệ. **1.12.0 bịt năm cái**: **Reset groups xoá group của mọi user
+  trên toàn instance**, snooze và pin có thể áp lên thư của người khác, một
+  device nhận push có thể bị xoá khỏi tài khoản người khác, và số đếm
+  split-inbox được tính trên thư của tất cả mọi người. **1.13.0 bịt thêm sáu
+  cái nữa**, trong đó hai cái một `viewer` bình thường chạm tới được qua đúng
+  màn hình mà sản phẩm có sẵn:
+
+  | | Nó đã làm sai điều gì |
+  |---|---|
+  | **Tìm kiếm** | trả về kết quả từ mọi tài khoản trên instance — tiêu đề, người gửi, dòng preview và cả bản tóm tắt AI đã cache |
+  | **Digest AI "catch me up"** | đọc những dòng đầu của *nội dung thư chưa đọc của mọi người* rồi gửi sang nhà cung cấp AI của instance |
+  | **Archive / Move / Delete** | chuyển thư của người khác trên chính mail server của họ *trước khi* kiểm tra quyền sở hữu, rồi báo về là đã thành công |
+  | **Tóm tắt AI** | đọc được xuyên tài khoản qua cache kết quả, vì cache trả lời trước khi kiểm tra quyền sở hữu |
+  | **Tài khoản thêm bằng OAuth** | được lưu mà không có chủ: thuộc về không ai cả, biến mất khỏi danh sách tài khoản, và hai người kết nối cùng một hộp thư thì đè lên nhau |
+  | **Mute người gửi** | áp cho toàn instance, còn những mute/VIP bạn đặt lại được ghi vào nơi không ai đọc lại |
+
+  Digest chỉ chạy khi instance đã bật AI và bật tính năng digest. Nhưng lưu ý
+  điều này *không* giống với "tab AI đang bị ẩn ở bản này": ẩn một tab là
+  quyết định về những gì giao diện vẽ ra, không phải một ranh giới bảo mật.
+  Route vẫn được đăng ký và vẫn trả lời. Hãy coi `GET /api/digest` là đang
+  sống.
+
+  **Instance một người dùng — tức mặc định — chưa bao giờ bị ảnh hưởng**, vì
+  không có user thứ hai nào để vươn sang. Chi tiết, và việc nâng cấp làm gì
+  với danh sách người gửi bị mute của bạn:
+  [Người dùng và phân quyền](Users-and-roles-vi).
 - **Một host đã bị root và đang chạy nằm ngoài phạm vi của mọi cơ chế ở
   trên.** Claim code, screen lock, và cả hai lớp encryption đều giả định
   kẻ tấn công chưa có sẵn mức truy cập đó vào tiến trình đang sống.
 
 ---
 
-SkimMail · skimmail@base101.app · 2026-09-13 · commit `59e3951`
+SkimMail · skimmail@base101.app · 2026-09-14 · commit `37dc713`

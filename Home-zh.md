@@ -7,7 +7,7 @@
 OAuth，打包成单个内嵌 React 界面的 Go 可执行文件。SQLite 已内置，因此一套可用的
 安装不需要数据库服务器、不需要消息队列，也不需要任何外部服务。
 
-> **当前版本：1.12.0**（2026-09-13）· Linux 与 macOS，amd64 与 arm64 ·
+> **当前版本：1.13.0**（2026-09-14）· Linux 与 macOS，amd64 与 arm64 ·
 > Community Edition 免费。
 
 ---
@@ -50,13 +50,19 @@ docker compose up -d
 - **账户分组** —— 可命名、可着色，让十几个邮箱依然清晰。
 - **实时收信** —— IMAP IDLE 通过 WebSocket 推送到浏览器，并以轮询作为兜底。无论
   浏览器是否打开，后端都持续同步。
-- **两级搜索** —— 本地 SQLite FTS5 索引，并在本地索引无法回答时可选回退到服务端
-  搜索。
+- **两级搜索** —— 针对主题与发件人的本地 SQLite FTS5 索引，并在本地索引无法回答
+  时可选回退到服务端搜索。见[搜索](Feature-Search-zh)。
 
 **快速处理完它们**
 
-- 稍后提醒（snooze）、置顶、分栏收件箱、多选批量操作、VIP 与静音发件人，以及
-  一键退订（RFC 8058）。
+- 稍后提醒（snooze）、置顶、带邮件计数的分栏收件箱、多选批量操作，以及一键退订
+  （RFC 8058）。
+- **已加星标** —— 你标记过的所有邮件，跨全部账户，汇总为一个视图
+  （[已加星标](Feature-Starred-zh)，1.13.0）；以及阅读窗格里的**移动到文件夹**，
+  撤销方式与归档相同（[移动到文件夹](Feature-Move-to-folder-zh)，1.13.0）。
+- **被静音的发件人与 VIP** 会列在 Settings ▸ Security 中并可撤销，且自 1.13.0 起
+  只属于你自己，而不再属于整个实例。见
+  [静音与 VIP 发件人](Feature-Muted-and-VIP-senders-zh)。
 - 全程键盘优先，另有专注／分拣模式和命令面板（<kbd>⌘K</kbd>）。
 - 可作为 **PWA** 安装，并支持浏览器 **Web Push**，只推送你真正在意的邮件。
 - 界面支持 **English、Tiếng Việt 与中文**，深色与浅色主题。
@@ -93,13 +99,13 @@ docker compose up -d
 
 - **它不发送邮件。** SkimMail 是阅读器。没有写信窗口，没有 SMTP，也没有需要操心的
   投递性问题。这是设计决策，不是等待填补的空缺。
-- **按用户的访问控制自 1.10.0 起存在，并在 1.12.0 中被修补。** 在
+- **按用户的访问控制自 1.10.0 起存在，前后用了三个版本才真正做完。** 在
   `AUTH_MODE=users` 下，每个账户拥有自己的邮箱，看不到别人的；每个用户是
   `owner`、`operator` 或 `viewer`。用 `skimmail user add` 创建。直到 1.12.0 之
-  前，仍有五个操作会越过这条边界——最严重的是 Reset groups 会删掉每个用户的分组
-  ——所以**任何共享实例都请运行 1.12.0**。单用户安装从未受影响。见
-  [用户与角色](Users-and-roles-zh)。
-- **1.12.0 中 AI 功能与 Storage 设置页仍处于隐藏状态。** 代码就在可执行文件里，
+  前仍有五个操作会越过这条边界，**到 1.13.0 之前又有六个**——其中包括搜索：任何
+  能登录的人都能拿到所有人的主题与发件人——所以**任何共享实例都请运行 1.13.0**。
+  单用户安装从未受影响。见[用户与角色](Users-and-roles-zh)。
+- **1.13.0 中 AI 功能与 Storage 设置页仍处于隐藏状态。** 代码就在可执行文件里，
   但界面被关闭了。本版本你无法使用它们，在它们开启之前，wiki 也不会记录它们。正文
   缓存的面板曾经被困在那个标签页里；自 1.11.1 起它改到了 Settings ▸ Security，所
   以缓存上限、用量和清理都够得到。
@@ -139,7 +145,10 @@ Pro 还包含未来对托管式 **AI Triage** 服务的访问权 —— 该服�
 **功能** —— [邮件中的远程图片](Feature-Remote-images-zh) ·
 [邮件正文缓存](Feature-Message-body-cache-zh) · [标签](Feature-Tags-zh) ·
 [服务器关键字](Feature-Server-keywords-zh) ·
-[截图安全模式](Feature-Screenshot-safe-mode-zh)
+[截图安全模式](Feature-Screenshot-safe-mode-zh) ·
+[已加星标](Feature-Starred-zh) · [移动到文件夹](Feature-Move-to-folder-zh) ·
+[静音与 VIP 发件人](Feature-Muted-and-VIP-senders-zh) ·
+[搜索](Feature-Search-zh)
 
 每个功能一页；哪些已写、哪些仍缺，记录在源码仓库的 `docs/wiki/_index.yml` 中。
 
@@ -156,4 +165,4 @@ Pro 还包含未来对托管式 **AI Triage** 服务的访问权 —— 该服�
 
 ---
 
-SkimMail · skimmail@base101.app · 2026-09-13 · commit `59e3951`
+SkimMail · skimmail@base101.app · 2026-09-14 · commit `37dc713`
