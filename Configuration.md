@@ -172,18 +172,24 @@ environment variable does to that plane.
 | `LOG_MAX_SIZE_MB` | Rotate the log file at this size | `10` |
 | `LOG_MAX_BACKUPS` | Rotated log files to keep | `3` |
 
-`CACHE_MAX_SIZE_MB` and `BODY_TTL_DAYS` are Plane 2 in the strict sense — a
-value saved through `PUT /api/settings/cache` overrides them — but **1.11.0
-has no screen for that**: the panel lives in Settings ▸ Storage, which is
-hidden in this release. Unless you call the API yourself, the environment is
-the whole story. See [Message body cache](Feature-Message-body-cache).
+`CACHE_MAX_SIZE_MB` and `BODY_TTL_DAYS` are Plane 2 in the strict sense: the
+environment supplies the *initial default*, and a value saved from **Settings
+▸ Security ▸ Message body cache** — or through `PUT /api/settings/cache` — is
+stored in the database and wins from then on. Note that this is the reverse of
+Plane 1, where setting the variable locks the field: here the environment
+yields to a saved value, which is why that panel shows no "the environment
+owns this" hint.
+
+The panel has existed since **1.11.1**. On 1.11.0 it was built but placed
+inside the hidden Storage tab, so no install could open it and the variables
+really were the only way. See [Message body cache](Feature-Message-body-cache).
 
 ### Boot-only, no UI or CLI override at all
 
 | Variable | What it does | Default |
 |---|---|---|
 | `MAX_CONNS_PER_ACCOUNT` | Concurrent IMAP connections per account (clamped 1–14) | `10` |
-| `BLOB_ENCRYPT` | Encrypt cached message bodies at rest (AES-256-GCM, key derived from the master key). Reads decrypt regardless, so turning it off never strands an existing cache. The value must be exactly `true`; anything else, `1` included, means off | `true` |
+| `BLOB_ENCRYPT` | Encrypt cached message bodies at rest (AES-256-GCM, key derived from the master key). Reads decrypt regardless, so turning it off never strands an existing cache. **On unless you explicitly turn it off:** only `false`, `0`, `no` and `off` disable it (case-insensitive, surrounding spaces ignored). Every other value — `1`, `TRUE`, `yes`, `on`, or a typo — leaves encryption **on** | `true` |
 | `LOG_FILE` | Path to a rotating log file; empty = stdout/journal only | *(empty; apt sets `/var/log/skimmail/skimmail.log`)* |
 | `LOG_FORMAT` | `text` (key=value) \| `json` | `text` |
 | `FIREBASE_ENABLED` / `FIREBASE_CREDENTIALS` | Optional mobile push via Firebase (FCM); most self-hosters don't need this — browser Web Push works with no setup | `false` / *(empty)* |
@@ -191,13 +197,25 @@ the whole story. See [Message body cache](Feature-Message-body-cache).
 | `UPDATE_FEED_URL` | Override the self-update release feed (air-gapped mirrors) | *(empty = GitHub Releases)* |
 | `REVOCATION_FEED_URL` | Override where the revoked-license-id list is fetched from | *(empty = default feed)* |
 
+`BLOB_ENCRYPT` is the only default-*on* boolean in this table, and it is the
+only one that treats an unrecognised value as "on". Every other switch here
+defaults to off, where refusing to understand a value is the harmless
+direction; a default-on flag inverts that, so it fails towards still
+encrypting.
+
+> **If you run 1.11.0, check this one.** That release compared the value
+> against the exact word `true`, so `BLOB_ENCRYPT=1`, `=yes`, `=on` and
+> `=TRUE` all read as *off* and silently stopped encrypting new bodies. Fixed
+> in **1.11.1**. Bodies cached while it was off are not rewritten in place;
+> they stay unencrypted until they leave the cache. Lowering the size or age
+> limit in Settings ▸ Security pushes them out, and they come back encrypted.
+
 Two feature areas are compiled into the binary but their Settings tabs are
-hidden in 1.11.0 (AI tools, and the Storage engine/S3 blob backend switch) —
-their environment variables are intentionally left out of this table until
-the tab is turned back on. The body-cache knobs above are the exception: the
-panel is hidden with the rest of that tab, but the variables work and are
-documented, because they are the only way to change those limits today. See
-[Home](Home) for what's hidden and why.
+still hidden in 1.12.0 (AI tools, and the Storage engine/S3 blob backend
+switch) — their environment variables are intentionally left out of this table
+until the tab is turned back on. The body-cache knobs above used to share that
+fate; since 1.11.1 their panel lives in Settings ▸ Security instead, so they
+are both documented and reachable. See [Home](Home) for what's hidden and why.
 
 ## The shell escape hatch: `skimmail config`
 
@@ -239,4 +257,4 @@ everything**, and everything else lives in exactly one place.
 
 ---
 
-SkimMail · skimmail@base101.app · 2026-09-11 · commit `71b2b21`
+SkimMail · skimmail@base101.app · 2026-09-13 · commit `59e3951`

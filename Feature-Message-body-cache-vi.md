@@ -38,16 +38,48 @@ Cache luôn bật. Ba biến môi trường điều khiển nó:
 Hai biến đầu hoạt động khác biến thứ ba, và chỗ khác nhau đó quan trọng:
 
 - `CACHE_MAX_SIZE_MB` và `BODY_TTL_DAYS` là setting **Plane 2**: environment
-  cung cấp *giá trị mặc định*, còn giá trị lưu qua `PUT /api/settings/cache`
-  nằm trong database và từ đó trở đi sẽ thắng. **Trong 1.11.0 không có màn hình
-  nào cho việc đó** — tab Settings ▸ Storage, nơi panel này sống, không hiện ở
-  bản này. Cứ để yên API thì environment là tất cả câu chuyện.
+  cung cấp *giá trị khởi tạo*, còn giá trị bạn lưu từ màn hình — hoặc qua
+  `PUT /api/settings/cache` — nằm trong database và từ đó trở đi sẽ thắng. Từ
+  **1.11.1**, màn hình đó là **Settings ▸ Security ▸ Cache nội dung thư**. Ở
+  1.11.0 chính panel này nằm trong tab Storage đang ẩn, nên khi đó environment
+  thật sự là tất cả câu chuyện.
 - `BLOB_ENCRYPT` là **boot-only**. Không UI, không API, không `skimmail
-  config`; nó được đọc từ environment lúc khởi động và không ở đâu khác. Giá
-  trị phải đúng là `true` — mọi giá trị khác, kể cả `1`, đều có nghĩa là tắt.
+  config`; nó được đọc từ environment lúc khởi động và không ở đâu khác. Nó
+  **luôn bật trừ khi bạn tắt tường minh**: chỉ `false`, `0`, `no` và `off` mới
+  tắt (không phân biệt hoa thường, bỏ qua khoảng trắng hai đầu). Mọi giá trị
+  khác — `1`, `TRUE`, `yes`, `on`, hay một lỗi gõ — đều để mã hoá bật, vì một
+  cờ mặc định bật thì phải hỏng về phía an toàn.
+
+> **1.11.0 làm ngược đúng quy tắc cuối cùng đó.** Bản đó so giá trị với đúng
+> chữ `true`, nên `BLOB_ENCRYPT=1`, `=yes`, `=on` và `=TRUE` đều đọc ra *tắt* —
+> mã hoá dừng đúng vào lúc người vận hành tin rằng mình vừa bật nó. Đã sửa ở
+> **1.11.1**. Nội dung thư đã cache trong lúc bị tắt **không** được ghi đè tại
+> chỗ; chúng nằm nguyên không mã hoá cho tới khi rời khỏi cache. Hạ giới hạn
+> dung lượng hoặc tuổi trong Settings ▸ Security sẽ đẩy chúng ra, và chúng quay
+> lại ở dạng đã mã hoá.
 
 Xem [Cấu hình](Configuration-vi) để biết "Plane 2" nghĩa là gì và ba biến này nằm
 ở đâu trong bảng tra environment đầy đủ.
+
+## Màn hình cài đặt
+
+**Settings ▸ Security ▸ Cache nội dung thư**, có từ **1.11.1**. Nó hiển thị bốn
+thứ và cho hai hành động:
+
+| Dòng | Nghĩa là gì |
+|---|---|
+| Nội dung đã cache | đang lưu bao nhiêu bản, và tổng bấy nhiêu byte |
+| Đang chờ xoá | những nội dung đã bị kết án nhưng chưa bị gỡ khỏi store; chỉ hiện khi có |
+| Giới hạn dung lượng (MB) | `0` = không giới hạn. Vượt trần thì thứ lâu không đọc nhất bị bỏ trước |
+| Giữ trong (ngày) | `0` = không bao giờ hết hạn |
+
+**Save** áp dụng giới hạn mới ngay lập tức, nên số liệu sử dụng nhảy ngay khi
+lệnh trả về. **Dọn phần không rõ chủ** chính là phần dọn dẹp S3 nói ở dưới.
+
+Mọi route phía sau panel này đều chỉ dành cho `owner`, kể cả lệnh đọc — nên với
+một `operator` hay `viewer`, panel đơn giản là không hiện ra, thay vì hiện ra
+rồi từ chối. Đó là có chủ đích: một nút bấm mà bạn chỉ nhận được lời từ chối
+còn tệ hơn là không có nút nào.
 
 ## Mã hoá at-rest
 
@@ -131,15 +163,17 @@ lần đọc kế tiếp, nên một instance dùng bình thường sẽ tự h�
 đụng vào bucket.
 
 Nếu bạn chắc chắn bucket không chứa gì ngoài cache của SkimMail, có một lệnh
-purge thủ công. Nó chỉ dành cho `owner` và, trong 1.11.0, chỉ có ở API:
+purge thủ công: **Settings ▸ Security ▸ Cache nội dung thư ▸ Dọn phần không rõ
+chủ**. Nó báo lại đã xoá bao nhiêu object.
+
+Vẫn việc đó qua API, cho script:
 
 ```bash
 curl -sS -b /tmp/skim.cookies -X POST http://localhost:8080/api/settings/cache/purge
 ```
 
-Nó trả về số object đã xoá. Xem
-[Ảnh từ xa trong thư](Feature-Remote-images-vi) để lấy session cookie theo đúng
-cách đó.
+Cả hai đều chỉ dành cho `owner`. Xem
+[Ảnh từ xa trong thư](Feature-Remote-images-vi) để lấy session cookie.
 
 ## Prefetch thư mới
 
@@ -162,7 +196,7 @@ Nó cũng dừng khi cache đã chạm trần — bơm vào một cache đầy l
 ta vừa đọc để chứa thứ không ai hỏi. Các lượt lấy giãn nhau 250 ms để nhà cung
 cấp không thấy một cơn dồn dập.
 
-1.11.0 **không có công tắc tắt prefetch**.
+1.12.0 vẫn **không có công tắc tắt prefetch**.
 
 ## Những gì nó không làm
 
@@ -171,8 +205,9 @@ cấp không thấy một cơn dồn dập.
 - **Nó không có giới hạn theo account hay theo user.** Trần dung lượng và hạn
   tuổi áp cho cả instance.
 - **Nó không cache attachment.**
-- **Trong 1.11.0 không xem được nó từ giao diện.** Số liệu sử dụng có trong
-  `GET /api/settings/cache`; panel hiển thị chúng ship ở trạng thái ẩn.
+- **Nó không cho bạn biết thư nào đang được cache.** Panel báo số lượng và
+  tổng dung lượng, còn lệnh purge tác động lên các object không rõ chủ; không
+  có danh sách theo từng thư và không có cách ghim một nội dung thư lại.
 
 ## Xem thêm
 
@@ -185,4 +220,4 @@ cấp không thấy một cơn dồn dập.
 
 ---
 
-SkimMail · skimmail@base101.app · 2026-09-11 · commit `71b2b21`
+SkimMail · skimmail@base101.app · 2026-09-13 · commit `59e3951`

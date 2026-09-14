@@ -205,8 +205,9 @@ dữ liệu hoặc bucket vẫn to y như cũ.
   một instance nằm không sẽ ở trên trần cho tới khi có người mở thư.
 
 **Cách sửa.** Trên S3, và chỉ khi bạn chắc chắn bucket không chứa gì ngoài
-cache của SkimMail, hãy gọi lệnh purge thủ công — trong 1.11.0 nó chỉ dành cho
-`owner` và chỉ có ở API:
+cache của SkimMail, hãy chạy lệnh purge thủ công: **Settings ▸ Security ▸ Cache
+nội dung thư ▸ Dọn phần không rõ chủ** (chỉ `owner`). Nút này có từ **1.11.1**;
+trên 1.11.0 vẫn việc đó nhưng chỉ có ở API:
 
 ```bash
 curl -sS -b /tmp/skim.cookies -X POST http://localhost:8080/api/settings/cache/purge
@@ -215,6 +216,49 @@ curl -sS -b /tmp/skim.cookies -X POST http://localhost:8080/api/settings/cache/p
 Trên filesystem, hãy đọc dòng `reconciled body cache` trong log khởi động
 trước khi kết luận là chẳng có gì xảy ra. Chi tiết cho cả hai:
 [Cache nội dung thư](Feature-Message-body-cache-vi).
+
+## Hoá ra nội dung thư đã cache không hề được mã hoá
+
+**Triệu chứng.** Bạn đặt `BLOB_ENCRYPT` trên một instance 1.11.0, tin rằng mã
+hoá at-rest cho nội dung thư đang bật, nhưng thực tế thì không.
+
+**Nguyên nhân.** 1.11.0 so giá trị với đúng chữ `true`. Mọi giá trị khác — `1`,
+`yes`, `on`, `TRUE` — đều bị đọc ra *tắt*, nên chính hành động xác nhận setting
+lại là hành động tắt nó đi. **1.11.1** đảo ngược quy tắc: giờ chỉ `false`, `0`,
+`no` và `off` mới tắt, còn mọi giá trị khác đều để mã hoá bật.
+
+**Cách sửa.** Nâng lên 1.11.1 hoặc mới hơn. Việc đó sửa cho các lần ghi mới,
+nhưng không có gì được ghi đè tại chỗ, nên nội dung thư đã cache trong giai
+đoạn bị ảnh hưởng vẫn nằm nguyên không mã hoá cho tới khi rời khỏi cache. Để
+đẩy chúng ra, hạ **Giới hạn dung lượng** hoặc **Giữ trong** ở **Settings ▸
+Security ▸ Cache nội dung thư**, lưu lại, rồi đặt về giá trị bạn muốn — nội
+dung bị đẩy ra sẽ được lấy lại từ máy chủ thư và cache lại, lần này đã niêm
+phong. Dù thế nào cũng không mất gì: một nội dung bị dọn là một cache miss,
+không phải một lá thư bị xoá. Xem
+[Cache nội dung thư](Feature-Message-body-cache-vi).
+
+## Trên instance nhiều người dùng, Reset groups xoá group của tất cả mọi người
+
+**Triệu chứng.** Có người bấm **Reset groups** và mọi user trên instance đều
+mất group, không chỉ riêng người đã bấm. Cùng thời kỳ và cùng gốc rễ: snooze
+hay pin của người này rơi vào thư của người kia, một device nhận push biến mất
+khỏi tài khoản người khác, và số đếm split-inbox cao bất thường vì nó đếm cả
+thư của mọi người.
+
+**Nguyên nhân.** Năm thao tác ra mắt ở 1.10.0 được chặn theo *vai trò* nhưng
+không chặn theo *chủ sở hữu*. Bước kiểm tra vai trò trả lời "người này có được
+gọi route này không"; không có gì kiểm tra "câu lệnh này chạm vào dòng dữ liệu
+của ai". `ResetGroups` là cái tệ nhất, vì các câu lệnh của nó hoàn toàn không
+mang điều kiện chủ sở hữu nào.
+
+**Cách sửa.** Nâng lên **1.12.0**, nơi cả năm đều mang điều kiện đó và mỗi cái
+đều có một test sẽ đỏ nếu điều kiện bị gỡ. Không có thay đổi cấu hình nào và
+cũng không có cách lách trên bản cũ hơn — nếu instance của bạn có nhiều hơn một
+người đăng nhập thì đây không phải bản nâng cấp tuỳ chọn. **Instance một người
+dùng chưa bao giờ bị ảnh hưởng**, vì không có user thứ hai nào để vươn sang.
+Group đã bị xoá thì không lấy lại được, trừ khi khôi phục từ
+[backup](Operations-vi). Xem
+[Người dùng và phân quyền](Users-and-roles-vi).
 
 ## Thêm hai mục nữa, liên quan gần
 
@@ -236,4 +280,4 @@ mã được credential của chính nó — xem [Security](Security-vi) để b
 
 ---
 
-SkimMail · skimmail@base101.app · 2026-09-11 · commit `71b2b21`
+SkimMail · skimmail@base101.app · 2026-09-13 · commit `59e3951`

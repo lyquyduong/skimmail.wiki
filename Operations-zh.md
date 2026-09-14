@@ -107,15 +107,20 @@ reconciled body cache store=fs indexed=1843 bytes=284127744 extra=12 deleted=12
 删除，因为那个存储桶可能同时存放着你的备份归档，而 SkimMail 不会去猜。删除是由
 你来决定的：
 
+**Settings ▸ Security ▸ 邮件正文缓存 ▸ 清理无归属对象**，或者同一件事的 API
+形式：
+
 ```
 curl -sS -b cookies -X POST http://localhost:8080/api/settings/cache/purge
 ```
 
-仅限所有者，且目前只有 API——将来承载这个按钮的设置标签页仍然是隐藏的。
+两条路都仅限所有者。按钮是 **1.11.1** 才有的；在 1.11.0 上 API 是唯一的路，因为
+那时面板被放在一个隐藏的设置标签页里。
 
 **持续清理。** 超过 `CACHE_MAX_SIZE_MB` 时最久未读的正文先被清除；超过
-`BODY_TTL_DAYS` 则按年龄过期。两者都通过环境变量设置（见[配置](Configuration-zh)）；
-在 1.11.0 里都没有界面。
+`BODY_TTL_DAYS` 则按年龄过期。环境变量提供初始值（见[配置](Configuration-zh)）；
+从 **1.11.1** 起，这两个限制可以在 **Settings ▸ Security** 里修改，在那里保存的
+值从此胜过环境变量。
 
 ## 卸载 SkimMail
 
@@ -135,3 +140,7 @@ sudo userdel skimmail          # 可选：服务账户
 
 **参考** — [首页](Home-zh) · [配置](Configuration-zh) · [安全](Security-zh) ·
 [故障排查](Troubleshooting-zh) · [常见问题](FAQ-zh)
+
+---
+
+SkimMail · skimmail@base101.app · 2026-09-13 · commit `59e3951`

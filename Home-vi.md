@@ -8,7 +8,7 @@ Outlook, đóng gói thành một binary Go duy nhất đã nhúng sẵn giao di
 SQLite nằm sẵn bên trong, nên một bản cài chạy được không cần database server,
 không cần message queue, không cần bất kỳ dịch vụ ngoài nào.
 
-> **Bản hiện tại: 1.11.0** (11/09/2026) · Linux và macOS, amd64 và arm64 ·
+> **Bản hiện tại: 1.12.0** (13/09/2026) · Linux và macOS, amd64 và arm64 ·
 > Community Edition miễn phí.
 
 ---
@@ -68,6 +68,13 @@ trước khi bạn kịp làm điều đó — xem [Security](Security-vi).
 - Cài được như **PWA**, kèm **web push** trên trình duyệt cho đúng những thư bạn
   quan tâm.
 - Giao diện **English, Tiếng Việt và 中文**, tối và sáng.
+- **Tag** do chính rule của bạn gắn, lọc bằng một cú bấm — xem
+  [Tag](Feature-Tags-vi) — và, nếu muốn, chip chỉ đọc cho những tag bạn đặt ở
+  một trình mail khác: [Server keyword](Feature-Server-keywords-vi).
+- **Chế độ an toàn khi chụp màn hình** — thay mọi địa chỉ, tên và tiêu đề trên
+  màn hình bằng dữ liệu giả trông như thật, để bạn chụp được giao diện mà không
+  công bố thư của mình. Mặc định tắt; xem
+  [Chế độ an toàn khi chụp màn hình](Feature-Screenshot-safe-mode-vi).
 
 **Vận hành như một hạ tầng**
 
@@ -99,16 +106,19 @@ Biết trước giới hạn sẽ tiết kiệm cho bạn cả một vòng đán
 - **Không gửi thư.** SkimMail là trình đọc. Không có cửa sổ soạn thư, không
   SMTP, không có bề mặt deliverability nào phải lo. Đây là một quyết định thiết
   kế, không phải một khoảng trống chờ được lấp.
-- **Phân quyền theo từng user đã có từ 1.10.0.** Với `AUTH_MODE=users`, mỗi
-  tài khoản sở hữu hộp thư của riêng mình và không thấy của người khác; mỗi
-  user là `owner`, `operator` hoặc `viewer`. Tạo bằng `skimmail user add`.
-  Trước 1.10.0 thì nhiều lượt đăng nhập đều thấy cùng một instance, nên đừng
-  chạy instance dùng chung trên bản cũ hơn.
-- **Tính năng AI và tab Storage đang bị ẩn trong 1.11.0.** Code nằm sẵn trong
+- **Phân quyền theo từng user đã có từ 1.10.0, và được vá ở 1.12.0.** Với
+  `AUTH_MODE=users`, mỗi tài khoản sở hữu hộp thư của riêng mình và không thấy
+  của người khác; mỗi user là `owner`, `operator` hoặc `viewer`. Tạo bằng
+  `skimmail user add`. Trước 1.10.0 thì nhiều lượt đăng nhập đều thấy cùng một
+  instance. Tới tận 1.12.0 vẫn còn năm thao tác vượt qua ranh giới đó — nặng
+  nhất là Reset groups xoá group của mọi user — nên **hãy chạy 1.12.0 trên mọi
+  instance dùng chung**. Bản cài một người dùng chưa bao giờ bị ảnh hưởng. Xem
+  [Người dùng và phân quyền](Users-and-roles-vi).
+- **Tính năng AI và tab Storage vẫn bị ẩn trong 1.12.0.** Code nằm sẵn trong
   binary; giao diện bị tắt. Ở bản này bạn không dùng được chúng, và wiki cũng
-  không mô tả chúng cho tới khi chúng được bật. Hệ quả thực tế duy nhất: panel
-  chỉnh body cache nằm trong tab đó, nên trong 1.11.0 cache chỉ cấu hình được
-  bằng biến môi trường.
+  không mô tả chúng cho tới khi chúng được bật. Panel chỉnh body cache từng bị
+  kẹt trong tab đó; từ 1.11.1 nó nằm ở Settings ▸ Security, nên giới hạn cache,
+  mức sử dụng và lệnh purge đều bấm tới được.
 - **Đây chưa phải một dự án source-available.** SkimMail cấp phép theo
   **Business Source License 1.1** và phân phối dưới dạng binary đã build. Nó sẽ
   chuyển sang **AGPL-3.0-or-later sau ngày 23/07/2030**.
@@ -146,7 +156,9 @@ bản này.
 [Troubleshooting](Troubleshooting-vi) · [FAQ](FAQ-vi)
 
 **Feature** — [Ảnh từ xa trong thư](Feature-Remote-images-vi) ·
-[Cache nội dung thư](Feature-Message-body-cache-vi)
+[Cache nội dung thư](Feature-Message-body-cache-vi) · [Tag](Feature-Tags-vi) ·
+[Server keyword](Feature-Server-keywords-vi) ·
+[Chế độ an toàn khi chụp màn hình](Feature-Screenshot-safe-mode-vi)
 
 Mỗi tính năng một trang; danh sách những gì đã có và những gì còn chưa được
 viết nằm ở `docs/wiki/_index.yml` trong repo nguồn.
@@ -165,4 +177,4 @@ viết nằm ở `docs/wiki/_index.yml` trong repo nguồn.
 
 ---
 
-SkimMail · skimmail@base101.app · 2026-09-11 · commit `71b2b21`
+SkimMail · skimmail@base101.app · 2026-09-13 · commit `59e3951`

@@ -18,7 +18,8 @@ Thứ nó thiếu là đường để đổi ý. Một thư xác nhận giao hà
 vé, một hoá đơn scan — đọc không được, mà cũng chẳng có nút nào. 1.11.0 giữ
 nguyên mặc định (giữ lại) và thêm đường thoát: theo từng thư, theo từng người
 gửi, cộng một công tắc cho cả instance dành cho người vận hành không muốn dính
-gì tới chuyện này.
+gì tới chuyện này. Ở 1.11.0, một nửa số đó chỉ tồn tại trong API; từ **1.11.1**
+mọi điều khiển đều đã có màn hình.
 
 ## Ba lớp, và lớp nào thắng
 
@@ -49,27 +50,44 @@ Quyết định theo người gửi thuộc về chính user đã đặt nó. Tr
 Khi một lá thư có ảnh từ xa và chưa có quyết định thường trực nào phủ lên,
 khung đọc hiện một thanh phía trên nội dung:
 
-> 🛡 Đã chặn ảnh từ xa · **Hiện ảnh** · **Luôn hiện từ người gửi này**
+> 🛡 Đã chặn ảnh từ xa · **Hiện ảnh** · **Luôn hiện từ người gửi này** ·
+> **Không bao giờ từ người gửi này**
 
 **Hiện ảnh** nạp lại đúng lá thư đó với ảnh đi qua proxy của SkimMail. Nó chỉ
 áp cho lá thư bạn đang xem, trong trình duyệt này, cho tới khi bạn mở lá khác.
 
-Nếu công tắc instance đang tắt, hoặc người gửi nằm trong danh sách `never` của
-bạn, sẽ không có nút nào — chỉ một dòng nói rõ như vậy, vì không có gì bạn bấm
-mà chạy được.
+Nếu công tắc instance đang tắt thì không có nút nào — chỉ một dòng nói rõ như
+vậy, vì không có gì bạn bấm mà chạy được. Nếu người gửi nằm trong danh sách
+`never` của bạn, bạn nhận một dòng khác, **kèm đường quay lại**; xem bên dưới.
 
 ## Tin một người gửi lâu dài
 
 **Luôn hiện từ người gửi này** ghi một quyết định thường trực cho địa chỉ gửi
-đó và tải ảnh ngay, cho lá thư này lẫn mọi lá sau của họ.
+đó và tải ảnh ngay, cho lá thư này lẫn mọi lá sau của họ. Bên cạnh nó, từ
+**1.11.1**, là **Không bao giờ từ người gửi này** — ghi điều ngược lại: không
+gì từ địa chỉ đó được lấy về nữa.
 
-Hai điều đáng biết:
+Một người gửi bạn đã từ chối sẽ hiện dòng này thay cho các nút:
 
-- Nó cần role **`operator`** hoặc **`owner`**. Trên tài khoản `viewer`, nút vẫn
-  được vẽ nhưng request bị từ chối, và lần hiện một-lần vẫn giữ nguyên như cũ.
-  Xem [Người dùng và phân quyền](Users-and-roles-vi).
-- 1.11.0 **không có nút cho `never`**, cũng không có nút quay về "hỏi mỗi lần".
-  Cả hai đều có trong API. Đăng nhập trước và giữ lại session cookie:
+> 🛡 Không bao giờ tải ảnh từ người gửi này · **Đổi lại**
+
+**Đổi lại** chuyển người gửi từ `never` sang `always` — nó là nút hoàn tác cho
+một cú bấm lỡ tay, chứ không phải nút đặt lại. Đưa họ về *hỏi mỗi lần* là thứ
+duy nhất không có nút; đó là `""` qua API, ở dưới.
+
+Ba điều đáng biết:
+
+- Cả hai nút đều cần role **`operator`** hoặc **`owner`**. Trên tài khoản
+  `viewer`, nút vẫn được vẽ nhưng request bị từ chối, và lần hiện một-lần vẫn
+  giữ nguyên như cũ. Xem [Người dùng và phân quyền](Users-and-roles-vi).
+- Quyết định được khoá theo **địa chỉ From**, viết thường. Nó không phải luật
+  theo domain và cũng không phải pattern: `news@example.com` và
+  `noreply@example.com` là hai quyết định tách rời.
+- Quyết định theo người gửi thuộc về người đã đặt nó, nên dưới `AUTH_MODE=users`
+  danh sách `never` của bạn là của riêng bạn.
+
+Để quay về hỏi mỗi lần, hoặc để script hoá bất cứ việc nào ở trên, hãy dùng
+API. Đăng nhập trước và giữ lại session cookie:
 
 ```bash
 curl -sS -c /tmp/skim.cookies -H 'Content-Type: application/json' \
@@ -89,7 +107,8 @@ curl -sS -b /tmp/skim.cookies -X POST -H 'Content-Type: application/json' \
   http://localhost:8080/api/senders/newsletter@example.com/images
 ```
 
-`"policy"` nhận `"always"`, `"never"`, hoặc `""` để quay lại hỏi mỗi lần.
+`"policy"` nhận `"always"`, `"never"`, hoặc `""` để quay lại hỏi mỗi lần. Chuỗi
+rỗng là giá trị duy nhất trong ba giá trị đó không có nút trên giao diện.
 
 ## Tắt ảnh từ xa cho cả instance
 
@@ -97,8 +116,14 @@ Công tắc instance **mặc định bật** — "bật" ở đây nghĩa là ng
 hỏi. Tắt nó đi là không một tấm ảnh nào được tải cho bất kỳ ai, bất kể tuỳ
 chọn theo người gửi nói gì, và proxy từ chối cả khi có người gọi thẳng vào nó.
 
-**1.11.0 không có màn hình nào cho việc này.** Công tắc chỉ dành cho `owner` và
-nằm trong API:
+Từ **1.11.1** nó là một checkbox: **Settings ▸ Security ▸ Ảnh từ xa ▸ Cho phép
+ảnh từ xa**. Chỉ `owner` đổi được; những người khác thấy trạng thái hiện tại
+với ô bị khoá. Nó vẫn hiện cả khi `AUTH_MODE=none`, vì đây là thuộc tính của
+instance chứ không phải của một danh tính — một instance không ai đăng nhập
+vẫn đi lấy ảnh.
+
+Trên **1.11.0** hoàn toàn không có màn hình nào. Vẫn công tắc đó qua API, cho
+script hoặc cho bản đó:
 
 ```bash
 curl -sS -b /tmp/skim.cookies -X PUT -H 'Content-Type: application/json' \
@@ -187,6 +212,9 @@ việc **có** bị nhìn thấy hay không.
   nút, hoặc người gửi đã mang sẵn `always`.
 - **Nó không có công tắc theo từng account.** Công tắc instance áp cho cả
   instance; quyết định theo người gửi đi theo user chứ không theo hộp thư.
+- **Không có danh sách những người gửi bạn đã ra quyết định.** Giao diện chỉ
+  hiện quyết định đó ngay trên một lá thư của người gửi ấy, không ở đâu khác;
+  soát lại hay xoá hàng loạt là việc 1.12.0 chưa làm được.
 - **Nó không nhớ "hiện một lần"** — do thiết kế, không phải do bỏ sót.
 - **Nó không làm cho việc mở thư trở nên riêng tư.** Xem đoạn ở trên.
 
@@ -201,4 +229,4 @@ việc **có** bị nhìn thấy hay không.
 
 ---
 
-SkimMail · skimmail@base101.app · 2026-09-11 · commit `71b2b21`
+SkimMail · skimmail@base101.app · 2026-09-13 · commit `59e3951`

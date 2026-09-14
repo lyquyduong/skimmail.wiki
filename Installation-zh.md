@@ -77,7 +77,7 @@ sudo systemctl status skimmail
 curl http://localhost:8080/healthz
 ```
 
-健康的实例会返回 `{"status":"ok","version":"1.11.0"}`。实时日志：
+健康的实例会返回 `{"status":"ok","version":"1.12.0"}`。实时日志：
 `sudo journalctl -u skimmail -f`（另外还有一份会自动轮转的日志文件在
 `/var/log/skimmail/skimmail.log`，登录后可以在 Settings ▸ Logs 里查看和
 调整）。
@@ -153,13 +153,13 @@ docker run -d --name skimmail -p 8080:8080 -v skimmail-data:/data \
 `DATA_DIR=/data` 和 `LISTEN_ADDR=:8080`；`skimmail-data` 是一个命名卷，
 所以数据能在 `docker rm` 之后保留下来。如果想固定某个版本而不是
 `latest`，用带 **`v` 前缀**的标签，例如
-`ghcr.io/lyquyduong/skimmail:v1.11.0`。
+`ghcr.io/lyquyduong/skimmail:v1.12.0`。
 
 ### 确认已经启动
 
 ```bash
 docker ps                              # skimmail 显示为 Up
-curl http://localhost:8080/healthz     # {"status":"ok","version":"1.11.0"}
+curl http://localhost:8080/healthz     # {"status":"ok","version":"1.12.0"}
 ```
 
 这个镜像是 **distroless** 的（里面没有 shell，也没有包管理器）——
@@ -221,7 +221,7 @@ docker compose up -d
 ```
 
 这会拉取 `ghcr.io/lyquyduong/skimmail:latest`，发布 8080 端口，并为 `/data`
-创建一个命名卷。要固定版本：`SKIMMAIL_VERSION=v1.11.0 docker compose up
+创建一个命名卷。要固定版本：`SKIMMAIL_VERSION=v1.12.0 docker compose up
 -d`。如果想从一开始就用 Postgres 或 MySQL，在**首次启动之前**取消注释文件
 里的 `BASE_URL`、`AUTH_MODE` 或 `DB_DRIVER`/`DATABASE_URL`——已经有数据之
 后再换数据库到底需要做什么，见 [Configuration](Configuration-zh)。
@@ -230,7 +230,7 @@ docker compose up -d
 
 ```bash
 docker compose ps
-curl http://localhost:8080/healthz     # {"status":"ok","version":"1.11.0"}
+curl http://localhost:8080/healthz     # {"status":"ok","version":"1.12.0"}
 ```
 
 ### 首次运行：claim code
@@ -284,16 +284,16 @@ docker compose down -v
 Linux/amd64 上：
 
 ```bash
-curl -fsSLO https://github.com/lyquyduong/skimmail/releases/download/v1.11.0/skimmail_v1.11.0_linux_amd64.tar.gz
-tar xzf skimmail_v1.11.0_linux_amd64.tar.gz
+curl -fsSLO https://github.com/lyquyduong/skimmail/releases/download/v1.12.0/skimmail_v1.12.0_linux_amd64.tar.gz
+tar xzf skimmail_v1.12.0_linux_amd64.tar.gz
 ```
 
 解压出来正好是一个可执行文件，文件名已经带上了自己的版本和平台（比如
-`skimmail_v1.11.0_linux_amd64`），也已经具备可执行权限——不需要
+`skimmail_v1.12.0_linux_amd64`），也已经具备可执行权限——不需要
 `chmod +x`。想打字更短的话可以重命名：
 
 ```bash
-mv skimmail_v1.11.0_linux_amd64 skimmail
+mv skimmail_v1.12.0_linux_amd64 skimmail
 DATA_DIR=./skimmail-data ./skimmail
 ```
 
@@ -311,7 +311,7 @@ unit 大致只需要 `User=`、一个指向该二进制并带上明确 `--data-d
 ### 确认已经启动
 
 ```bash
-curl http://localhost:8080/healthz     # {"status":"ok","version":"1.11.0"}
+curl http://localhost:8080/healthz     # {"status":"ok","version":"1.12.0"}
 ```
 
 ### 首次运行：claim code
@@ -352,4 +352,4 @@ rm -rf ./skimmail-data          # ⚠ 删除所有账户、邮件以及加密主
 
 ---
 
-SkimMail · skimmail@base101.app · 2026-09-11 · commit `71b2b21`
+SkimMail · skimmail@base101.app · 2026-09-13 · commit `59e3951`

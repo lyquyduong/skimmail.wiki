@@ -7,7 +7,7 @@
 OAuth，打包成单个内嵌 React 界面的 Go 可执行文件。SQLite 已内置，因此一套可用的
 安装不需要数据库服务器、不需要消息队列，也不需要任何外部服务。
 
-> **当前版本：1.11.0**（2026-09-11）· Linux 与 macOS，amd64 与 arm64 ·
+> **当前版本：1.12.0**（2026-09-13）· Linux 与 macOS，amd64 与 arm64 ·
 > Community Edition 免费。
 
 ---
@@ -60,6 +60,12 @@ docker compose up -d
 - 全程键盘优先，另有专注／分拣模式和命令面板（<kbd>⌘K</kbd>）。
 - 可作为 **PWA** 安装，并支持浏览器 **Web Push**，只推送你真正在意的邮件。
 - 界面支持 **English、Tiếng Việt 与中文**，深色与浅色主题。
+- 由你自己的规则打上的**标签**，一键筛选——见[标签](Feature-Tags-zh)——以及可选
+  的只读芯片，用来显示你在另一个邮件客户端里设置的标签：
+  [服务器关键字](Feature-Server-keywords-zh)。
+- **截图安全模式** —— 把屏幕上的每一个地址、姓名和主题都换成逼真的替代内容，让你
+  可以在不公开自己邮件的前提下截取界面。默认关闭；见
+  [截图安全模式](Feature-Screenshot-safe-mode-zh)。
 
 **像基础设施一样运维**
 
@@ -87,14 +93,16 @@ docker compose up -d
 
 - **它不发送邮件。** SkimMail 是阅读器。没有写信窗口，没有 SMTP，也没有需要操心的
   投递性问题。这是设计决策，不是等待填补的空缺。
-- **按用户的访问控制已在 1.10.0 实现。** 在 `AUTH_MODE=users` 下，每个账号只拥有
-  并看到自己的邮箱，角色为 `owner`、`operator` 或 `viewer`，用 `skimmail user add`
-  创建。1.10.0 之前，各自独立的登录看到的仍是同一套实例，所以不要在更旧的版本上
-  运行共享实例。
-- **1.11.0 中 AI 功能与 Storage 设置页处于隐藏状态。** 代码就在可执行文件里，但界
-  面被关闭了。本版本你无法使用它们，在它们开启之前，wiki 也不会记录它们。唯一的
-  实际影响是：正文缓存的面板就在那个标签页里，所以在 1.11.0 中，缓存只能通过环境
-  变量配置。
+- **按用户的访问控制自 1.10.0 起存在，并在 1.12.0 中被修补。** 在
+  `AUTH_MODE=users` 下，每个账户拥有自己的邮箱，看不到别人的；每个用户是
+  `owner`、`operator` 或 `viewer`。用 `skimmail user add` 创建。直到 1.12.0 之
+  前，仍有五个操作会越过这条边界——最严重的是 Reset groups 会删掉每个用户的分组
+  ——所以**任何共享实例都请运行 1.12.0**。单用户安装从未受影响。见
+  [用户与角色](Users-and-roles-zh)。
+- **1.12.0 中 AI 功能与 Storage 设置页仍处于隐藏状态。** 代码就在可执行文件里，
+  但界面被关闭了。本版本你无法使用它们，在它们开启之前，wiki 也不会记录它们。正文
+  缓存的面板曾经被困在那个标签页里；自 1.11.1 起它改到了 Settings ▸ Security，所
+  以缓存上限、用量和清理都够得到。
 - **它目前不是 source-available 项目。** SkimMail 采用 **Business Source License
   1.1** 授权，以编译后的二进制形式分发，并将在 **2030 年 7 月 23 日之后转为
   AGPL-3.0-or-later**。
@@ -129,7 +137,9 @@ Pro 还包含未来对托管式 **AI Triage** 服务的访问权 —— 该服�
 [Troubleshooting](Troubleshooting-zh) · [FAQ](FAQ-zh)
 
 **功能** —— [邮件中的远程图片](Feature-Remote-images-zh) ·
-[邮件正文缓存](Feature-Message-body-cache-zh)
+[邮件正文缓存](Feature-Message-body-cache-zh) · [标签](Feature-Tags-zh) ·
+[服务器关键字](Feature-Server-keywords-zh) ·
+[截图安全模式](Feature-Screenshot-safe-mode-zh)
 
 每个功能一页；哪些已写、哪些仍缺，记录在源码仓库的 `docs/wiki/_index.yml` 中。
 
@@ -146,4 +156,4 @@ Pro 还包含未来对托管式 **AI Triage** 服务的访问权 —— 该服�
 
 ---
 
-SkimMail · skimmail@base101.app · 2026-09-11 · commit `71b2b21`
+SkimMail · skimmail@base101.app · 2026-09-13 · commit `59e3951`

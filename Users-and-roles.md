@@ -249,6 +249,33 @@ Two things worth knowing when you test this:
   hides the tabs a role cannot use, but hiding is cosmetic — the API answers
   403 whether or not the button was drawn.
 
+## Run 1.12.0 if more than one person signs in
+
+1.10.0 built the boundary; **1.12.0 closed five holes in it**. Every one was a
+route that checked the caller's *role* and then ran a statement that touched
+rows belonging to somebody else:
+
+| Operation | What it did wrong |
+|---|---|
+| **Reset groups** | deleted **every user's** groups, instance-wide, and unassigned every account — the statements carried no owner condition at all |
+| Snooze a message | could snooze another user's message |
+| Pin a message | could pin another user's message |
+| Delete a push device | could delete a device registered by another user |
+| Split-inbox counts | counted mail belonging to everyone, so the numbers leaked how much mail other people had |
+
+Two things follow from this, and they pull in opposite directions:
+
+- **If you run a shared instance, upgrade.** There is no configuration that
+  mitigates any of the five on an older release. Groups already deleted are not
+  recoverable except from a [backup](Operations).
+- **If you are the only person who signs in — the default — none of it ever
+  applied to you.** Every one of the five needed a second user to reach across
+  to. This is not a reason to distrust a single-user 1.10.0 or 1.11.x install.
+
+Each fix now has a test that fails if the owner condition is removed, and a
+separate sweep checks every function of that shape rather than the five that
+were found by hand.
+
 ## Gotchas
 
 **2FA may start prompting again after upgrading to 1.10.0.** If you had run
@@ -280,4 +307,4 @@ second user and a second user could read everything. That is no longer true.
 
 ---
 
-SkimMail · skimmail@base101.app · 2026-09-11 · commit `71b2b21`
+SkimMail · skimmail@base101.app · 2026-09-13 · commit `59e3951`

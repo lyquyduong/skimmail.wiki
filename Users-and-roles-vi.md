@@ -246,6 +246,33 @@ Hai điều đáng biết khi bạn kiểm thử:
   những tab mà vai trò đó không dùng được, nhưng ẩn chỉ là thẩm mỹ — API vẫn
   trả 403 dù nút có được vẽ ra hay không.
 
+## Hãy chạy 1.12.0 nếu có nhiều hơn một người đăng nhập
+
+1.10.0 dựng nên ranh giới; **1.12.0 bịt năm lỗ thủng trên đó**. Mỗi lỗ đều là
+một route có kiểm tra *vai trò* của người gọi rồi chạy một câu lệnh chạm vào
+dòng dữ liệu của người khác:
+
+| Thao tác | Nó làm sai chuyện gì |
+|---|---|
+| **Reset groups** | xoá group của **mọi user** trên toàn instance và gỡ group khỏi mọi account — các câu lệnh hoàn toàn không mang điều kiện chủ sở hữu |
+| Snooze một lá thư | có thể snooze thư của user khác |
+| Pin một lá thư | có thể pin thư của user khác |
+| Xoá một device nhận push | có thể xoá device do user khác đăng ký |
+| Số đếm split-inbox | đếm cả thư của mọi người, nên con số làm lộ người khác có bao nhiêu thư |
+
+Từ đó suy ra hai điều, và chúng kéo về hai hướng ngược nhau:
+
+- **Nếu bạn chạy một instance dùng chung, hãy nâng cấp.** Không có cấu hình nào
+  giảm nhẹ được bất kỳ lỗ nào trong năm lỗ đó trên bản cũ hơn. Group đã bị xoá
+  thì không lấy lại được, trừ khi khôi phục từ [backup](Operations-vi).
+- **Nếu bạn là người duy nhất đăng nhập — tức mặc định — thì chưa điều nào từng
+  áp lên bạn.** Cả năm đều cần một user thứ hai để vươn sang. Đây không phải lý
+  do để nghi ngờ một bản 1.10.0 hay 1.11.x cài ở chế độ một người dùng.
+
+Mỗi bản sửa giờ đều có một test sẽ đỏ nếu điều kiện chủ sở hữu bị gỡ, và một
+lượt quét riêng kiểm tra mọi hàm có cùng hình dạng, chứ không chỉ năm hàm đã
+tình cờ được phát hiện.
+
 ## Bẫy thường gặp
 
 **2FA có thể hỏi lại sau khi nâng cấp lên 1.10.0.** Nếu bạn từng chạy
@@ -274,4 +301,4 @@ hai thì đọc được mọi thứ. Điều đó không còn đúng nữa.
 
 ---
 
-SkimMail · skimmail@base101.app · 2026-09-11 · commit `71b2b21`
+SkimMail · skimmail@base101.app · 2026-09-13 · commit `59e3951`

@@ -148,7 +148,7 @@ không.**
 | Lớp | Che chắn | Cách làm |
 |---|---|---|
 | **1 — Bọc secret** | Credential tài khoản, OAuth token, TOTP secret, secret của proxy/tunnel, secret key của S3 dùng cho backup | Luôn AES-256-GCM, dưới một master key 32 byte. `KEY_PROVIDER` quyết định *chính key đó* được lưu ra sao. |
-| **2 — Nội dung** | **Nội dung thư** đã cache (`DATA_DIR/blobs/`) | AES-256-GCM từ 1.11.0, dưới một key dẫn xuất từ master key. Mặc định bật (`BLOB_ENCRYPT`). |
+| **2 — Nội dung** | **Nội dung thư** đã cache (`DATA_DIR/blobs/`) | AES-256-GCM từ 1.11.0, dưới một key dẫn xuất từ master key. Luôn bật trừ khi `BLOB_ENCRYPT` được đặt tường minh thành `false`, `0`, `no` hoặc `off`. |
 | **2 — Nội dung** | Subject thư, người gửi/nhận, file `skimmail.db`, chỉ mục tìm kiếm full-text | **SkimMail không mã hoá.** Hãy mã hoá volume bên dưới thay vào đó. |
 
 ### Lớp 1 — `KEY_PROVIDER`
@@ -174,11 +174,21 @@ chưa mã hoá — mặc định zero-config — lộ cả hai.
 ### Lớp 2 — nội dung thư
 
 **Nội dung thư đã cache được mã hoá từ 1.11.0** — AES-256-GCM, dưới một key
-dẫn xuất từ master key, mặc định bật (`BLOB_ENCRYPT=true`). Không phát sinh bí
-mật mới nào phải backup: key được dẫn xuất chứ không lưu lại. Nội dung do các
-bản trước ghi vẫn đọc được, nên nâng cấp không cần migration, và tắt setting
-này đi cũng không bao giờ làm mất cache đang có. Hành vi đầy đủ:
+dẫn xuất từ master key. Không phát sinh bí mật mới nào phải backup: key được
+dẫn xuất chứ không lưu lại. Nội dung do các bản trước ghi vẫn đọc được, nên
+nâng cấp không cần migration, và tắt setting này đi cũng không bao giờ làm mất
+cache đang có. Hành vi đầy đủ:
 [Cache nội dung thư](Feature-Message-body-cache-vi).
+
+`BLOB_ENCRYPT` **luôn bật trừ khi bạn tắt nó đi**. Chỉ `false`, `0`, `no` và
+`off` mới tắt; mọi giá trị khác, kể cả `1` và `TRUE`, đều để nó bật.
+
+> **1.11.0 làm ngược điều này.** Bản đó chỉ chấp nhận đúng chữ `true`, nên
+> `BLOB_ENCRYPT=1` — hay `yes`, `on`, `TRUE` — lặng lẽ *tắt* mã hoá. Đã sửa ở
+> **1.11.1**. Nếu bạn từng đặt một trong các giá trị đó trên 1.11.0, nội dung
+> thư cache từ lúc ấy không được mã hoá và cũng không được ghi đè tại chỗ; hãy
+> đẩy chúng ra bằng cách hạ giới hạn dung lượng hoặc tuổi trong **Settings ▸
+> Security ▸ Cache nội dung thư**, rồi chúng sẽ quay lại ở dạng đã niêm phong.
 
 **Mọi thứ còn lại về thư của bạn vẫn là plaintext trên đĩa**, cố tình như vậy:
 subject, địa chỉ, ngày, trích đoạn và chỉ mục tìm kiếm full-text nằm trong
@@ -221,14 +231,24 @@ cache thật sự không đọc được nếu thiếu unlock secret.
 - **Mở một lá thư vẫn có thể báo cho người gửi biết.** Nếu bạn bấm **Show
   images**, SkimMail đi lấy ảnh từ server của người gửi — qua egress của
   account đó, không cookie và không `Referer`, nhưng bản thân lượt lấy đó nói
-  với người gửi rằng thư đã được mở và mở lúc nào. Ảnh mặc định bị giữ lại và
-  cả tính năng có thể tắt cho toàn instance; thứ nó không làm được là khiến
-  một tấm ảnh đã lấy trở nên vô hình. Xem
-  [Ảnh từ xa trong thư](Feature-Remote-images-vi).
+  với người gửi rằng thư đã được mở và mở lúc nào. Ảnh mặc định bị giữ lại,
+  một người gửi có thể bị từ chối vĩnh viễn, và cả tính năng có thể tắt cho
+  toàn instance từ **Settings ▸ Security ▸ Ảnh từ xa** (chỉ `owner`, có màn
+  hình từ 1.11.1). Thứ nó không làm được là khiến một tấm ảnh đã lấy trở nên
+  vô hình. Xem [Ảnh từ xa trong thư](Feature-Remote-images-vi).
+- **Hãy nâng lên 1.12.0 nếu có nhiều hơn một người đăng nhập.** Năm thao tác
+  ra mắt ở 1.10.0 được chặn theo vai trò nhưng không chặn theo chủ sở hữu, nên
+  chúng đọc hoặc ghi vượt qua đúng cái ranh giới user mà chúng phải bảo vệ:
+  **Reset groups xoá group của mọi user trên toàn instance**, snooze và pin có
+  thể áp lên thư của người khác, một device nhận push có thể bị xoá khỏi tài
+  khoản người khác, và số đếm split-inbox được tính trên thư của tất cả mọi
+  người. Cả năm đã được sửa ở 1.12.0. **Instance một người dùng — tức mặc
+  định — chưa bao giờ bị ảnh hưởng**, vì không có user thứ hai nào để vươn
+  sang. Chi tiết: [Người dùng và phân quyền](Users-and-roles-vi).
 - **Một host đã bị root và đang chạy nằm ngoài phạm vi của mọi cơ chế ở
   trên.** Claim code, screen lock, và cả hai lớp encryption đều giả định
   kẻ tấn công chưa có sẵn mức truy cập đó vào tiến trình đang sống.
 
 ---
 
-SkimMail · skimmail@base101.app · 2026-09-11 · commit `71b2b21`
+SkimMail · skimmail@base101.app · 2026-09-13 · commit `59e3951`

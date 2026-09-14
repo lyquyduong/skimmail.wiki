@@ -150,7 +150,7 @@ is.**
 | Layer | Covers | How |
 |---|---|---|
 | **1 — Secret wrap** | Account credentials, OAuth tokens, TOTP secrets, proxy/tunnel secrets, the S3 backup secret key | Always AES-256-GCM, under a 32-byte master key. `KEY_PROVIDER` decides how *that key* is stored. |
-| **2 — Content** | Cached message **bodies** (`DATA_DIR/blobs/`) | AES-256-GCM since 1.11.0, under a key derived from the master key. On by default (`BLOB_ENCRYPT`). |
+| **2 — Content** | Cached message **bodies** (`DATA_DIR/blobs/`) | AES-256-GCM since 1.11.0, under a key derived from the master key. On unless `BLOB_ENCRYPT` is explicitly set to `false`, `0`, `no` or `off`. |
 | **2 — Content** | Message subjects, senders/recipients, the `skimmail.db` file, the full-text search index | **Not encrypted by SkimMail.** Encrypt the volume underneath instead. |
 
 ### Layer 1 — `KEY_PROVIDER`
@@ -176,11 +176,21 @@ unencrypted volume — the zero-config default — exposes both.
 ### Layer 2 — mail content
 
 **Cached message bodies are encrypted since 1.11.0** — AES-256-GCM, under a
-key derived from the master key, on by default (`BLOB_ENCRYPT=true`). There is
-no new secret to back up: the key is derived, never stored. Bodies written by
-earlier releases stay readable, so upgrading needs no migration, and turning
-the setting off never strands an existing cache. Full behaviour:
+key derived from the master key. There is no new secret to back up: the key is
+derived, never stored. Bodies written by earlier releases stay readable, so
+upgrading needs no migration, and turning the setting off never strands an
+existing cache. Full behaviour:
 [Message body cache](Feature-Message-body-cache).
+
+`BLOB_ENCRYPT` is **on unless you turn it off**. Only `false`, `0`, `no` and
+`off` disable it; every other value, `1` and `TRUE` included, leaves it on.
+
+> **1.11.0 had this backwards.** It accepted only the exact word `true`, so
+> `BLOB_ENCRYPT=1` — or `yes`, or `on`, or `TRUE` — silently switched
+> encryption *off*. Fixed in **1.11.1**. If you set it to one of those on
+> 1.11.0, the bodies cached since are not encrypted and are not rewritten in
+> place; evict them by lowering the size or age limit in **Settings ▸ Security
+> ▸ Message body cache**, and they come back sealed.
 
 **Everything else about your mail is still plaintext on disk**, by design:
 subjects, addresses, dates, snippets and the full-text search index live in
@@ -224,13 +234,23 @@ cached bodies really are unreadable without the unlock secret.
   images**, SkimMail fetches them from the sender's server — through that
   account's egress, with no cookies and no `Referer`, but the fetch itself
   tells the sender the message was opened and when. Images are withheld by
-  default and the whole feature can be switched off instance-wide; what it
-  cannot do is make a fetched image invisible. See
-  [Remote images in mail](Feature-Remote-images).
+  default, a sender can be refused permanently, and the whole feature can be
+  switched off for the instance from **Settings ▸ Security ▸ Remote images**
+  (owner only, a screen since 1.11.1). What it cannot do is make a fetched
+  image invisible. See [Remote images in mail](Feature-Remote-images).
+- **Upgrade to 1.12.0 if more than one person signs in.** Five operations
+  shipped in 1.10.0 were gated by role but not by owner, so they read or wrote
+  across the user boundary they were supposed to enforce: **Reset groups
+  deleted every user's groups instance-wide**, snooze and pin could be applied
+  to another person's message, a push-notification device could be deleted out
+  of another person's account, and split-inbox counts were computed over
+  everyone's mail. All five are fixed in 1.12.0. **Single-user instances — the
+  default — were never exposed**, because there was no second user to reach
+  across to. Details: [Users and roles](Users-and-roles).
 - **A rooted, running host is out of scope for every mechanism above.** The
   claim code, the screen lock, and both encryption layers all assume the
   attacker doesn't already have that level of access to the live process.
 
 ---
 
-SkimMail · skimmail@base101.app · 2026-09-11 · commit `71b2b21`
+SkimMail · skimmail@base101.app · 2026-09-13 · commit `59e3951`

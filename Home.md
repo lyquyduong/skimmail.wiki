@@ -8,7 +8,7 @@ as a single Go binary that embeds its React interface. SQLite is built in, so a
 working install needs no database server, no message queue, and no external
 service of any kind.
 
-> **Current release: 1.11.0** (2026-09-11) · Linux and macOS, amd64 and arm64 ·
+> **Current release: 1.12.0** (2026-09-13) · Linux and macOS, amd64 and arm64 ·
 > Community Edition is free.
 
 ---
@@ -68,6 +68,13 @@ instance before you do — see [Security](Security).
 - Installable as a **PWA**, with browser **web push** for the mail you actually
   care about.
 - Interface in **English, Tiếng Việt and 中文**, dark and light.
+- **Tags** applied by your own rules, with one-click filtering — see
+  [Tags](Feature-Tags) — and, optionally, read-only chips for the tags you set
+  in another mail client: [Server keywords](Feature-Server-keywords).
+- **Screenshot-safe mode** — substitute every address, name and subject on
+  screen with a realistic stand-in, so you can capture the interface without
+  publishing your mail. Off by default; see
+  [Screenshot-safe mode](Feature-Screenshot-safe-mode).
 
 **Running it like infrastructure**
 
@@ -100,16 +107,19 @@ Knowing the edges saves you an evaluation.
 - **It does not send mail.** SkimMail is a reader. There is no compose window,
   no SMTP, and no deliverability surface to manage. This is a design decision,
   not a gap waiting to be filled.
-- **Per-user access control arrived in 1.10.0.** Under `AUTH_MODE=users` each
-  account owns its own mailboxes and cannot see anyone else's, and each user is
-  an `owner`, an `operator` or a `viewer`. Create them with `skimmail user add`.
-  Before 1.10.0 separate sign-ins all saw the same instance, so do not run a
-  shared instance on an older version.
-- **AI features and the Storage settings tab are hidden in 1.11.0.** The code
-  is in the binary; the interface is switched off. They are not available to you
-  in this release, and the wiki does not document them until they are. The one
-  practical consequence: the body-cache panel lives in that tab, so in 1.11.0
-  the cache is configured through environment variables only.
+- **Per-user access control arrived in 1.10.0, and was repaired in 1.12.0.**
+  Under `AUTH_MODE=users` each account owns its own mailboxes and cannot see
+  anyone else's, and each user is an `owner`, an `operator` or a `viewer`.
+  Create them with `skimmail user add`. Before 1.10.0 separate sign-ins all saw
+  the same instance. Five operations still crossed the boundary until 1.12.0 —
+  most seriously, Reset groups deleted every user's groups — so **run 1.12.0 on
+  any shared instance**. Single-user installs were never affected. See
+  [Users and roles](Users-and-roles).
+- **AI features and the Storage settings tab are still hidden in 1.12.0.** The
+  code is in the binary; the interface is switched off. They are not available
+  to you in this release, and the wiki does not document them until they are.
+  The body-cache panel used to be stranded in that tab; since 1.11.1 it lives in
+  Settings ▸ Security, so cache limits, usage and purge are all reachable.
 - **It is not a source-available project today.** SkimMail is licensed under the
   **Business Source License 1.1** and distributed as compiled binaries. It
   converts to **AGPL-3.0-or-later after 23 July 2030**.
@@ -147,7 +157,9 @@ part of this release.
 [Troubleshooting](Troubleshooting) · [FAQ](FAQ)
 
 **Features** — [Remote images in mail](Feature-Remote-images) ·
-[Message body cache](Feature-Message-body-cache)
+[Message body cache](Feature-Message-body-cache) · [Tags](Feature-Tags) ·
+[Server keywords](Feature-Server-keywords) ·
+[Screenshot-safe mode](Feature-Screenshot-safe-mode)
 
 One page per feature; the index of what exists and what is still undocumented
 lives in `docs/wiki/_index.yml` in the source repository.
@@ -166,4 +178,4 @@ lives in `docs/wiki/_index.yml` in the source repository.
 
 ---
 
-SkimMail · skimmail@base101.app · 2026-09-11 · commit `71b2b21`
+SkimMail · skimmail@base101.app · 2026-09-13 · commit `59e3951`

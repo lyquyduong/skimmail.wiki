@@ -112,14 +112,53 @@ the host with `skimmail user`; see [Users and roles](Users-and-roles).
 
 ## Why is there no Storage settings tab?
 
-It is hidden in this release. The blob-engine switch and the database migration
-screen behind it are not finished, and shipping a half-built screen that
-touches where your mail is stored is worse than shipping none.
+It is hidden in this release, and still is in 1.12.0. The blob-engine switch and
+the database migration screen behind it are not finished, and shipping a
+half-built screen that touches where your mail is stored is worse than shipping
+none.
 
-The consequence is that the cache limits are environment variables for now —
-see [Configuration](Configuration).
+That used to have a second consequence: the message-body cache panel lived in
+that tab, so nobody could open it. **Since 1.11.1 it is in Settings ▸ Security**
+— usage, size limit, keep-for and the manual purge — because how much of your
+mail sits on this disk, and for how long, is a retention question rather than a
+storage-engine one. See [Message body cache](Feature-Message-body-cache).
+
+## Can I screenshot SkimMail without leaking my mail?
+
+Yes, since 1.12.0: **Settings ▸ Appearance ▸ Screenshot-safe mode** substitutes
+every address, name, subject, preview and attachment name with a realistic
+stand-in, and stops rendering message bodies entirely. It is off by default and
+set per browser, not per account. Read
+[Screenshot-safe mode](Feature-Screenshot-safe-mode) before you rely on it —
+notably, it deliberately does **not** mask your group names, your rule tags or
+your search box.
+
+## Why do my Thunderbird tags not show up?
+
+They can, since 1.12.0 — switch on **Settings ▸ Appearance ▸ Show server
+keywords**. It is off by default and read-only.
+
+If you turned it on and still see nothing, the likely reason is Gmail: it
+presents labels as IMAP folders and reports no keywords at all, so there is
+nothing to show. The feature is for Dovecot, Cyrus, Mailcow and similar. See
+[Server keywords](Feature-Server-keywords).
+
+## Is `BLOB_ENCRYPT=1` on or off?
+
+**On.** Only `false`, `0`, `no` and `off` turn encryption of cached bodies off;
+every other value leaves it on, because a setting that defaults to on must fail
+in the safe direction.
+
+This was **backwards in 1.11.0**, where only the exact word `true` counted and
+`1` silently disabled it. Fixed in 1.11.1. If that describes your instance, see
+[Troubleshooting](Troubleshooting) for how to get the affected bodies
+re-encrypted.
 
 ---
 
 **Reference** — [Home](Home) · [Troubleshooting](Troubleshooting) ·
 [Operations](Operations) · [Security](Security)
+
+---
+
+SkimMail · skimmail@base101.app · 2026-09-13 · commit `59e3951`

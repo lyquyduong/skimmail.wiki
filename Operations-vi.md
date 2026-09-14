@@ -122,16 +122,21 @@ reconciled body cache store=fs indexed=1843 bytes=284127744 extra=12 deleted=12
 không xoá gì cả, vì bucket đó có thể đang chứa cả archive sao lưu của bạn và
 SkimMail sẽ không đoán. Xoá là quyết định của bạn:
 
+**Settings ▸ Security ▸ Cache nội dung thư ▸ Dọn phần không rõ chủ**, hoặc vẫn
+việc đó qua API:
+
 ```
 curl -sS -b cookies -X POST http://localhost:8080/api/settings/cache/purge
 ```
 
-Chỉ owner, và hiện chỉ có ở API — tab Settings sẽ chứa nút này vẫn đang ẩn.
+Chỉ owner, cả hai đường. Nút bấm có từ **1.11.1**; trên 1.11.0, API là lối duy
+nhất, vì panel khi đó nằm trong một tab Settings đang ẩn.
 
 **Dọn liên tục.** Vượt `CACHE_MAX_SIZE_MB` thì nội dung lâu không đọc nhất đi
-trước; quá `BODY_TTL_DAYS` thì hết hạn theo tuổi. Cả hai đặt bằng biến môi
-trường (xem [Cấu hình](Configuration-vi)); trong 1.11.0 không cái nào có màn
-hình.
+trước; quá `BODY_TTL_DAYS` thì hết hạn theo tuổi. Biến môi trường đặt giá trị
+khởi tạo (xem [Cấu hình](Configuration-vi)); từ **1.11.1**, đúng hai giới hạn
+đó sửa được trong **Settings ▸ Security**, và giá trị lưu ở đó sẽ thắng biến
+môi trường từ lúc ấy trở đi.
 
 ## Gỡ SkimMail
 
@@ -153,3 +158,7 @@ Cài lại mà không xoá thì chạy tiếp đúng chỗ đang dở — không
 **Tham khảo** — [Trang chủ](Home-vi) · [Cấu hình](Configuration-vi) ·
 [Bảo mật](Security-vi) · [Khắc phục sự cố](Troubleshooting-vi) ·
 [Câu hỏi thường gặp](FAQ-vi)
+
+---
+
+SkimMail · skimmail@base101.app · 2026-09-13 · commit `59e3951`

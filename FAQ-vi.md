@@ -112,14 +112,53 @@ chủ bằng `skimmail user`; xem [Người dùng và vai trò](Users-and-roles-
 
 ## Sao không thấy tab Storage trong cài đặt?
 
-Nó đang ẩn ở bản này. Phần chuyển blob engine và màn hình migrate cơ sở dữ liệu
-nằm sau nó chưa xong, mà ship một màn hình làm dở đụng tới **nơi thư của bạn
-được lưu** thì tệ hơn là không ship gì.
+Nó đang ẩn ở bản này, và ở 1.12.0 vẫn vậy. Phần chuyển blob engine và màn hình
+migrate cơ sở dữ liệu nằm sau nó chưa xong, mà ship một màn hình làm dở đụng tới
+**nơi thư của bạn được lưu** thì tệ hơn là không ship gì.
 
-Hệ quả là các giới hạn cache tạm thời là biến môi trường — xem
-[Cấu hình](Configuration-vi).
+Trước đây việc đó còn kéo theo một hệ quả thứ hai: panel cache nội dung thư nằm
+trong tab ấy, nên không ai mở được. **Từ 1.11.1 nó ở Settings ▸ Security** —
+mức sử dụng, giới hạn dung lượng, thời gian giữ và lệnh purge thủ công — vì việc
+bao nhiêu thư của bạn nằm trên cái đĩa này, và nằm bao lâu, là câu hỏi về lưu
+giữ dữ liệu chứ không phải về storage engine. Xem
+[Cache nội dung thư](Feature-Message-body-cache-vi).
+
+## Tôi chụp màn hình SkimMail mà không lộ thư được không?
+
+Được, từ 1.12.0: **Settings ▸ Appearance ▸ Chế độ an toàn khi chụp màn hình**
+thay mọi địa chỉ, tên, tiêu đề, đoạn xem trước và tên tệp đính kèm bằng dữ liệu
+giả trông như thật, và ngừng render thân thư hoàn toàn. Nó mặc định tắt và đặt
+theo từng trình duyệt, không theo tài khoản. Hãy đọc
+[Chế độ an toàn khi chụp màn hình](Feature-Screenshot-safe-mode-vi) trước khi
+dựa vào nó — đáng chú ý là nó cố tình **không** che tên group, tag từ rule của
+bạn, hay ô tìm kiếm.
+
+## Sao tag tôi đặt trong Thunderbird không hiện ra?
+
+Chúng hiện được, từ 1.12.0 — hãy bật **Settings ▸ Appearance ▸ Hiện keyword từ
+máy chủ**. Nó mặc định tắt và chỉ đọc.
+
+Nếu bạn đã bật mà vẫn không thấy gì, lý do nhiều khả năng là Gmail: nó phơi
+label ra dưới dạng thư mục IMAP và không báo keyword nào cả, nên chẳng có gì để
+hiện. Tính năng này dành cho Dovecot, Cyrus, Mailcow và tương tự. Xem
+[Server keyword](Feature-Server-keywords-vi).
+
+## `BLOB_ENCRYPT=1` là bật hay tắt?
+
+**Bật.** Chỉ `false`, `0`, `no` và `off` mới tắt mã hoá nội dung thư đã cache;
+mọi giá trị khác đều để nó bật, vì một setting mặc định bật thì phải hỏng về
+phía an toàn.
+
+Điều này **bị ngược ở 1.11.0**, nơi chỉ đúng chữ `true` mới được tính và `1`
+lặng lẽ tắt nó đi. Đã sửa ở 1.11.1. Nếu đó đúng là instance của bạn, xem
+[Xử lý sự cố](Troubleshooting-vi) để biết cách làm cho phần nội dung bị ảnh
+hưởng được mã hoá lại.
 
 ---
 
 **Tham khảo** — [Trang chủ](Home-vi) · [Khắc phục sự cố](Troubleshooting-vi) ·
 [Vận hành](Operations-vi) · [Bảo mật](Security-vi)
+
+---
+
+SkimMail · skimmail@base101.app · 2026-09-13 · commit `59e3951`

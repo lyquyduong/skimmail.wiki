@@ -18,7 +18,8 @@ What it did not have was a way to change your mind. A shipping confirmation
 that is nothing but images, a ticket, a scanned invoice — all unreadable, with
 no button anywhere. 1.11.0 keeps the default (withhold) and adds the way out:
 per message, per sender, and an instance-wide switch for the operator who wants
-none of it.
+none of it. In 1.11.0 half of that lived only in the API; since **1.11.1** every
+control has a screen.
 
 ## The three layers, and which one wins
 
@@ -49,28 +50,45 @@ two people can disagree about the same newsletter.
 When a message has remote images and no standing decision covers it, the
 reading pane shows a bar above the body:
 
-> 🛡 Remote images blocked · **Show images** · **Always from this sender**
+> 🛡 Remote images blocked · **Show images** · **Always from this sender** ·
+> **Never from this sender**
 
 **Show images** reloads that one body with the images routed through SkimMail's
 proxy. It applies to the message you are looking at, in this browser, until you
 open another one.
 
-If the instance switch is off, or the sender is on your `never` list, there is
-no button — only a line saying so, because there is nothing you could press
-that would work.
+If the instance switch is off there is no button — only a line saying so,
+because there is nothing you could press that would work. If the sender is on
+your `never` list you get a different line, **with a way back**; see below.
 
 ## Trusting a sender for good
 
 **Always from this sender** records a standing decision for that sender address
 and loads images immediately, on this and every later message from them.
+**Never from this sender**, beside it since **1.11.1**, records the opposite:
+nothing from that address is ever fetched again.
 
-Two things worth knowing:
+A sender you have refused shows this instead of the buttons:
 
-- It needs the **`operator`** or **`owner`** role. On a `viewer` account the
-  button is drawn but the request is refused, and the one-off reveal stays as it
-  was. See [Users and roles](Users-and-roles).
-- 1.11.0 has **no button for `never`**, and none for going back to asking. Both
-  exist in the API. Sign in first and keep the session cookie:
+> 🛡 Images from this sender are never loaded · **Change this**
+
+**Change this** moves the sender from `never` to `always` — it is an undo for a
+decision made in one careless click, not a reset. Sending them back to *asking
+each time* is the one thing with no button; it is `""` over the API, below.
+
+Three things worth knowing:
+
+- Both buttons need the **`operator`** or **`owner`** role. On a `viewer`
+  account the button is drawn but the request is refused, and the one-off reveal
+  stays as it was. See [Users and roles](Users-and-roles).
+- The decision is keyed on the **From address**, lower-cased. It is not a
+  domain rule and not a pattern: `news@example.com` and `noreply@example.com`
+  are two separate decisions.
+- Per-sender decisions belong to the user who made them, so under
+  `AUTH_MODE=users` your `never` list is yours alone.
+
+To go back to asking each time, or to script any of this, use the API. Sign in
+first and keep the session cookie:
 
 ```bash
 curl -sS -c /tmp/skim.cookies -H 'Content-Type: application/json' \
@@ -91,6 +109,7 @@ curl -sS -b /tmp/skim.cookies -X POST -H 'Content-Type: application/json' \
 ```
 
 `"policy"` takes `"always"`, `"never"`, or `""` to go back to asking each time.
+The empty string is the only one of the three with no button in the interface.
 
 ## Turning remote images off for the whole instance
 
@@ -99,8 +118,14 @@ ask. Turning it off means no image is ever fetched for anybody, whatever any
 per-sender preference says, and the proxy refuses the request even if somebody
 calls it directly.
 
-**1.11.0 has no screen for this.** The switch is owner-only and lives in the
-API:
+Since **1.11.1** it is a checkbox: **Settings ▸ Security ▸ Remote images ▸
+Allow remote images**. Only an `owner` can change it; everyone else sees the
+current state with the control disabled. It is shown even when `AUTH_MODE=none`,
+because it is a property of the instance rather than of an identity — an
+instance nobody signs in to still fetches images.
+
+On **1.11.0** there was no screen at all. The same switch over the API, for a
+script or for that release:
 
 ```bash
 curl -sS -b /tmp/skim.cookies -X PUT -H 'Content-Type: application/json' \
@@ -188,6 +213,9 @@ visible, not *whether* something is.
   the button, or the sender already carries an `always`.
 - **It has no per-account switch.** The instance switch is instance-wide;
   sender decisions follow the user, not the mailbox.
+- **There is no list of the senders you have decided about.** The interface
+  shows the decision on a message from that sender and nowhere else; auditing
+  or clearing them in bulk is not something 1.12.0 can do.
 - **It does not remember "show once"** — by design, not by omission.
 - **It does not make opening mail private.** See the paragraph above.
 
@@ -203,4 +231,4 @@ visible, not *whether* something is.
 
 ---
 
-SkimMail · skimmail@base101.app · 2026-09-11 · commit `71b2b21`
+SkimMail · skimmail@base101.app · 2026-09-13 · commit `59e3951`

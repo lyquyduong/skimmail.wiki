@@ -34,15 +34,43 @@
 前两个和第三个的行为不同，而这个区别很关键：
 
 - `CACHE_MAX_SIZE_MB` 和 `BODY_TTL_DAYS` 属于 **Plane 2** 设置：environment 提
-  供的是*默认值*，而通过 `PUT /api/settings/cache` 保存的值写进数据库，从此以后
-  由它说了算。**1.11.0 里没有对应的界面**——面板所在的 Settings ▸ Storage 标签
-  在这一版中不可见。不碰 API 的话，environment 就是全部。
+  供的是*初始默认值*，而你在界面上保存的值——或通过 `PUT /api/settings/cache`
+  保存的值——写进数据库，从此以后由它说了算。从 **1.11.1** 起，那个界面就是
+  **Settings ▸ Security ▸ 邮件正文缓存**。在 1.11.0 里，同一个面板被放在隐藏的
+  Storage 标签页中，所以那时 environment 确实就是全部。
 - `BLOB_ENCRYPT` 是 **boot-only** 的。没有 UI、没有 API、也没有 `skimmail
-  config`；它只在启动时从 environment 读取，别无他处。值必须恰好是 `true`——其
-  它任何值，包括 `1`，都表示关闭。
+  config`；它只在启动时从 environment 读取，别无他处。它**除非你明确关闭，否则
+  始终开启**：只有 `false`、`0`、`no` 和 `off` 会关闭它（不区分大小写，忽略首尾
+  空格）。其它任何值——`1`、`TRUE`、`yes`、`on`，或者一个拼写错误——都让加密保持
+  开启，因为一个默认开启的标志必须朝安全方向失败。
+
+> **1.11.0 把最后这条规则搞反了。** 那个版本把值与 `true` 这个词逐字比较，于是
+> `BLOB_ENCRYPT=1`、`=yes`、`=on` 和 `=TRUE` 全部被读成*关闭*——加密恰恰停在操
+> 作者相信自己刚刚确认开启的那一刻。**1.11.1** 已修复。在关闭期间缓存下来的正文
+> **不会**被就地重写；它们会一直保持未加密，直到离开缓存为止。在 Settings ▸
+> Security 里调低容量上限或保留天数即可把它们清理掉，再回来时就是加密的了。
 
 关于 "Plane 2" 的含义，以及这三个变量在完整环境变量对照表中的位置，见
 [配置](Configuration-zh)。
+
+## 设置界面
+
+**Settings ▸ Security ▸ 邮件正文缓存**，自 **1.11.1** 起提供。它显示四项内容，
+并提供两个操作：
+
+| 行 | 含义 |
+|---|---|
+| 已缓存正文 | 存了多少份，以及合计多少字节 |
+| 等待删除 | 已被判定要删、但尚未从存储中移除的正文；有才显示 |
+| 容量上限（MB） | `0` = 不限制。超出上限时，最久未读的先被清除 |
+| 保留天数 | `0` = 永不过期 |
+
+**保存**会立即应用新的限制，所以它一返回，用量数字就会变动。**清理无归属对象**
+就是下文所说的 S3 清理。
+
+这个面板背后的每一条路由都仅限 `owner`，读取也不例外——所以对 `operator` 或
+`viewer` 来说，面板根本不会出现，而不是出现之后再拒绝。这是有意为之：一个你按
+了只会被拒绝的控件，比没有这个控件更糟。
 
 ## 静态加密
 
@@ -110,14 +138,17 @@ reconciled body cache store=fs indexed=1843 bytes=284127744 extra=12 deleted=12 
 在 S3 上这个缺口还会自行合拢：一份正文会在下一次被读取时记上账，所以一个正常使
 用的实例不必碰 bucket 也会自行收敛。
 
-如果你确定这个 bucket 里除了 SkimMail 的缓存别无他物，有一个手动 purge。它仅限
-`owner`，并且在 1.11.0 中只有 API：
+如果你确定这个 bucket 里除了 SkimMail 的缓存别无他物，有一个手动 purge：
+**Settings ▸ Security ▸ 邮件正文缓存 ▸ 清理无归属对象**。它会告诉你删除了多少
+个已存对象。
+
+同一件事的 API 形式，供脚本使用：
 
 ```bash
 curl -sS -b /tmp/skim.cookies -X POST http://localhost:8080/api/settings/cache/purge
 ```
 
-它会返回删除了多少个对象。获取 session cookie 的方法同
+两者都仅限 `owner`。获取 session cookie 的方法见
 [邮件中的远程图片](Feature-Remote-images-zh)。
 
 ## 新邮件的预取
@@ -138,7 +169,7 @@ curl -sS -b /tmp/skim.cookies -X POST http://localhost:8080/api/settings/cache/p
 容，去装没人要的东西。两次获取之间间隔 250 ms，免得在服务商那边看起来像一阵突
 发流量。
 
-1.11.0 **没有关闭预取的开关**。
+1.12.0 仍然**没有关闭预取的开关**。
 
 ## 它不做的事
 
@@ -146,8 +177,8 @@ curl -sS -b /tmp/skim.cookies -X POST http://localhost:8080/api/settings/cache/p
   没有了，那就是没有了。
 - **它没有按账户或按用户的限制。** 容量上限和保留期限都是实例级的。
 - **它不缓存附件。**
-- **在 1.11.0 里无法从界面查看它。** 用量数据在 `GET /api/settings/cache` 里；
-  展示它们的面板以隐藏状态随版本发布。
+- **它不会告诉你哪些邮件被缓存了。** 面板报告条目数和总大小，purge 作用于无归
+  属的对象；没有按邮件的列表，也没有办法把某一份正文钉住。
 
 ## 另见
 
@@ -158,4 +189,4 @@ curl -sS -b /tmp/skim.cookies -X POST http://localhost:8080/api/settings/cache/p
 
 ---
 
-SkimMail · skimmail@base101.app · 2026-09-11 · commit `71b2b21`
+SkimMail · skimmail@base101.app · 2026-09-13 · commit `59e3951`

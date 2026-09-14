@@ -172,18 +172,23 @@ variable làm gì với plane đó.
 | `LOG_MAX_SIZE_MB` | Xoay vòng file log ở kích thước này | `10` |
 | `LOG_MAX_BACKUPS` | Số file log đã xoay vòng được giữ lại | `3` |
 
-`CACHE_MAX_SIZE_MB` và `BODY_TTL_DAYS` đúng nghĩa là Plane 2 — giá trị lưu qua
-`PUT /api/settings/cache` sẽ ghi đè chúng — nhưng **1.11.0 không có màn hình
-nào cho việc đó**: panel nằm trong Settings ▸ Storage, mà tab này đang ẩn ở
-bản này. Nếu bạn không tự gọi API, environment là tất cả câu chuyện. Xem
-[Cache nội dung thư](Feature-Message-body-cache-vi).
+`CACHE_MAX_SIZE_MB` và `BODY_TTL_DAYS` đúng nghĩa là Plane 2: environment cấp
+*giá trị khởi tạo*, còn giá trị bạn lưu từ **Settings ▸ Security ▸ Cache nội
+dung thư** — hoặc qua `PUT /api/settings/cache` — được ghi vào database và
+thắng từ đó trở đi. Lưu ý đây là chiều ngược với Plane 1, nơi đặt biến là khoá
+luôn ô nhập: ở đây environment nhường cho giá trị đã lưu, nên panel đó không
+hiện gợi ý "environment đang giữ quyền" nào cả.
+
+Panel này có từ **1.11.1**. Ở 1.11.0 nó đã được dựng nhưng đặt trong tab
+Storage đang ẩn, nên không bản cài nào mở được, và khi đó environment thật sự
+là con đường duy nhất. Xem [Cache nội dung thư](Feature-Message-body-cache-vi).
 
 ### Chỉ đọc lúc khởi động, không có UI hay CLI nào ghi đè được
 
 | Biến | Làm gì | Mặc định |
 |---|---|---|
 | `MAX_CONNS_PER_ACCOUNT` | Số kết nối IMAP cùng lúc cho mỗi tài khoản (giới hạn 1–14) | `10` |
-| `BLOB_ENCRYPT` | Mã hoá nội dung thư đã cache trên đĩa (AES-256-GCM, khoá dẫn xuất từ master key). Đọc thì luôn giải mã, nên tắt đi không bao giờ làm mất cache đang có. Giá trị phải đúng là `true`; mọi giá trị khác, kể cả `1`, đều là tắt | `true` |
+| `BLOB_ENCRYPT` | Mã hoá nội dung thư đã cache trên đĩa (AES-256-GCM, khoá dẫn xuất từ master key). Đọc thì luôn giải mã, nên tắt đi không bao giờ làm mất cache đang có. **Luôn bật trừ khi bạn tắt tường minh:** chỉ `false`, `0`, `no` và `off` mới tắt (không phân biệt hoa thường, bỏ qua khoảng trắng hai đầu). Mọi giá trị khác — `1`, `TRUE`, `yes`, `on`, hay một lỗi gõ — đều để mã hoá **bật** | `true` |
 | `LOG_FILE` | Đường dẫn file log xoay vòng; rỗng = chỉ stdout/journal | *(rỗng; apt tự đặt `/var/log/skimmail/skimmail.log`)* |
 | `LOG_FORMAT` | `text` (key=value) \| `json` | `text` |
 | `FIREBASE_ENABLED` / `FIREBASE_CREDENTIALS` | Push trên di động qua Firebase (FCM), tuỳ chọn; hầu hết người tự host không cần cái này — Web Push trên trình duyệt hoạt động mà không cần cấu hình gì | `false` / *(rỗng)* |
@@ -191,13 +196,25 @@ bản này. Nếu bạn không tự gọi API, environment là tất cả câu c
 | `UPDATE_FEED_URL` | Ghi đè release feed cho self-update (dùng cho mirror air-gapped) | *(rỗng = GitHub Releases)* |
 | `REVOCATION_FEED_URL` | Ghi đè nơi lấy danh sách license-id đã bị thu hồi | *(rỗng = feed mặc định)* |
 
-Hai mảng tính năng đã compile sẵn vào binary nhưng tab Settings của chúng
-đang bị ẩn ở 1.11.0 (công cụ AI, và công tắc chọn storage engine/S3 blob
-backend) — environment variable của chúng cố tình bị bỏ khỏi bảng này cho
-tới khi tab đó được bật lại. Ba biến body cache ở trên là ngoại lệ: panel của
-chúng ẩn cùng phần còn lại của tab đó, nhưng bản thân các biến vẫn chạy và vẫn
-được ghi lại ở đây, vì hôm nay đó là cách duy nhất đổi các giới hạn ấy. Xem
-[Home](Home-vi) để biết cái gì đang bị ẩn và vì sao.
+`BLOB_ENCRYPT` là boolean duy nhất trong bảng này mặc định *bật*, và cũng là
+cái duy nhất coi một giá trị không nhận diện được là "bật". Mọi công tắc khác ở
+đây mặc định tắt, nơi việc không hiểu một giá trị là chiều vô hại; một cờ mặc
+định bật thì ngược lại, nên nó phải hỏng về phía vẫn mã hoá.
+
+> **Nếu bạn đang chạy 1.11.0, hãy kiểm tra biến này.** Bản đó so giá trị với
+> đúng chữ `true`, nên `BLOB_ENCRYPT=1`, `=yes`, `=on` và `=TRUE` đều đọc ra
+> *tắt* và lặng lẽ ngừng mã hoá nội dung thư mới. Đã sửa ở **1.11.1**. Những
+> nội dung đã cache trong lúc bị tắt không được ghi đè tại chỗ; chúng nằm
+> nguyên không mã hoá cho tới khi rời khỏi cache. Hạ giới hạn dung lượng hoặc
+> tuổi trong Settings ▸ Security sẽ đẩy chúng ra, và chúng quay lại ở dạng đã
+> mã hoá.
+
+Hai mảng tính năng đã compile sẵn vào binary nhưng tab Settings của chúng vẫn
+bị ẩn ở 1.12.0 (công cụ AI, và công tắc chọn storage engine/S3 blob backend) —
+environment variable của chúng cố tình bị bỏ khỏi bảng này cho tới khi tab đó
+được bật lại. Các biến body cache ở trên từng chung số phận ấy; từ 1.11.1
+panel của chúng chuyển sang Settings ▸ Security, nên giờ vừa được ghi lại vừa
+bấm tới được. Xem [Home](Home-vi) để biết cái gì đang bị ẩn và vì sao.
 
 ## Lối thoát hiểm từ shell: `skimmail config`
 
@@ -239,4 +256,4 @@ chỉ sống ở đúng một chỗ duy nhất.
 
 ---
 
-SkimMail · skimmail@base101.app · 2026-09-11 · commit `71b2b21`
+SkimMail · skimmail@base101.app · 2026-09-13 · commit `59e3951`

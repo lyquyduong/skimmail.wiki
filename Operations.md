@@ -125,17 +125,21 @@ Exactly once. It records that it has run, so a restart does not repeat it.
 is deleted, because that bucket may also hold your backup archives and SkimMail
 will not guess. Deleting them is a decision you make:
 
+**Settings ▸ Security ▸ Message body cache ▸ Purge unaccounted**, or the same
+thing over the API:
+
 ```
 curl -sS -b cookies -X POST http://localhost:8080/api/settings/cache/purge
 ```
 
-Owner only, and API-only for now — the Settings tab that will carry the button
-is still hidden.
+Owner only, both ways. The button arrived in **1.11.1**; on 1.11.0 the API was
+the only route, because the panel shipped inside a Settings tab that is hidden.
 
 **Eviction, continuously.** Above `CACHE_MAX_SIZE_MB` the least recently read
-bodies go first; past `BODY_TTL_DAYS` they expire by age. Both are set in the
-environment (see [Configuration](Configuration)); neither has a screen in
-1.11.0.
+bodies go first; past `BODY_TTL_DAYS` they expire by age. The environment sets
+the initial values (see [Configuration](Configuration)); from **1.11.1** the
+same two limits are editable in **Settings ▸ Security**, and a value saved
+there wins over the environment from then on.
 
 ## Removing SkimMail
 
@@ -157,3 +161,7 @@ is re-downloaded.
 
 **Reference** — [Home](Home) · [Configuration](Configuration) ·
 [Security](Security) · [Troubleshooting](Troubleshooting) · [FAQ](FAQ)
+
+---
+
+SkimMail · skimmail@base101.app · 2026-09-13 · commit `59e3951`

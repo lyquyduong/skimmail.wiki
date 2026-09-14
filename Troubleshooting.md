@@ -211,8 +211,9 @@ data directory or the bucket is exactly as large as before.
   therefore stays over the ceiling until somebody opens some mail.
 
 **Fix.** On S3, and only once you are sure the bucket holds nothing but
-SkimMail's cache, call the manual purge — it is owner-only and API-only in
-1.11.0:
+SkimMail's cache, run the manual purge: **Settings ▸ Security ▸ Message body
+cache ▸ Purge unaccounted** (owner only). The button exists from **1.11.1**; on
+1.11.0 the same thing is API-only:
 
 ```bash
 curl -sS -b /tmp/skim.cookies -X POST http://localhost:8080/api/settings/cache/purge
@@ -221,6 +222,46 @@ curl -sS -b /tmp/skim.cookies -X POST http://localhost:8080/api/settings/cache/p
 On the filesystem, read the startup log for the `reconciled body cache` line
 before assuming nothing happened. Details for both:
 [Message body cache](Feature-Message-body-cache).
+
+## Cached bodies turned out not to be encrypted
+
+**Symptom.** You set `BLOB_ENCRYPT` on a 1.11.0 instance, believed at-rest
+encryption of message bodies was on, and it was not.
+
+**Cause.** 1.11.0 compared the value against the exact word `true`. Anything
+else — `1`, `yes`, `on`, `TRUE` — was read as *off*, so confirming the setting
+was the act that disabled it. **1.11.1** reversed the rule: only `false`, `0`,
+`no` and `off` disable it now, and every other value leaves encryption on.
+
+**Fix.** Upgrade to 1.11.1 or later. That fixes new writes, but nothing is
+rewritten in place, so bodies cached during the affected period stay
+unencrypted until they leave the cache. To force them out, lower **Size limit**
+or **Keep for** in **Settings ▸ Security ▸ Message body cache**, save, then
+restore the values you want — the evicted bodies are re-fetched from the mail
+server and cached again, sealed this time. Nothing is lost either way: an
+evicted body is a cache miss, not a deleted message. See
+[Message body cache](Feature-Message-body-cache).
+
+## On a multi-user instance, Reset groups wiped everybody's groups
+
+**Symptom.** Somebody pressed **Reset groups** and every user on the instance
+lost their groups, not just the person who pressed it. Related, from the same
+era: one person's snooze or pin landing on another person's message, a
+push-notification device vanishing from someone else's account, and split-inbox
+counts that were too high because they counted mail belonging to everyone.
+
+**Cause.** Five operations shipped in 1.10.0 were gated by *role* but not by
+*owner*. The role check answered "may this person call this route"; nothing
+checked "whose rows does this statement touch". `ResetGroups` was the worst of
+them, because its statements carried no owner predicate at all.
+
+**Fix.** Upgrade to **1.12.0**, where all five carry the predicate and each has
+a test that fails if it is removed. There is no configuration change and no
+workaround on an older release — if more than one person signs in to your
+instance, this upgrade is not optional. **Single-user instances were never
+affected**, because there was no second user to reach across to. Groups already
+deleted are not recoverable except from a [backup](Operations). See
+[Users and roles](Users-and-roles).
 
 ## Bonus: two more, closely related
 
@@ -241,4 +282,4 @@ rather than run without being able to decrypt its own credentials — see
 
 ---
 
-SkimMail · skimmail@base101.app · 2026-09-11 · commit `71b2b21`
+SkimMail · skimmail@base101.app · 2026-09-13 · commit `59e3951`

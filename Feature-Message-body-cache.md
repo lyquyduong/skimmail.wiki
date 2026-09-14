@@ -37,17 +37,48 @@ The cache is always on. Three environment variables control it:
 Two of them behave differently from the third, and it matters:
 
 - `CACHE_MAX_SIZE_MB` and `BODY_TTL_DAYS` are **Plane 2** settings: the
-  environment provides the *default*, and a value saved through
-  `PUT /api/settings/cache` is stored in the database and wins from then on.
-  **In 1.11.0 there is no screen for that** — Settings ▸ Storage, where the
-  panel lives, is not visible in this release. Leave the API alone and the
-  environment is the whole story.
+  environment provides the *initial default*, and a value saved from the
+  screen — or through `PUT /api/settings/cache` — is stored in the database and
+  wins from then on. Since **1.11.1** that screen is **Settings ▸ Security ▸
+  Message body cache**. On 1.11.0 the same panel shipped inside the hidden
+  Storage tab, so the environment really was the whole story there.
 - `BLOB_ENCRYPT` is **boot-only**. No UI, no API, no `skimmail config`; it is
-  read from the environment at startup and nowhere else. The value must be
-  exactly `true` — anything else, including `1`, means off.
+  read from the environment at startup and nowhere else. It is **on unless you
+  explicitly turn it off**: only `false`, `0`, `no` and `off` disable it
+  (case-insensitive, surrounding spaces ignored). Every other value — `1`,
+  `TRUE`, `yes`, `on`, or a typo — leaves encryption on, because a flag that
+  defaults to on has to fail in the safe direction.
+
+> **1.11.0 got that last rule backwards.** It compared the value against the
+> exact word `true`, so `BLOB_ENCRYPT=1`, `=yes`, `=on` and `=TRUE` all read as
+> *off* — encryption stopped at the exact moment an operator believed they had
+> just confirmed it. Fixed in **1.11.1**. Bodies cached while it was off are
+> **not** rewritten in place; they stay unencrypted until they leave the cache.
+> Lowering the size or age limit in Settings ▸ Security evicts them, and they
+> come back encrypted.
 
 See [Configuration](Configuration) for what "Plane 2" means and where these sit
 in the full environment reference.
+
+## The settings screen
+
+**Settings ▸ Security ▸ Message body cache**, from **1.11.1**. It shows four
+things and offers two actions:
+
+| Row | What it means |
+|---|---|
+| Cached bodies | how many are stored, and how many bytes that is |
+| Awaiting deletion | bodies already condemned but not yet removed from the store; only shown when there are some |
+| Size limit (MB) | `0` = no ceiling. Above it, the least recently read go first |
+| Keep for (days) | `0` = never expire |
+
+**Save** applies the new limits immediately, so the usage figures move as soon
+as it returns. **Purge unaccounted** is the S3 cleanup described further down.
+
+Every route behind this panel is owner-only, including the read — so for an
+operator or a viewer the panel simply does not appear, rather than appearing
+and refusing. That is deliberate: a control you would only be refused is worse
+than no control.
 
 ## Encryption at rest
 
@@ -131,15 +162,17 @@ On S3 the gap also closes by itself: a body gets indexed the next time it is
 read, so an instance in normal use converges without touching the bucket.
 
 If you are certain the bucket holds nothing but SkimMail's cache, there is a
-manual purge. It is owner-only and, in 1.11.0, API-only:
+manual purge: **Settings ▸ Security ▸ Message body cache ▸ Purge unaccounted**.
+It reports how many stored objects it deleted.
+
+The same thing over the API, for a script:
 
 ```bash
 curl -sS -b /tmp/skim.cookies -X POST http://localhost:8080/api/settings/cache/purge
 ```
 
-It answers with how many objects it deleted. See
-[Remote images in mail](Feature-Remote-images) for how to obtain the session
-cookie the same way.
+Both are owner-only. See [Remote images in mail](Feature-Remote-images) for how
+to obtain the session cookie.
 
 ## Prefetching new mail
 
@@ -160,7 +193,7 @@ It also stops when the cache is already at its ceiling — filling a full cache
 would evict something a human read in order to store something nobody asked
 for. Fetches are spaced 250 ms apart so a provider does not see a burst.
 
-1.11.0 has **no switch to turn prefetch off**.
+1.12.0 still has **no switch to turn prefetch off**.
 
 ## What it does not do
 
@@ -169,8 +202,9 @@ for. Fetches are spaced 250 ms apart so a provider does not see a burst.
 - **It has no per-account or per-user limits.** The ceiling and the age limit
   are instance-wide.
 - **It does not cache attachments.**
-- **It cannot be inspected from the interface in 1.11.0.** Usage numbers exist
-  in `GET /api/settings/cache`; the panel that shows them ships hidden.
+- **It does not show you which messages are cached.** The panel reports a
+  count and a total size, and the purge acts on unaccounted objects; there is
+  no per-message list and no way to pin one body.
 
 ## See also
 
@@ -184,4 +218,4 @@ for. Fetches are spaced 250 ms apart so a provider does not see a burst.
 
 ---
 
-SkimMail · skimmail@base101.app · 2026-09-11 · commit `71b2b21`
+SkimMail · skimmail@base101.app · 2026-09-13 · commit `59e3951`
