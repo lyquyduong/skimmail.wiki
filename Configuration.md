@@ -211,7 +211,7 @@ encrypting.
 > limit in Settings ▸ Security pushes them out, and they come back encrypted.
 
 **AI tools** are the one feature area compiled into the binary whose Settings
-tab is still hidden in 1.14.0 — their environment variables are intentionally
+tab is still hidden in 1.15.0 — their environment variables are intentionally
 left out of this table until the tab is turned back on. The Storage engine /
 S3 blob switch used to be hidden alongside them and **became visible in
 1.14.0**, so its settings live in Settings ▸ Storage now. The body-cache knobs

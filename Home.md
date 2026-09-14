@@ -8,7 +8,7 @@ as a single Go binary that embeds its React interface. SQLite is built in, so a
 working install needs no database server, no message queue, and no external
 service of any kind.
 
-> **Current release: 1.14.0** (2026-09-14) · Linux and macOS, amd64 and arm64 ·
+> **Current release: 1.15.0** (2026-09-14) · Linux and macOS, amd64 and arm64 ·
 > Community Edition is free.
 
 ---
@@ -127,7 +127,7 @@ Knowing the edges saves you an evaluation.
   person's own saved password and network route. So **run 1.14.0 on any shared
   instance**. Single-user installs were never affected. See
   [Users and roles](Users-and-roles).
-- **AI features are still hidden in 1.14.0.** The code is in the binary; the
+- **AI features are still hidden in 1.15.0.** The code is in the binary; the
   interface is switched off. They are not available to you in this release, and
   the wiki does not document them until they are. AI is now the *only* hidden
   area: **Settings ▸ Storage became visible in 1.14.0** — the filesystem ↔ S3
@@ -135,6 +135,13 @@ Knowing the edges saves you an evaluation.
   database driver is active. What had kept it hidden for eleven releases was one
   screen beside it claiming a rebuild was needed for Postgres or MySQL, untrue
   since 1.4.3.
+- **Upgrade to 1.15.0 if you have run any earlier version.** Up to and
+  including 1.14.0, SkimMail's background prefetch asked the mail server for
+  message bodies in a way that **marks them read on the server** — so mail you
+  had never opened showed as read in webmail and on your phone too. 1.15.0
+  stops it; it cannot undo what has already happened, because there is no way
+  to tell that mail apart from mail you genuinely read. Details:
+  [Message body cache](Feature-Message-body-cache).
 - **It is not a source-available project today.** SkimMail is licensed under the
   **Business Source License 1.1** and distributed as compiled binaries. It
   converts to **AGPL-3.0-or-later after 23 July 2030**.

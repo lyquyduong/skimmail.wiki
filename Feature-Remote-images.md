@@ -215,7 +215,7 @@ visible, not *whether* something is.
   sender decisions follow the user, not the mailbox.
 - **There is no list of the senders you have decided about.** The interface
   shows the decision on a message from that sender and nowhere else; auditing
-  or clearing them in bulk is not something 1.14.0 can do. The senders panel
+  or clearing them in bulk is not something 1.15.0 can do. The senders panel
   added to Settings ▸ Security in 1.13.0 is a different list — it holds muted
   and VIP senders only, not image decisions, even though both are stored
   against the same correspondent. See

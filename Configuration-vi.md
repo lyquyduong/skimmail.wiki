@@ -210,7 +210,7 @@ cái duy nhất coi một giá trị không nhận diện được là "bật". 
 > mã hoá.
 
 **Công cụ AI** là mảng tính năng duy nhất đã compile sẵn vào binary mà tab
-Settings của nó vẫn bị ẩn ở 1.14.0 — environment variable của nó cố tình bị bỏ
+Settings của nó vẫn bị ẩn ở 1.15.0 — environment variable của nó cố tình bị bỏ
 khỏi bảng này cho tới khi tab đó được bật lại. Công tắc storage engine / S3 blob
 trước đây bị ẩn cùng với nó và **đã hiện từ 1.14.0**, nên các thiết lập của nó
 giờ nằm ở Settings ▸ Storage. Các biến body cache ở trên từng chung số phận ấy

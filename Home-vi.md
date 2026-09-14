@@ -8,7 +8,7 @@ Outlook, đóng gói thành một binary Go duy nhất đã nhúng sẵn giao di
 SQLite nằm sẵn bên trong, nên một bản cài chạy được không cần database server,
 không cần message queue, không cần bất kỳ dịch vụ ngoài nào.
 
-> **Bản hiện tại: 1.14.0** (14/09/2026) · Linux và macOS, amd64 và arm64 ·
+> **Bản hiện tại: 1.15.0** (14/09/2026) · Linux và macOS, amd64 và arm64 ·
 > Community Edition miễn phí.
 
 ---
@@ -126,7 +126,7 @@ Biết trước giới hạn sẽ tiết kiệm cho bạn cả một vòng đán
   đã lưu và đường mạng của người đó. Vậy nên **hãy chạy 1.14.0 trên mọi instance
   dùng chung**. Bản cài một người dùng chưa bao giờ bị ảnh hưởng. Xem
   [Người dùng và phân quyền](Users-and-roles-vi).
-- **Tính năng AI vẫn bị ẩn trong 1.14.0.** Code nằm sẵn trong binary; giao diện
+- **Tính năng AI vẫn bị ẩn trong 1.15.0.** Code nằm sẵn trong binary; giao diện
   bị tắt. Ở bản này bạn không dùng được chúng, và wiki cũng không mô tả chúng
   cho tới khi chúng được bật. Nay AI là khu vực bị ẩn *duy nhất*: **Settings ▸
   Storage đã mở từ 1.14.0** — bộ máy blob filesystem ↔ S3 kèm nút kiểm tra kết
@@ -134,6 +134,13 @@ Biết trước giới hạn sẽ tiết kiệm cho bạn cả một vòng đán
   cơ sở dữ liệu đang dùng. Thứ giữ nó ẩn suốt mười một bản là một màn hình bên
   cạnh nói rằng phải dựng lại binary mới dùng được Postgres hay MySQL — điều đã
   không còn đúng từ 1.4.3.
+- **Hãy nâng lên 1.15.0 nếu bạn từng chạy bất kỳ bản nào trước đó.** Cho tới
+  hết 1.14.0, worker nền của SkimMail hỏi máy chủ lấy thân thư theo cách
+  **đánh dấu thư là đã đọc ngay trên máy chủ** — nên thư bạn chưa hề mở cũng
+  hiện ra là đã đọc trong webmail và trên điện thoại. 1.15.0 chặn điều đó; nó
+  không hoàn tác được phần đã lỡ, vì không có cách nào phân biệt số thư ấy với
+  thư bạn thật sự đã đọc. Chi tiết:
+  [Cache nội dung thư](Feature-Message-body-cache-vi).
 - **Đây chưa phải một dự án source-available.** SkimMail cấp phép theo
   **Business Source License 1.1** và phân phối dưới dạng binary đã build. Nó sẽ
   chuyển sang **AGPL-3.0-or-later sau ngày 23/07/2030**.

@@ -214,7 +214,7 @@ việc **có** bị nhìn thấy hay không.
   instance; quyết định theo người gửi đi theo user chứ không theo hộp thư.
 - **Không có danh sách những người gửi bạn đã ra quyết định.** Giao diện chỉ
   hiện quyết định đó ngay trên một lá thư của người gửi ấy, không ở đâu khác;
-  soát lại hay xoá hàng loạt là việc 1.14.0 chưa làm được. Panel người gửi thêm
+  soát lại hay xoá hàng loạt là việc 1.15.0 chưa làm được. Panel người gửi thêm
   vào Settings ▸ Security ở 1.13.0 là một danh sách khác — nó chỉ chứa người gửi
   bị mute và VIP, không chứa quyết định về ảnh, dù cả hai được lưu trên cùng một
   người gửi. Xem
