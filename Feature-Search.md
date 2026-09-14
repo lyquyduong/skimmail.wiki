@@ -7,9 +7,10 @@ instant. **Server** additionally asks your mail server, which is slower and can
 find mail SkimMail never downloaded. You choose between them with the two tabs
 under the search box.
 
-Since **1.13.0**, search returns your own mail only, and choosing *Server* in
+Since **1.13.0** search returns your own mail only, and choosing *Server* in
 the unified inbox says what it needs instead of quietly answering a different
-question.
+question. **1.14.0 finished the job**: 1.13.0 scoped what the server tier
+*returns*, not what it *does* — see below.
 
 ## Cache — the default
 
@@ -49,7 +50,7 @@ mailbox at a time, so the unified inbox cannot use it. Pick an account and this
 search re-runs there:"* — followed by a button per account. Pressing one
 switches to that account and re-runs the same query as a server search.
 
-## Search is per-user, since 1.13.0
+## Search is per-user — 1.13.0 for the results, 1.14.0 for the connection
 
 On a multi-user instance before 1.13.0, the search box returned matches from
 **every account on the server**: subjects, sender addresses, preview lines and
@@ -61,9 +62,19 @@ mailbox.
 1.13.0 restricts both halves of the query — which messages the index may return,
 and which rows may then be loaded — to accounts the asking user owns.
 
-**Single-user instances were never affected**; there was nobody else's mail to
-find. If more than one person signs in to your instance, this is one of the six
-reasons to be on 1.13.0. See [Users and roles](Users-and-roles).
+**That fixed what the route returns and not what it does.** The *Server* tier
+does more than read the index: it opens the named account's IMAP connection,
+using that account's saved password and its network route, runs your search
+string against the live mailbox, and writes the fetched headers into the
+database. Until 1.14.0 that path took the account id straight from the request
+without checking it. The results never came back to the caller — 1.13.0 had
+already scoped the index query — but the connection was still opened and the
+rows were still written, in somebody else's name. The account **Test
+connection** button had the same shape. Both are fixed in 1.14.0.
+
+**Single-user instances were never affected**; there was nobody else's mailbox
+to open. If more than one person signs in to your instance, **be on 1.14.0**.
+See [Users and roles](Users-and-roles).
 
 ## Limits
 
@@ -73,7 +84,7 @@ reasons to be on 1.13.0. See [Users and roles](Users-and-roles).
 | Server tier searches | the account's INBOX, through the provider |
 | Result cap | 200 |
 | Query syntax | terms are prefix-matched and AND-ed; no operators, quotes or field prefixes |
-| Scope | your own accounts only (1.13.0) |
+| Scope | your own accounts only — results 1.13.0, the provider connection itself 1.14.0 |
 
 - **No message bodies, no attachment contents, no attachment names.**
 - **No filters** — no `from:`, no date range, no "unread only", no sort control.

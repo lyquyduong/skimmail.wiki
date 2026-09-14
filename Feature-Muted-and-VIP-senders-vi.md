@@ -54,10 +54,12 @@ duy nhất của một quyết định là việc có ít thư hơn.
 Panel **bị ẩn khi danh sách rỗng** — nó xuất hiện lần đầu tiên bạn mute hoặc VIP
 một ai đó, cũng chính là lần đầu tiên bạn có thể muốn rút lại.
 
-> **Lỗi đã biết ở 1.13.0.** Tiêu đề panel và hai nút của nó hiện ra tên khoá nội
-> bộ — `settings.sendersTitle`, `settings.sendersUnmute`, `settings.sendersUnvip`
-> — thay vì nhãn đã dịch, ở cả ba ngôn ngữ giao diện. Bản thân danh sách và hai
-> nút vẫn chạy đúng.
+> **Đã sửa ở 1.14.0.** Ở 1.13.0, tiêu đề panel và hai nút của nó hiện ra tên
+> khoá nội bộ — `settings.sendersTitle`, `settings.sendersUnmute`,
+> `settings.sendersUnvip` — thay vì nhãn đã dịch, ở cả ba ngôn ngữ giao diện;
+> danh sách và hai nút thì vẫn chạy đúng suốt. Các bản dịch thiếu ở *cả ba* file
+> ngôn ngữ, nên bài test so ba file với nhau vẫn xanh; 1.14.0 thêm chuỗi dịch và
+> thêm một cổng kiểm tra thứ ba bắt được lớp lỗi này.
 
 ## Mute lọc chính xác thế nào
 

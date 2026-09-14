@@ -8,7 +8,7 @@ Outlook, đóng gói thành một binary Go duy nhất đã nhúng sẵn giao di
 SQLite nằm sẵn bên trong, nên một bản cài chạy được không cần database server,
 không cần message queue, không cần bất kỳ dịch vụ ngoài nào.
 
-> **Bản hiện tại: 1.13.0** (14/09/2026) · Linux và macOS, amd64 và arm64 ·
+> **Bản hiện tại: 1.14.0** (14/09/2026) · Linux và macOS, amd64 và arm64 ·
 > Community Edition miễn phí.
 
 ---
@@ -120,14 +120,20 @@ Biết trước giới hạn sẽ tiết kiệm cho bạn cả một vòng đán
   `skimmail user add`. Trước 1.10.0 thì nhiều lượt đăng nhập đều thấy cùng một
   instance. Tới tận 1.12.0 vẫn còn năm thao tác vượt qua ranh giới đó, và
   **thêm sáu thao tác nữa tới tận 1.13.0** — trong đó có tìm kiếm, vốn trả về
-  tiêu đề và người gửi của mọi người cho bất kỳ ai đăng nhập được — nên **hãy
-  chạy 1.13.0 trên mọi instance dùng chung**. Bản cài một người dùng chưa bao
-  giờ bị ảnh hưởng. Xem [Người dùng và phân quyền](Users-and-roles-vi).
-- **Tính năng AI và tab Storage vẫn bị ẩn trong 1.13.0.** Code nằm sẵn trong
-  binary; giao diện bị tắt. Ở bản này bạn không dùng được chúng, và wiki cũng
-  không mô tả chúng cho tới khi chúng được bật. Panel chỉnh body cache từng bị
-  kẹt trong tab đó; từ 1.11.1 nó nằm ở Settings ▸ Security, nên giới hạn cache,
-  mức sử dụng và lệnh purge đều bấm tới được.
+  tiêu đề và người gửi của mọi người cho bất kỳ ai đăng nhập được — và **thêm
+  hai thao tác nữa tới tận 1.14.0**, khi tìm kiếm phía máy chủ cùng nút "Test
+  connection" của tài khoản có thể mở hộp thư của người khác bằng chính mật khẩu
+  đã lưu và đường mạng của người đó. Vậy nên **hãy chạy 1.14.0 trên mọi instance
+  dùng chung**. Bản cài một người dùng chưa bao giờ bị ảnh hưởng. Xem
+  [Người dùng và phân quyền](Users-and-roles-vi).
+- **Tính năng AI vẫn bị ẩn trong 1.14.0.** Code nằm sẵn trong binary; giao diện
+  bị tắt. Ở bản này bạn không dùng được chúng, và wiki cũng không mô tả chúng
+  cho tới khi chúng được bật. Nay AI là khu vực bị ẩn *duy nhất*: **Settings ▸
+  Storage đã mở từ 1.14.0** — bộ máy blob filesystem ↔ S3 kèm nút kiểm tra kết
+  nối và một lượt migration chạy tiếp được khi bị ngắt, cộng thông tin driver
+  cơ sở dữ liệu đang dùng. Thứ giữ nó ẩn suốt mười một bản là một màn hình bên
+  cạnh nói rằng phải dựng lại binary mới dùng được Postgres hay MySQL — điều đã
+  không còn đúng từ 1.4.3.
 - **Đây chưa phải một dự án source-available.** SkimMail cấp phép theo
   **Business Source License 1.1** và phân phối dưới dạng binary đã build. Nó sẽ
   chuyển sang **AGPL-3.0-or-later sau ngày 23/07/2030**.

@@ -209,12 +209,13 @@ cái duy nhất coi một giá trị không nhận diện được là "bật". 
 > tuổi trong Settings ▸ Security sẽ đẩy chúng ra, và chúng quay lại ở dạng đã
 > mã hoá.
 
-Hai mảng tính năng đã compile sẵn vào binary nhưng tab Settings của chúng vẫn
-bị ẩn ở 1.13.0 (công cụ AI, và công tắc chọn storage engine/S3 blob backend) —
-environment variable của chúng cố tình bị bỏ khỏi bảng này cho tới khi tab đó
-được bật lại. Các biến body cache ở trên từng chung số phận ấy; từ 1.11.1
-panel của chúng chuyển sang Settings ▸ Security, nên giờ vừa được ghi lại vừa
-bấm tới được. Xem [Home](Home-vi) để biết cái gì đang bị ẩn và vì sao.
+**Công cụ AI** là mảng tính năng duy nhất đã compile sẵn vào binary mà tab
+Settings của nó vẫn bị ẩn ở 1.14.0 — environment variable của nó cố tình bị bỏ
+khỏi bảng này cho tới khi tab đó được bật lại. Công tắc storage engine / S3 blob
+trước đây bị ẩn cùng với nó và **đã hiện từ 1.14.0**, nên các thiết lập của nó
+giờ nằm ở Settings ▸ Storage. Các biến body cache ở trên từng chung số phận ấy
+sớm hơn; từ 1.11.1 panel của chúng nằm ở Settings ▸ Security. Xem
+[Home](Home-vi) để biết cái gì đang bị ẩn và vì sao.
 
 ## Lối thoát hiểm từ shell: `skimmail config`
 

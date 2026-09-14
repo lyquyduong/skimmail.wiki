@@ -72,9 +72,10 @@ Hai hệ quả đáng biết:
 - **Chọn nhiều thư vẫn dùng được** — bạn chọn được các dòng ở đây rồi đánh dấu
   đã đọc, lưu trữ, xoá hoặc mute người gửi — nhưng **không có bỏ sao hàng
   loạt**. Sao phải gỡ từng cái một.
-- **Khi chưa gắn sao thư nào, màn hình rỗng là màn hình "Inbox zero" chung**, kèm
-  cả nút Sync, chứ không phải một thông điệp về ngôi sao. Chỉ là chuyện hiển
-  thị, và đúng với 1.13.0.
+- ~~Khi chưa gắn sao thư nào, màn hình rỗng là màn hình "Inbox zero" chung~~ —
+  **đã sửa ở 1.14.0.** Ở 1.13.0, mục Đã gắn sao khi rỗng lại chúc mừng bạn vì hộp
+  thư trống và đưa ra một nút Sync chẳng giúp được gì; nay nó nói rõ là bạn chưa
+  gắn sao lá thư nào.
 - **Chế độ an toàn khi chụp màn hình vẫn áp dụng ở đây** y như mọi danh sách
   khác.
 

@@ -193,7 +193,27 @@ It also stops when the cache is already at its ceiling — filling a full cache
 would evict something a human read in order to store something nobody asked
 for. Fetches are spaced 250 ms apart so a provider does not see a burst.
 
-1.13.0 still has **no switch to turn prefetch off**.
+There is still **no switch to turn prefetch off**, in 1.15.0 as in every
+release before it.
+
+> ### Prefetch used to mark your mail read on your own server — fixed in 1.15.0
+>
+> Up to and including 1.14.0, every message SkimMail fetched was requested with
+> `FETCH BODY[...]`, and that form **implicitly sets the `\Seen` flag** on the
+> mail server (RFC 3501 §6.4.5). `BODY.PEEK[...]` is the same fetch without the
+> side effect, and nothing in SkimMail used it.
+>
+> Because prefetch runs in the background over the newest messages, mail nobody
+> had opened was being marked read on the real server — visible in webmail and
+> on the phone, not just here. The next sync then read that state back, so
+> everything inside SkimMail stayed self-consistent and nothing looked wrong.
+> Downloading an attachment and using one-click unsubscribe did the same.
+>
+> **Upgrade to 1.15.0.** All three fetch paths now peek.
+>
+> **Mail already marked read this way cannot be repaired.** It is
+> indistinguishable from mail you genuinely read, so there is nothing for a
+> migration to undo. The fix stops it from here; it cannot reach backwards.
 
 ## What it does not do
 

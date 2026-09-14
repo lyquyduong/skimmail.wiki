@@ -105,28 +105,38 @@ gửi của mỗi người là của riêng họ, và có ba vai trò — owner,
 Trước 1.10.0 chế độ đó chỉ tồn tại trên danh nghĩa: người thứ hai đọc được mọi
 hộp thư trên instance.
 
-**Hãy dùng 1.13.0 trước khi cho ai đó dùng chung.** Từ 1.10.0 đến 1.12.0 có mười
-một thao tác chặn theo vai trò mà không chặn theo chủ sở hữu — năm cái sửa ở
-1.12.0, sáu cái ở 1.13.0, nặng nhất trong sáu cái sau là **tìm kiếm trả về tiêu
-đề và người gửi của mọi tài khoản cho bất kỳ ai đăng nhập được**. Instance một
-người dùng chưa bao giờ bị ảnh hưởng.
+**Hãy dùng 1.14.0 trước khi cho ai đó dùng chung.** Từ 1.10.0 đến 1.13.0 có mười
+ba thao tác chặn theo vai trò mà không chặn theo chủ sở hữu — năm cái sửa ở
+1.12.0, sáu cái ở 1.13.0, hai cái ở 1.14.0. Nặng nhất trong sáu cái giữa là **tìm
+kiếm trả về tiêu đề và người gửi của mọi tài khoản cho bất kỳ ai đăng nhập
+được**; còn hai cái cuối cho phép yêu cầu của một người mở hộp thư của người khác
+bằng chính mật khẩu đã lưu của người đó. Instance một người dùng chưa bao giờ bị
+ảnh hưởng.
 
 Số lượt đăng nhập là tài nguyên có giới hạn: Community 1, Sponsor 3, Pro không
 giới hạn. Giới hạn chỉ chặn **tạo mới** và không bao giờ chặn đọc hay phục hồi —
 instance vượt trần vẫn giữ nguyên mọi người đang có. Quản lý người dùng từ máy
 chủ bằng `skimmail user`; xem [Người dùng và vai trò](Users-and-roles-vi).
 
-## Sao không thấy tab Storage trong cài đặt?
+## Tab Storage trong cài đặt nằm ở đâu?
 
-Nó đang ẩn ở bản này, và ở 1.13.0 vẫn vậy. Phần chuyển blob engine và màn hình
-migrate cơ sở dữ liệu nằm sau nó chưa xong, mà ship một màn hình làm dở đụng tới
-**nơi thư của bạn được lưu** thì tệ hơn là không ship gì.
+**Settings ▸ Storage, từ 1.14.0.** Nó bị ẩn suốt mười một bản, và lý do hoá ra
+đáng nói ra: bản thân blob engine — filesystem ↔ S3, có nút kiểm tra kết nối
+thật và một lượt migration chạy tiếp được nếu bị ngắt — đã hoàn thiện từ lâu.
+Thứ giữ cờ ở trạng thái tắt là một màn hình bên cạnh nói rằng phải dựng lại
+binary kèm build tag mới dùng được Postgres hay MySQL. Điều đó hết đúng từ
+**1.4.3**, khi mọi bản build phát hành bắt đầu gộp sẵn các driver ấy. Cờ này đã
+bảo tồn một yêu cầu không còn tồn tại.
 
-Trước đây việc đó còn kéo theo một hệ quả thứ hai: panel cache nội dung thư nằm
-trong tab ấy, nên không ai mở được. **Từ 1.11.1 nó ở Settings ▸ Security** —
-mức sử dụng, giới hạn dung lượng, thời gian giữ và lệnh purge thủ công — vì việc
-bao nhiêu thư của bạn nằm trên cái đĩa này, và nằm bao lâu, là câu hỏi về lưu
-giữ dữ liệu chứ không phải về storage engine. Xem
+Phần *migrate* cơ sở dữ liệu trên tab đó vẫn là một runbook chứ không phải một
+nút bấm: nó nêu các bước để chuyển sang Postgres hay MySQL, và được ghi rõ là
+hướng dẫn chứ không giả vờ tự thực hiện.
+
+Panel cache nội dung thư là chuyện khác và **không** nằm ở đó. Trước đây nó từng
+bị kẹt trong tab này; **từ 1.11.1 nó ở Settings ▸ Security** — mức sử dụng, giới
+hạn dung lượng, thời gian giữ và lệnh purge thủ công — vì việc bao nhiêu thư của
+bạn nằm trên cái đĩa này, và nằm bao lâu, là câu hỏi về lưu giữ dữ liệu chứ
+không phải về storage engine. Xem
 [Cache nội dung thư](Feature-Message-body-cache-vi).
 
 ## Tôi chụp màn hình SkimMail mà không lộ thư được không?
@@ -159,9 +169,9 @@ tài khoản của bạn. Trước đó ngôi sao chỉ ghi được mà không 
 ## Lỡ mute nhầm một người gửi thì gỡ thế nào?
 
 **Settings ▸ Security**, từ 1.13.0 — mọi người gửi bạn đã mute hoặc đánh VIP đều
-nằm ở đó kèm nút gỡ. Panel bị ẩn khi danh sách rỗng. Lưu ý: ở 1.13.0 tiêu đề và
-các nút của panel hiện ra chuỗi khoá chưa dịch (`settings.sendersUnmute` và
-tương tự); chúng vẫn chạy đúng. Xem
+nằm ở đó kèm nút gỡ. Panel bị ẩn khi danh sách rỗng. Ở 1.13.0, tiêu đề và các nút
+của panel hiện ra chính tên khoá (`settings.sendersUnmute` và tương tự) vì bốn
+bản dịch thiếu ở cả ba file ngôn ngữ; nút vẫn chạy đúng. **Đã sửa ở 1.14.0.** Xem
 [Người gửi mute và VIP](Feature-Muted-and-VIP-senders-vi).
 
 ## Sao ở hộp thư hợp nhất tôi không chuyển được thư sang thư mục khác?

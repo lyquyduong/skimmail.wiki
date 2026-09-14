@@ -239,8 +239,8 @@ cache thật sự không đọc được nếu thiếu unlock secret.
   toàn instance từ **Settings ▸ Security ▸ Ảnh từ xa** (chỉ `owner`, có màn
   hình từ 1.11.1). Thứ nó không làm được là khiến một tấm ảnh đã lấy trở nên
   vô hình. Xem [Ảnh từ xa trong thư](Feature-Remote-images-vi).
-- **Hãy nâng lên 1.13.0 nếu có nhiều hơn một người đăng nhập.** Từ 1.10.0 đến
-  1.12.0 có mười một thao tác được chặn theo vai trò nhưng không chặn theo chủ
+- **Hãy nâng lên 1.14.0 nếu có nhiều hơn một người đăng nhập.** Từ 1.10.0 đến
+  1.13.0 có mười ba thao tác được chặn theo vai trò nhưng không chặn theo chủ
   sở hữu, nên chúng đọc hoặc ghi vượt qua đúng cái ranh giới user mà chúng
   phải bảo vệ. **1.12.0 bịt năm cái**: **Reset groups xoá group của mọi user
   trên toàn instance**, snooze và pin có thể áp lên thư của người khác, một
@@ -263,6 +263,15 @@ cache thật sự không đọc được nếu thiếu unlock secret.
   quyết định về những gì giao diện vẽ ra, không phải một ranh giới bảo mật.
   Route vẫn được đăng ký và vẫn trả lời. Hãy coi `GET /api/digest` là đang
   sống.
+
+  **1.14.0 bịt nốt hai cái cuối**, và chúng khác hình dạng: chúng không đọc dòng
+  dữ liệu của người khác, chúng hành động *thay* người khác. Tìm kiếm phía máy
+  chủ và nút **Test connection** của tài khoản đều lấy id tài khoản thẳng từ
+  request rồi mở kết nối IMAP của tài khoản đó bằng mật khẩu đã lưu và đường
+  mạng của nó — tìm trên hộp thư thật và ghi các header lấy về vào cơ sở dữ
+  liệu. Không có gì quay về tay người gọi; nhưng kết nối vẫn mở và các dòng vẫn
+  được ghi, và một `viewer` cũng làm được. Cả hai đã bị cổng kiểm tra thường
+  trực gắn cờ rồi bị gạt đi bởi một dòng miễn trừ không đúng sự thật.
 
   **Instance một người dùng — tức mặc định — chưa bao giờ bị ảnh hưởng**, vì
   không có user thứ hai nào để vươn sang. Chi tiết, và việc nâng cấp làm gì

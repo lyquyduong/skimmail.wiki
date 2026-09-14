@@ -8,7 +8,9 @@ thư SkimMail chưa bao giờ tải về. Bạn chọn giữa hai tầng bằng 
 ô tìm kiếm.
 
 Từ **1.13.0**, tìm kiếm chỉ trả về thư của chính bạn, và chọn *Máy chủ* ở hộp thư
-hợp nhất sẽ nói rõ nó cần gì thay vì lặng lẽ trả lời một câu hỏi khác.
+hợp nhất sẽ nói rõ nó cần gì thay vì lặng lẽ trả lời một câu hỏi khác. **1.14.0
+mới làm nốt phần còn lại**: 1.13.0 giới hạn cái mà tầng máy chủ *trả về*, không
+giới hạn cái nó *làm* — xem bên dưới.
 
 ## Cache — mặc định
 
@@ -47,7 +49,7 @@ từng hộp thư một, nên hộp thư hợp nhất không dùng được. Ch�
 kiếm này sẽ chạy lại ở đó:"* — kèm mỗi tài khoản một nút. Bấm một nút là chuyển
 sang tài khoản đó và chạy lại đúng câu truy vấn ở chế độ máy chủ.
 
-## Tìm kiếm theo từng user, từ 1.13.0
+## Tìm kiếm theo từng user — 1.13.0 cho kết quả, 1.14.0 cho kết nối
 
 Trên instance nhiều người dùng trước 1.13.0, ô tìm kiếm trả về kết quả từ **mọi
 tài khoản trên server**: tiêu đề, địa chỉ người gửi, dòng preview và mọi bản tóm
@@ -58,10 +60,18 @@ vào đúng hộp thư của một người cụ thể.
 1.13.0 ràng buộc cả hai nửa của truy vấn — index được phép trả về thư nào, và
 sau đó dòng nào được nạp — về đúng các tài khoản mà người hỏi sở hữu.
 
-**Instance một người dùng chưa bao giờ bị ảnh hưởng**; không có thư của ai khác
-để tìm ra. Nếu instance của bạn có nhiều hơn một người đăng nhập thì đây là một
-trong sáu lý do phải ở 1.13.0. Xem
-[Người dùng và phân quyền](Users-and-roles-vi).
+**Nhưng đó là sửa cái route TRẢ VỀ, không phải cái route LÀM.** Tầng *Máy chủ*
+không chỉ đọc index: nó mở kết nối IMAP của tài khoản được nêu tên, bằng chính
+mật khẩu đã lưu và đường mạng của tài khoản ấy, chạy chuỗi tìm kiếm của bạn trên
+hộp thư thật, rồi ghi các header lấy về vào cơ sở dữ liệu. Tới tận 1.14.0, đường
+đó vẫn nhận id tài khoản thẳng từ request mà không kiểm. Kết quả không quay về
+tay người gọi — 1.13.0 đã giới hạn truy vấn index rồi — nhưng kết nối vẫn được
+mở và các dòng vẫn được ghi, dưới danh nghĩa người khác. Nút **Test connection**
+của tài khoản cũng cùng một hình dạng. Cả hai đã vá ở 1.14.0.
+
+**Instance một người dùng chưa bao giờ bị ảnh hưởng**; không có hộp thư của ai
+khác để mở. Nếu instance của bạn có nhiều hơn một người đăng nhập thì **hãy ở
+1.14.0**. Xem [Người dùng và phân quyền](Users-and-roles-vi).
 
 ## Giới hạn
 
@@ -71,7 +81,7 @@ trong sáu lý do phải ở 1.13.0. Xem
 | Tầng máy chủ tìm trong | INBOX của tài khoản, qua provider |
 | Trần kết quả | 200 |
 | Cú pháp truy vấn | các từ được khớp theo tiền tố và AND với nhau; không có toán tử, dấu nháy hay tiền tố trường |
-| Phạm vi | chỉ tài khoản của chính bạn (1.13.0) |
+| Phạm vi | chỉ tài khoản của chính bạn — kết quả từ 1.13.0, bản thân kết nối tới nhà cung cấp từ 1.14.0 |
 
 - **Không tìm nội dung thư, không tìm nội dung file đính kèm, không tìm cả tên
   file đính kèm.**

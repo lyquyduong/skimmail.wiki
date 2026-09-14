@@ -196,7 +196,26 @@ Nó cũng dừng khi cache đã chạm trần — bơm vào một cache đầy l
 ta vừa đọc để chứa thứ không ai hỏi. Các lượt lấy giãn nhau 250 ms để nhà cung
 cấp không thấy một cơn dồn dập.
 
-1.13.0 vẫn **không có công tắc tắt prefetch**.
+Vẫn **không có công tắc tắt prefetch**, ở 1.15.0 cũng như mọi bản trước đó.
+
+> ### Prefetch từng đánh dấu thư của bạn là đã đọc trên chính máy chủ của bạn — đã sửa ở 1.15.0
+>
+> Cho tới hết 1.14.0, mọi lá thư SkimMail lấy về đều được yêu cầu bằng
+> `FETCH BODY[...]`, và dạng lệnh này **bật ngầm cờ `\Seen`** trên máy chủ thư
+> (RFC 3501 §6.4.5). `BODY.PEEK[...]` là cùng một lệnh nhưng không có tác dụng
+> phụ ấy, và không chỗ nào trong SkimMail dùng nó.
+>
+> Vì prefetch chạy nền trên những lá thư mới nhất, thư chưa ai mở đã bị đánh dấu
+> đã đọc trên máy chủ thật — thấy được cả trong webmail lẫn trên điện thoại, chứ
+> không riêng ở đây. Lần đồng bộ kế tiếp đọc trạng thái ấy về, nên mọi thứ bên
+> trong SkimMail vẫn nhất quán và không có gì trông ra vẻ sai. Tải tệp đính kèm
+> và hủy đăng ký một chạm cũng làm điều tương tự.
+>
+> **Hãy nâng lên 1.15.0.** Cả ba đường lấy thân thư nay đều PEEK.
+>
+> **Phần thư đã bị đánh dấu như vậy thì không sửa lại được.** Nó không phân biệt
+> được với thư bạn thật sự đã đọc, nên chẳng có gì để một migration hoàn tác. Bản
+> vá chặn từ đây trở đi; nó không với ngược lại quá khứ được.
 
 ## Những gì nó không làm
 

@@ -253,11 +253,12 @@ Hai điều đáng biết khi bạn kiểm thử:
   phải thao tác ghi có đặc quyền. Đọc vượt ranh giới chẳng cần vai trò nào cả,
   nếu câu truy vấn quên hỏi xem nó đang chạm vào dòng dữ liệu của ai.
 
-## Hãy chạy 1.13.0 nếu có nhiều hơn một người đăng nhập
+## Hãy chạy 1.14.0 nếu có nhiều hơn một người đăng nhập
 
-1.10.0 dựng nên ranh giới, và phải mất hai bản nữa mới hoàn tất. Mọi lỗ thủng
-đều cùng một hình dạng: một route có kiểm tra *vai trò* của người gọi rồi chạy
-một câu lệnh chạm vào dòng dữ liệu của người khác.
+1.10.0 dựng nên ranh giới, và phải mất ba bản nữa mới hoàn tất. Gần như mọi lỗ
+thủng đều cùng một hình dạng: một route có kiểm tra *vai trò* của người gọi rồi
+chạy một câu lệnh chạm vào dòng dữ liệu của người khác. Hai lỗ cuối là một biến
+thể khác, đáng biết — xem bên dưới.
 
 ### Năm lỗ đã bịt ở 1.12.0
 
@@ -288,6 +289,27 @@ Digest chỉ chạy khi AI đã bật và tính năng digest đã bật. Số in
 ít hơn hẳn, và điều đó **không** giống với "tab AI bị ẩn ở bản này": ẩn một tab
 quyết định giao diện vẽ gì, không quyết định server trả lời gì. Route vẫn được
 đăng ký trong cả hai trường hợp.
+
+### Hai lỗ nữa đã bịt ở 1.14.0
+
+Hai cái này khác hình dạng với mười một cái trước. Chúng không **đọc** dòng dữ
+liệu của người khác — chúng **hành động thay** người khác.
+
+| Thao tác | Nó làm sai điều gì |
+|---|---|
+| **Tìm kiếm phía máy chủ** | lấy id tài khoản thẳng từ `?account=` rồi mở kết nối IMAP của *chính tài khoản đó*, bằng mật khẩu đã lưu và đường mạng của nó, chạy chuỗi tìm kiếm của người gọi trên hộp thư thật — rồi ghi các header lấy về vào cơ sở dữ liệu. 1.13.0 đã giới hạn cái route *trả về*, nên kết quả không quay lại tay người gọi; nhưng kết nối vẫn mở và các dòng vẫn được ghi |
+| **Test connection** | cùng hình dạng, ở nút *Test connection* của tài khoản, nơi id đến thẳng từ đường dẫn URL |
+
+Không có nội dung nào bị lộ cho người gọi. Thứ thật sự xảy ra là credential của
+người khác bị giải mã và đem dùng, đường mạng của họ bị dùng, hộp thư của họ bị
+tìm kiếm, và dữ liệu được ghi dưới danh nghĩa họ. Trên instance dùng chung, một
+`viewer` cũng làm được.
+
+Cả hai **đã bị cổng kiểm tra thường trực gắn cờ đúng rồi bị gạt đi**, vì dòng
+chữ miễn trừ viết bên cạnh mỗi cái khẳng định một điều không đúng sự thật. Đó là
+lần thứ ba một lý do miễn trừ sai để lọt một khiếm khuyết, và cũng là lý do dự
+án nay bắt buộc lý do miễn trừ phải **gọi tên từng caller một** thay vì viết
+"the caller".
 
 ### Nâng cấp làm gì với các mute của bạn
 

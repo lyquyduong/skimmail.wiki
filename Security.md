@@ -241,8 +241,8 @@ cached bodies really are unreadable without the unlock secret.
   switched off for the instance from **Settings ▸ Security ▸ Remote images**
   (owner only, a screen since 1.11.1). What it cannot do is make a fetched
   image invisible. See [Remote images in mail](Feature-Remote-images).
-- **Upgrade to 1.13.0 if more than one person signs in.** Eleven operations
-  shipped between 1.10.0 and 1.12.0 were gated by role but not by owner, so
+- **Upgrade to 1.14.0 if more than one person signs in.** Thirteen operations
+  shipped between 1.10.0 and 1.13.0 were gated by role but not by owner, so
   they read or wrote across the user boundary they were supposed to enforce.
   **1.12.0 closed five** of them: **Reset groups deleted every user's groups
   instance-wide**, snooze and pin could be applied to another person's message,
@@ -265,6 +265,16 @@ cached bodies really are unreadable without the unlock secret.
   hidden in this release, and hiding a tab is a display decision, not a
   boundary — the routes stay registered and answer anything that can reach the
   port. Treat `GET /api/digest` as live.
+
+  **1.14.0 closed the last two**, and they are a different shape: they did not
+  read another user's rows, they acted *as* another user. Server-side search
+  and the account **Test connection** button each took an account id straight
+  off the request and opened that account's IMAP connection with its saved
+  password and its network route — searching the live mailbox and writing the
+  fetched headers into the database. Nothing came back to the caller; the
+  connection was opened and the rows written all the same, and a `viewer` could
+  do it. Both had been flagged by the standing guard test and waved through by
+  an exemption note that was untrue.
 
   **Single-user instances — the default — were never exposed**, because there
   was no second user to reach across to. Details, and what the upgrade does to

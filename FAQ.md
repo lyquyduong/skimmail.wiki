@@ -105,28 +105,37 @@ messages and sender preferences are theirs alone, and there are three roles —
 owner, operator, viewer. Before 1.10.0 that mode existed in name only: a second
 person could read every mailbox on the instance.
 
-**Be on 1.13.0 before you share one.** Eleven operations were gated by role but
-not by owner between 1.10.0 and 1.12.0 — five fixed in 1.12.0, six in 1.13.0,
-the worst of the last six being that **search returned every account's subjects
-and senders to anyone who could sign in**. Single-user instances were never
-affected.
+**Be on 1.14.0 before you share one.** Thirteen operations were gated by role
+but not by owner between 1.10.0 and 1.13.0 — five fixed in 1.12.0, six in
+1.13.0, two in 1.14.0. The worst of the six was that **search returned every
+account's subjects and senders to anyone who could sign in**; the last two let
+one person's request open somebody else's mailbox using that person's own saved
+password. Single-user instances were never affected.
 
 Sign-ins are a licensed resource: Community 1, Sponsor 3, Pro unlimited. The
 limit gates **creating** a user and never blocks reading or restoring — an
 instance that is over the limit keeps everyone it has. Users are managed from
 the host with `skimmail user`; see [Users and roles](Users-and-roles).
 
-## Why is there no Storage settings tab?
+## Where is the Storage settings tab?
 
-It is hidden in this release, and still is in 1.13.0. The blob-engine switch and
-the database migration screen behind it are not finished, and shipping a
-half-built screen that touches where your mail is stored is worse than shipping
-none.
+**Settings ▸ Storage, since 1.14.0.** It was hidden for eleven releases, and the
+reason turned out to be worth stating: the blob engine itself — filesystem ↔ S3,
+with a real connection test and a migration that resumes if it is interrupted —
+had been finished for a long time. What kept the flag off was one screen beside
+it telling you a rebuild with build tags was required to use Postgres or MySQL.
+That stopped being true in **1.4.3**, when every released build began shipping
+those drivers compiled in. The flag had been preserving a requirement that no
+longer existed.
 
-That used to have a second consequence: the message-body cache panel lived in
-that tab, so nobody could open it. **Since 1.11.1 it is in Settings ▸ Security**
-— usage, size limit, keep-for and the manual purge — because how much of your
-mail sits on this disk, and for how long, is a retention question rather than a
+The database *migration* on that tab is still a runbook, not a button: it tells
+you the steps to move to Postgres or MySQL, and it is labelled as guidance
+rather than pretending to perform the move.
+
+The message-body cache panel is a separate thing and is **not** there. It used
+to be stranded in this tab; **since 1.11.1 it is in Settings ▸ Security** —
+usage, size limit, keep-for and the manual purge — because how much of your mail
+sits on this disk, and for how long, is a retention question rather than a
 storage-engine one. See [Message body cache](Feature-Message-body-cache).
 
 ## Can I screenshot SkimMail without leaking my mail?
@@ -159,9 +168,10 @@ in SkimMail would show it back to you. See [Starred](Feature-Starred).
 
 **Settings ▸ Security**, since 1.13.0 — every sender you have muted or marked
 VIP is listed there with an undo button. The panel is hidden while the list is
-empty. Note that in 1.13.0 its heading and buttons show untranslated
-placeholders (`settings.sendersUnmute` and friends); they work. See
-[Muted and VIP senders](Feature-Muted-and-VIP-senders).
+empty. In 1.13.0 its heading and buttons showed raw key names
+(`settings.sendersUnmute` and friends) because the four translations were
+missing from all three language files; the buttons worked. **Fixed in 1.14.0.**
+See [Muted and VIP senders](Feature-Muted-and-VIP-senders).
 
 ## Why can I not move a message into another folder from the unified inbox?
 

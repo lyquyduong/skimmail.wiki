@@ -73,9 +73,10 @@ Two consequences worth knowing:
 - **Multi-select works normally** — you can select rows here and mark read,
   archive, delete or mute the senders — but there is **no bulk un-star**. Stars
   come off one at a time.
-- **With nothing starred, the empty state is the generic "Inbox zero" one**,
-  Sync button and all, rather than a message about stars. Cosmetic, and true of
-  1.13.0.
+- ~~With nothing starred, the empty state is the generic "Inbox zero" one~~ —
+  **fixed in 1.14.0.** In 1.13.0 an empty Starred view congratulated you on an
+  empty inbox and offered a Sync button that could not help; it now says there
+  is nothing starred yet.
 - **Screenshot-safe mode applies here** exactly as it does to any other list.
 
 ## What it does not do

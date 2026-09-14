@@ -255,7 +255,7 @@ counts that were too high because they counted mail belonging to everyone.
 checked "whose rows does this statement touch". `ResetGroups` was the worst of
 them, because its statements carried no owner predicate at all.
 
-**Fix.** Upgrade to **1.13.0**. 1.12.0 fixed those five; 1.13.0 fixed **six
+**Fix.** Upgrade to **1.14.0**. 1.12.0 fixed those five; 1.13.0 fixed **six
 more** of the same shape, including search returning every account's subjects
 and senders to anyone who could sign in. Each carries the predicate now, and
 each has a test that fails if it is removed. There is no configuration change
@@ -303,10 +303,20 @@ The most likely way to have both is the most ordinary pair of actions there is:
 you unsubscribed from a newsletter and muted the sender, or you chose *Always* /
 *Never from this sender* for someone you also muted.
 
-**Fix.** Because nothing is half-applied, **rolling back to 1.12.0 gets you
-running again immediately** — reinstall the previous package, or start the
-previous container tag, and the instance boots as it did before. That is the
-safe response until a corrected release ships.
+**Fix — upgrade to 1.14.0.** The corrected migration ships there, and it
+repairs the situation on its own: it merges the stranded flags into the row that
+already exists, deletes the leftovers, and only then adopts the rest. Install
+1.14.0 and start the service. A stuck instance completes the migration on that
+first start and no mute or VIP is lost. Nothing needs cleaning up beforehand,
+because nothing was ever half-applied.
+
+**If you cannot upgrade right now**, rolling back to 1.12.0 gets you running
+again immediately — reinstall the previous package, or start the previous
+container tag, and the instance boots as it did before.
+
+Everything below is for two situations only: checking *before* you upgrade
+whether this will hit you at all, and repairing by hand if you must stay on
+1.13.0. On 1.14.0 you need none of it.
 
 To see whether you are affected — ideally *before* you upgrade — ask the
 database directly. This is read-only and safe on a running instance:
@@ -379,7 +389,7 @@ recording an owner. The account list only shows accounts you own, so it showed
 nothing; the background sync daemon runs outside any user's scope, so it kept
 fetching that mailbox's mail into a row nobody could see.
 
-**Fix.** Upgrade to **1.13.0** and connect the mailbox again — the consent flow
+**Fix.** Upgrade to **1.14.0** and connect the mailbox again — the consent flow
 now records the owner, and the account appears. Two people connecting the same
 mailbox get one account each.
 

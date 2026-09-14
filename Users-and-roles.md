@@ -257,11 +257,12 @@ Two things worth knowing when you test this:
   privileged writes. Reading across the boundary needs no role at all if the
   query forgets to ask whose rows it is touching.
 
-## Run 1.13.0 if more than one person signs in
+## Run 1.14.0 if more than one person signs in
 
-1.10.0 built the boundary and two releases were needed to finish it. Every hole
-was the same shape: a route that checked the caller's *role* and then ran a
-statement that touched rows belonging to somebody else.
+1.10.0 built the boundary and three releases were needed to finish it. Almost
+every hole was the same shape: a route that checked the caller's *role* and then
+ran a statement that touched rows belonging to somebody else. The last two are a
+variation on it worth knowing about — see below.
 
 ### Five closed in 1.12.0
 
@@ -292,6 +293,27 @@ The digest needs AI enabled and the digest feature switched on before it runs at
 all. That is a smaller population than the others, and it is **not** the same as
 "the AI tab is hidden in this release": hiding a tab decides what the interface
 draws, not what the server answers. The routes are registered either way.
+
+### Two more closed in 1.14.0
+
+These two are a different shape from the eleven before them. They did not read
+another user's rows — they **acted as** another user.
+
+| Operation | What it did wrong |
+|---|---|
+| **Server-side search** | took the account id straight out of `?account=` and opened *that* account's IMAP connection, using its saved password and its network route, to run the caller's search string against the live mailbox — then wrote the fetched headers into the database. 1.13.0 had already scoped what the route *returns*, so no results came back to the caller; the connection was opened and the rows were written regardless |
+| **Test connection** | the same shape on the account's *Test connection* button, where the id comes straight out of the URL path |
+
+Nothing was disclosed to the caller. What happened instead is that somebody
+else's credentials were decrypted and used, their network egress was used, their
+mailbox was searched, and rows were written in their name. On a shared instance
+a `viewer` could do it.
+
+Both had been **correctly flagged by the standing guard test and then waved
+through**, because the written exemption beside each one claimed something that
+was not true. That is the third time a false exemption has let a defect ship,
+and it is why the project now requires an exemption to name the callers it is
+claiming for, one by one, instead of saying "the caller".
 
 ### What upgrading does to your muted senders
 

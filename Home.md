@@ -8,7 +8,7 @@ as a single Go binary that embeds its React interface. SQLite is built in, so a
 working install needs no database server, no message queue, and no external
 service of any kind.
 
-> **Current release: 1.13.0** (2026-09-14) · Linux and macOS, amd64 and arm64 ·
+> **Current release: 1.14.0** (2026-09-14) · Linux and macOS, amd64 and arm64 ·
 > Community Edition is free.
 
 ---
@@ -120,15 +120,21 @@ Knowing the edges saves you an evaluation.
   cannot see anyone else's, and each user is an `owner`, an `operator` or a
   `viewer`. Create them with `skimmail user add`. Before 1.10.0 separate
   sign-ins all saw the same instance. Five operations still crossed the
-  boundary until 1.12.0 and **six more until 1.13.0** — including search, which
-  returned everybody's subjects and senders to anyone who could sign in — so
-  **run 1.13.0 on any shared instance**. Single-user installs were never
-  affected. See [Users and roles](Users-and-roles).
-- **AI features and the Storage settings tab are still hidden in 1.13.0.** The
-  code is in the binary; the interface is switched off. They are not available
-  to you in this release, and the wiki does not document them until they are.
-  The body-cache panel used to be stranded in that tab; since 1.11.1 it lives in
-  Settings ▸ Security, so cache limits, usage and purge are all reachable.
+  boundary until 1.12.0, **six more until 1.13.0** — including search, which
+  returned everybody's subjects and senders to anyone who could sign in — and
+  **two more until 1.14.0**, where server-side search and the account
+  "Test connection" button would open somebody else's mailbox using that
+  person's own saved password and network route. So **run 1.14.0 on any shared
+  instance**. Single-user installs were never affected. See
+  [Users and roles](Users-and-roles).
+- **AI features are still hidden in 1.14.0.** The code is in the binary; the
+  interface is switched off. They are not available to you in this release, and
+  the wiki does not document them until they are. AI is now the *only* hidden
+  area: **Settings ▸ Storage became visible in 1.14.0** — the filesystem ↔ S3
+  blob engine with a connection test and a resumable migration, plus which
+  database driver is active. What had kept it hidden for eleven releases was one
+  screen beside it claiming a rebuild was needed for Postgres or MySQL, untrue
+  since 1.4.3.
 - **It is not a source-available project today.** SkimMail is licensed under the
   **Business Source License 1.1** and distributed as compiled binaries. It
   converts to **AGPL-3.0-or-later after 23 July 2030**.

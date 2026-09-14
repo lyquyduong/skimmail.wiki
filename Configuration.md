@@ -210,12 +210,13 @@ encrypting.
 > they stay unencrypted until they leave the cache. Lowering the size or age
 > limit in Settings ▸ Security pushes them out, and they come back encrypted.
 
-Two feature areas are compiled into the binary but their Settings tabs are
-still hidden in 1.13.0 (AI tools, and the Storage engine/S3 blob backend
-switch) — their environment variables are intentionally left out of this table
-until the tab is turned back on. The body-cache knobs above used to share that
-fate; since 1.11.1 their panel lives in Settings ▸ Security instead, so they
-are both documented and reachable. See [Home](Home) for what's hidden and why.
+**AI tools** are the one feature area compiled into the binary whose Settings
+tab is still hidden in 1.14.0 — their environment variables are intentionally
+left out of this table until the tab is turned back on. The Storage engine /
+S3 blob switch used to be hidden alongside them and **became visible in
+1.14.0**, so its settings live in Settings ▸ Storage now. The body-cache knobs
+above shared the same fate earlier; since 1.11.1 their panel is in Settings ▸
+Security instead. See [Home](Home) for what is hidden and why.
 
 ## The shell escape hatch: `skimmail config`
 

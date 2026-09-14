@@ -57,10 +57,13 @@ record of a decision was that some mail stopped arriving.
 The panel is **hidden when the list is empty** — it appears the first time you
 mute or VIP somebody, which is also the first time you might want to undo it.
 
-> **Known issue in 1.13.0.** The panel's heading and its two buttons display
-> their internal names — `settings.sendersTitle`, `settings.sendersUnmute`,
-> `settings.sendersUnvip` — instead of translated labels, in all three
-> interface languages. The list itself and both buttons work correctly.
+> **Fixed in 1.14.0.** In 1.13.0 the panel's heading and its two buttons
+> displayed their internal names — `settings.sendersTitle`,
+> `settings.sendersUnmute`, `settings.sendersUnvip` — instead of translated
+> labels, in all three interface languages; the list and both buttons worked
+> correctly throughout. The translations were missing from *all three* language
+> files, which is why the test that compares them against each other stayed
+> green; 1.14.0 adds the strings and a third check that catches this class.
 
 ## How muting actually filters
 

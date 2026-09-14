@@ -251,7 +251,7 @@ gọi route này không"; không có gì kiểm tra "câu lệnh này chạm và
 của ai". `ResetGroups` là cái tệ nhất, vì các câu lệnh của nó hoàn toàn không
 mang điều kiện chủ sở hữu nào.
 
-**Cách sửa.** Nâng lên **1.13.0**. 1.12.0 sửa năm lỗ đó; 1.13.0 sửa **thêm sáu
+**Cách sửa.** Nâng lên **1.14.0**. 1.12.0 sửa năm lỗ đó; 1.13.0 sửa **thêm sáu
 lỗ nữa** cùng hình dạng, trong đó có việc tìm kiếm trả về tiêu đề và người gửi
 của mọi tài khoản cho bất kỳ ai đăng nhập được. Giờ tất cả đều mang điều kiện
 chủ sở hữu, và mỗi cái đều có một test sẽ đỏ nếu điều kiện bị gỡ. Không có thay
@@ -302,9 +302,18 @@ Cách dễ dính nhất lại là cặp thao tác bình thường nhất: bạn 
 newsletter rồi mute người gửi đó, hoặc bạn chọn *Luôn* / *Không bao giờ nhận ảnh
 từ người này* cho một người mà bạn cũng đã mute.
 
-**Cách sửa.** Vì không có gì bị áp dụng dở dang, **quay về 1.12.0 là chạy lại
-được ngay** — cài lại gói cũ, hoặc chạy lại tag container cũ, instance sẽ lên
-như trước. Đó là cách an toàn cho tới khi có bản sửa.
+**Cách sửa — nâng lên 1.14.0.** Migration đã được sửa nằm ở bản đó, và nó tự dọn
+tình huống này: gộp các cờ mắc kẹt vào dòng đã tồn tại, xoá phần thừa, rồi mới
+nhận nốt phần còn lại. Cài 1.14.0 và khởi động dịch vụ. Instance đang kẹt sẽ chạy
+xong migration ngay ở lần khởi động đầu tiên và không mất mute hay VIP nào. Không
+cần dọn gì trước, vì chưa có gì từng bị áp dụng dở dang.
+
+**Nếu chưa nâng cấp được ngay**, quay về 1.12.0 là chạy lại được lập tức — cài
+lại gói cũ, hoặc chạy lại tag container cũ, instance sẽ lên như trước.
+
+Toàn bộ phần dưới đây chỉ dành cho hai tình huống: kiểm *trước khi* nâng cấp xem
+mình có dính hay không, và sửa tay nếu buộc phải ở lại 1.13.0. Trên 1.14.0 bạn
+không cần đến chúng.
 
 Để biết mình có dính hay không — tốt nhất là *trước khi* nâng cấp — hỏi thẳng
 database. Câu này chỉ đọc, an toàn với instance đang chạy:
@@ -376,7 +385,7 @@ chủ sở hữu. Danh sách tài khoản chỉ hiện những tài khoản bạ
 không hiện gì; còn daemon sync nền chạy ngoài mọi phạm vi user, nên nó vẫn cần
 mẫn kéo thư của hộp thư đó về một dòng không ai nhìn thấy.
 
-**Cách sửa.** Nâng lên **1.13.0** rồi kết nối lại hộp thư — luồng cấp quyền giờ
+**Cách sửa.** Nâng lên **1.14.0** rồi kết nối lại hộp thư — luồng cấp quyền giờ
 ghi đúng chủ sở hữu và tài khoản sẽ hiện ra. Hai người kết nối cùng một hộp thư
 thì mỗi người có một tài khoản riêng.
 
