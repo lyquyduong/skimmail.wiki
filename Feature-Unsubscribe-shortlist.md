@@ -66,6 +66,14 @@ and mail older than the account's sync window never will. That is why an empty
 list is not proof of a clean inbox, and why the screen says which of those
 cases it is in.
 
+There is a third case, closed in **1.16.1**: a row whose message is already
+gone from the server is never re-listed either, so it used to sit here looking
+exactly like mail sync had simply not gotten around to examining. Since
+1.16.1, [sync](Feature-Sync-health#removing-mail-the-server-no-longer-has)
+removes that row on its own next pass instead, and it drops out of this
+screen's counts along with it — not because you unsubscribed or muted
+anything.
+
 ## The two actions, and why they are not the same
 
 They sit side by side with equal weight, and the difference is the single most
@@ -139,6 +147,11 @@ already stored here and never contacts your provider just to be drawn.
   sender you already muted is bulk mail you have already dealt with.
 - **Mail outside the account's sync window is invisible to this feature**, in
   both directions: it is not counted and its header is never read.
+- **A sender's count can drop because sync reconciled away a deleted row, not
+  because you acted.** Since 1.16.1, mail cleared on another client disappears
+  from the cache on its next sync — see
+  [Removing mail the server no longer has](Feature-Sync-health#removing-mail-the-server-no-longer-has)
+  — and this screen's numbers fall with it.
 - **The list does not refresh itself while open.** Reopening it recomputes.
 - **A muted row disappears from the list on screen** as soon as you mute it;
   the underlying count changes on the next open.
@@ -171,4 +184,4 @@ already stored here and never contacts your provider just to be drawn.
 
 ---
 
-SkimMail · skimmail@base101.app · 2026-09-14 · commit `76610cb`
+SkimMail · skimmail@base101.app · 2026-09-15 · commit `4e7fdbd`

@@ -42,7 +42,46 @@ nhà cung cấp trong một giây.
 Bên trong một lượt: header được liệt kê theo cửa sổ của tài khoản, những cái mới
 được chèn vào, và với mỗi thư vừa chèn SkimMail suy ra bundle của nó, dò mã một
 lần, ghi lại header `List-Unsubscribe`, và đánh giá các rule của bạn. Một lượt
-thành công xoá lỗi gần nhất của tài khoản và đặt lại bộ đếm lỗi liên tiếp.
+thành công xoá lỗi gần nhất của tài khoản và đặt lại bộ đếm lỗi liên tiếp. Từ
+**1.16.1** nó còn đối chiếu cache với những gì INBOX trên server thực sự còn
+giữ — xem
+[Xoá thư mà server không còn giữ nữa](#xoá-thư-mà-server-không-còn-giữ-nữa)
+bên dưới.
+
+## Xoá thư mà server không còn giữ nữa
+
+**Từ 1.16.1.** Trước bản này, một lượt sync chỉ từng thêm dòng: nó liệt kê
+những gì server có và chèn cái nào mới, chứ chưa bao giờ để ý khi có gì đó biến
+mất. Xoá một thư từ điện thoại hoặc từ webmail, và dòng cache của nó vẫn nằm
+đây mãi mãi — vẫn hiện trong inbox, vẫn được tính là chưa đọc, vẫn được gộp vào
+mọi tổng số của bundle.
+
+Giờ mỗi lượt sync còn hỏi server xem INBOX của nó đang giữ những UID nào, rồi
+xoá các dòng cache của những thư đã biến mất — kết án cache nội dung của chúng
+cho sweeper dọn dẹp, và xoá thẳng mục trong search-index.
+
+- **Chỉ INBOX.** Đó là hộp thư duy nhất một lượt sync tải header hoặc đối
+  chiếu; các hộp thư khác chỉ được liệt kê, không bao giờ được sync hay kiểm
+  tra xoá.
+- **Một lần tra cứu thất bại không xoá gì cả.** Nếu không liệt kê được hộp
+  thư, lượt đối chiếu bị bỏ qua và được ghi log — chỉ một câu trả lời thật từ
+  server mới có thể gây xoá, không bao giờ là một lần tìm kiếm thất bại.
+- **Toàn bộ hộp thư được kiểm tra, không chỉ cửa sổ sync.** Đối chiếu theo
+  đúng tìm kiếm có cửa sổ mà lượt sync vừa chạy sẽ làm mất thư, và nguyên nhân
+  là hai mốc thời gian khác nhau mà một lá thư mang theo. Tìm kiếm có cửa sổ
+  được server giải theo `INTERNALDATE` — thời điểm thư tới máy chủ — còn mốc mà
+  SkimMail lưu và hiện cho bạn là header `Date:` do người gửi ghi. Một lá thư
+  vẫn đang nằm trong hộp thư nhưng có `INTERNALDATE` rơi ra ngoài cửa sổ sẽ đơn
+  giản là không có trong kết quả đó, và xoá mọi thứ vắng mặt khỏi kết quả ấy sẽ
+  vứt mất chính lá thư đó. Hỏi toàn bộ hộp thư loại bỏ sự mập mờ này, đổi lại
+  là một lượt liệt kê thêm mỗi lần sync.
+- **Một dòng không có UID dùng được thì được để yên.** Nó không thể đối chiếu
+  với câu trả lời của server, và "không chứng minh được nó còn ở đó" không
+  phải là "đã chứng minh nó mất rồi".
+- **Đây chỉ là cục bộ.** SkimMail không bao giờ xoá gì trên mail server của
+  bạn ở đây — nó chỉ đang bắt kịp một lần xoá bạn đã làm ở nơi khác.
+- **Không cần chạy hay bấm gì cả.** Thư đã xoá trước khi bạn nâng cấp sẽ được
+  dọn sạch ở lần sync đầu tiên sau đó.
 
 ## Sync depth
 
@@ -181,4 +220,4 @@ chờ.
 
 ---
 
-SkimMail · skimmail@base101.app · 2026-09-14 · commit `76610cb`
+SkimMail · skimmail@base101.app · 2026-09-15 · commit `4e7fdbd`

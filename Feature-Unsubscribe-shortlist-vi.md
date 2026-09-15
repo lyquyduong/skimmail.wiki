@@ -65,6 +65,13 @@ lại nó, còn thư cũ hơn cửa sổ sync của tài khoản thì không bao
 một danh sách rỗng không chứng minh hộp thư của bạn sạch, và là lý do màn hình
 nói rõ nó đang ở trường hợp nào.
 
+Còn một trường hợp thứ ba, được đóng lại ở **1.16.1**: một dòng mà thư của nó
+đã biến mất khỏi server cũng không bao giờ được liệt kê lại, nên trước đây nó
+cứ nằm đây, trông y hệt thư mà sync đơn giản là chưa kịp xem xét. Từ 1.16.1,
+[sync](Feature-Sync-health-vi#xoá-thư-mà-server-không-còn-giữ-nữa) tự xoá dòng
+đó ở lượt chạy kế tiếp của nó, và nó biến khỏi số đếm của màn hình này theo —
+không phải vì bạn đã unsubscribe hay mute gì cả.
+
 ## Hai hành động, và vì sao chúng không giống nhau
 
 Chúng nằm cạnh nhau với trọng lượng ngang nhau, và sự khác biệt giữa chúng là
@@ -138,6 +145,11 @@ không có gì được gửi tới người gửi nào — vì danh sách này 
   một người gửi bạn đã mute là thư hàng loạt bạn đã xử lý rồi.
 - **Thư nằm ngoài cửa sổ sync của tài khoản là vô hình với tính năng này**, theo
   cả hai hướng: nó không được đếm và header của nó không bao giờ được đọc.
+- **Số đếm của một người gửi có thể giảm vì sync đã đối chiếu và xoá một dòng
+  đã mất, không phải vì bạn vừa hành động.** Từ 1.16.1, thư đã bị xoá trên một
+  client khác biến khỏi cache ở lượt sync kế tiếp — xem
+  [Xoá thư mà server không còn giữ nữa](Feature-Sync-health-vi#xoá-thư-mà-server-không-còn-giữ-nữa)
+  — và con số trên màn hình này giảm theo.
 - **Danh sách không tự làm mới khi đang mở.** Mở lại thì nó tính lại.
 - **Một dòng vừa bị mute biến khỏi danh sách trên màn hình** ngay khi bạn mute;
   con số nền thay đổi ở lần mở sau.
@@ -170,4 +182,4 @@ không có gì được gửi tới người gửi nào — vì danh sách này 
 
 ---
 
-SkimMail · skimmail@base101.app · 2026-09-14 · commit `76610cb`
+SkimMail · skimmail@base101.app · 2026-09-15 · commit `4e7fdbd`

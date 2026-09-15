@@ -43,7 +43,46 @@ Inside a run: headers are listed for the account's window, new ones are
 inserted, and for each newly inserted message SkimMail derives its bundle,
 detects a one-time passcode, records the `List-Unsubscribe` header, and
 evaluates your rules. A successful run clears the account's last error and
-resets its consecutive-failure counter.
+resets its consecutive-failure counter. Since **1.16.1** it also reconciles
+the cache against what the server's INBOX still holds — see
+[Removing mail the server no longer has](#removing-mail-the-server-no-longer-has)
+below.
+
+## Removing mail the server no longer has
+
+**Since 1.16.1.** Before this release a sync only ever added rows: it listed
+what the server had and inserted anything new, and never noticed when
+something left. Clear a message from your phone or from webmail and its
+cached row stayed here for good — still listed in the inbox, still counted as
+unread, still folded into every bundle total.
+
+Each sync now also asks the server which UIDs its INBOX still holds, and
+removes the cached rows for messages that are gone — condemning their cached
+bodies for the eviction sweeper and dropping their search-index entries
+outright.
+
+- **INBOX only.** That is the only mailbox a sync fetches headers for or
+  reconciles against; other mailboxes are listed, never synced or checked for
+  deletions.
+- **A failed lookup removes nothing.** If the mailbox cannot be listed, the
+  pass is skipped and logged — only a real answer from the server can trigger
+  a removal, never a search that failed.
+- **The whole mailbox is checked, not just the sync window.** Reconciling
+  against the same windowed search a sync just ran would lose mail, and the
+  reason is a mismatch between two dates a message carries. The windowed
+  search is resolved by the server on `INTERNALDATE` — when the message
+  arrived there — while the date SkimMail stores and shows you is the `Date:`
+  header the sender wrote. A message still sitting in your mailbox whose
+  `INTERNALDATE` falls outside the window is simply absent from that result,
+  and deleting everything absent from it would throw that message away.
+  Asking for the complete mailbox removes the ambiguity, at the cost of one
+  extra listing per sync.
+- **A row with no usable UID is left alone.** It cannot be matched against the
+  server's answer, and "cannot prove it is there" is not "proved it is gone".
+- **This is local only.** SkimMail never deletes anything on your mail server
+  here — it is catching up with a deletion you already made somewhere else.
+- **Nothing to run or click.** Mail deleted before you upgrade is cleared on
+  the first sync afterwards.
 
 ## Sync depth
 
@@ -54,7 +93,7 @@ Sync depth is the header window: how far back SkimMail asks for. The default is
 account — in the Add Account form, or afterwards in that account's edit screen
 in Settings ▸ Accounts. There *is* a "Default sync depth" field on
 Settings ▸ Sync, and it currently changes nothing; so does `SYNC_DEPTH_DAYS`.
-Both are explained under [Tuning the scheduler](#Tuning-the-scheduler) below —
+Both are explained under [Tuning the scheduler](#tuning-the-scheduler) below —
 read that before relying on either.
 
 It is worth choosing deliberately, because several other features inherit their
@@ -186,4 +225,4 @@ server waits.
 
 ---
 
-SkimMail · skimmail@base101.app · 2026-09-14 · commit `76610cb`
+SkimMail · skimmail@base101.app · 2026-09-15 · commit `4e7fdbd`
