@@ -27,6 +27,29 @@ Nó so khớp những gì:
 
 Danh sách kết quả giới hạn ở **200 thư**, mới nhất trước.
 
+## Toán tử `tag:`
+
+**Có từ 1.16.0.** Gõ `tag:` theo sau là tên một tag để lọc theo nó —
+`tag:finance`, hay `tag:finance invoice` để tìm *bên trong* một tag, hay
+`tag:"to read"` nếu tag có khoảng trắng. Một `tag:` trơ trọi không có gì theo
+sau được để nguyên như văn bản thường, nên nó không xoá bộ lọc của bạn ngay
+giữa lúc bạn đang gõ.
+
+Nó được phân tích **ngay trong trình duyệt**, trước khi truy vấn tới server,
+vì bộ tokenizer của server tự bóc hết dấu câu — gửi nguyên văn, `tag:finance`
+sẽ tới index dưới dạng hai từ thường chẳng khớp gì cả, chứ không phải một lỗi.
+Đó cũng là lý do nó là toán tử *duy nhất*: không có `from:`, không có `has:`,
+không có `before:` ở đây, và thêm một cái là một quyết định sản phẩm chưa đưa
+ra, không phải một thiếu sót.
+
+Dùng nó làm đúng việc bấm vào một chip tag: nó đặt bộ lọc tag vốn đã có từ
+1.4.1. `tag:finance` đứng một mình — không có chữ nào khác — là một bộ lọc,
+không phải một lượt tìm kiếm, và trả về đúng danh sách mà chip đó trả về. Gõ
+thêm chữ bên cạnh nó là tìm *bên trong* tập đã lọc đó, ở cả hai tầng. Chip tag
+giờ vẫn hiện trên thanh công cụ trong lúc bạn tìm kiếm, nên một bộ lọc không
+còn thể thu hẹp kết quả mà bạn không thấy vì sao. Xem
+[Tag](Feature-Tags-vi) để biết tag là gì và được gắn ra sao.
+
 ## Máy chủ — mỗi lần một hộp thư
 
 Bấm tab **Máy chủ** thì SkimMail hỏi thêm chính mail server, nơi biết cả những
@@ -80,13 +103,13 @@ khác để mở. Nếu instance của bạn có nhiều hơn một người đ�
 | Tầng cache tìm trong | tiêu đề + địa chỉ người gửi |
 | Tầng máy chủ tìm trong | INBOX của tài khoản, qua provider |
 | Trần kết quả | 200 |
-| Cú pháp truy vấn | các từ được khớp theo tiền tố và AND với nhau; không có toán tử, dấu nháy hay tiền tố trường |
+| Cú pháp truy vấn | các từ được khớp theo tiền tố và AND với nhau; toán tử duy nhất là `tag:` (1.16.0), cần dấu nháy nếu tag có khoảng trắng |
 | Phạm vi | chỉ tài khoản của chính bạn — kết quả từ 1.13.0, bản thân kết nối tới nhà cung cấp từ 1.14.0 |
 
 - **Không tìm nội dung thư, không tìm nội dung file đính kèm, không tìm cả tên
   file đính kèm.**
-- **Không có bộ lọc** — không `from:`, không khoảng ngày, không "chỉ chưa đọc",
-  không tuỳ chọn sắp xếp.
+- **Không có bộ lọc nào khác ngoài `tag:`.** Không `from:`, không khoảng ngày,
+  không "chỉ chưa đọc", không tuỳ chọn sắp xếp.
 - **Thư bị mute và thư tạm ẩn vẫn được tính.** Hộp thư đến giấu cả hai; tìm kiếm
   trả lời đúng câu bạn hỏi. Xem
   [Người gửi mute và VIP](Feature-Muted-and-VIP-senders-vi).
@@ -110,10 +133,12 @@ khác để mở. Nếu instance của bạn có nhiều hơn một người đ�
 
 - [Đã gắn sao](Feature-Starred-vi) — cách còn lại để quay về một lá thư bạn nhớ
   là đã đánh dấu
+- [Tag](Feature-Tags-vi) — tag là gì, và toán tử `tag:` đặt cùng một bộ lọc như
+  khi bấm vào một chip
 - [Người dùng và phân quyền](Users-and-roles-vi) — ranh giới theo user mà tìm
   kiếm giờ đã tôn trọng
 - [Cấu hình](Configuration-vi) — `SYNC_DEPTH_DAYS` và các dialect database
 
 ---
 
-SkimMail · skimmail@base101.app · 2026-09-14 · commit `37dc713`
+SkimMail · skimmail@base101.app · 2026-09-15 · commit `767741a`

@@ -7,7 +7,7 @@
 OAuth，打包成单个内嵌 React 界面的 Go 可执行文件。SQLite 已内置，因此一套可用的
 安装不需要数据库服务器、不需要消息队列，也不需要任何外部服务。
 
-> **当前版本：1.15.0**（2026-09-14）· Linux 与 macOS，amd64 与 arm64 ·
+> **当前版本：1.16.0**（2026-09-15）· Linux 与 macOS，amd64 与 arm64 ·
 > Community Edition 免费。
 
 ---
@@ -66,9 +66,10 @@ docker compose up -d
 - 全程键盘优先，另有专注／分拣模式和命令面板（<kbd>⌘K</kbd>）。
 - 可作为 **PWA** 安装，并支持浏览器 **Web Push**，只推送你真正在意的邮件。
 - 界面支持 **English、Tiếng Việt 与中文**，深色与浅色主题。
-- 由你自己的规则打上的**标签**，一键筛选——见[标签](Feature-Tags-zh)——以及可选
-  的只读芯片，用来显示你在另一个邮件客户端里设置的标签：
-  [服务器关键字](Feature-Server-keywords-zh)。
+- **标签** —— 按 <kbd>T</kbd> 手动给一封邮件打标签，或者让规则在邮件到达时打上；
+  一键筛选、`tag:` 搜索操作符，以及用来重命名、合并或彻底移除一个标签的橡皮擦（均
+  自 1.16.0 起）。见[标签](Feature-Tags-zh)——以及可选的只读芯片，用来显示你在另
+  一个邮件客户端里设置的标签：[服务器关键字](Feature-Server-keywords-zh)。
 - **截图安全模式** —— 把屏幕上的每一个地址、姓名和主题都换成逼真的替代内容，让你
   可以在不公开自己邮件的前提下截取界面。默认关闭；见
   [截图安全模式](Feature-Screenshot-safe-mode-zh)。
@@ -106,7 +107,7 @@ docker compose up -d
   能登录的人都能拿到所有人的主题与发件人——**到 1.14.0 之前还有两个**：服务端搜索
   和账户的"Test connection"按钮会用别人保存的密码和网络出口打开别人的邮箱。所以
   **任何共享实例都请运行 1.14.0**。单用户安装从未受影响。见[用户与角色](Users-and-roles-zh)。
-- **1.15.0 中 AI 功能仍处于隐藏状态。** 代码就在可执行文件里，但界面被关闭了。本
+- **1.16.0 中 AI 功能仍处于隐藏状态。** 代码就在可执行文件里，但界面被关闭了。本
   版本你无法使用它们，在它们开启之前，wiki 也不会记录它们。现在 AI 是*唯一*隐藏的
   区域：**Settings ▸ Storage 自 1.14.0 起已可见** —— 文件系统 ↔ S3 的 blob 引擎，
   带真实的连接测试和可中断续跑的迁移，以及当前使用的数据库驱动。让它隐藏了十一个版
@@ -145,20 +146,35 @@ Pro 还包含未来对托管式 **AI Triage** 服务的访问权 —— 该服�
 
 ## 全部页面
 
-**入门** —— [Installation](Installation-zh) · [Configuration](Configuration-zh)
+**入门** —— [Installation](Installation-zh) · [Configuration](Configuration-zh) ·
+[首次运行的 setup wizard 与 Setup Hub](Feature-Setup-wizard-zh)
 
-**参考** —— [用户与角色](Users-and-roles-zh) · [Security](Security-zh) · [Operations](Operations-zh) ·
-[Troubleshooting](Troubleshooting-zh) · [FAQ](FAQ-zh)
+**参考** —— [用户与角色](Users-and-roles-zh) · [Security](Security-zh) ·
+[Operations](Operations-zh) · [Troubleshooting](Troubleshooting-zh) ·
+[FAQ](FAQ-zh)
 
-**功能** —— [邮件中的远程图片](Feature-Remote-images-zh) ·
-[邮件正文缓存](Feature-Message-body-cache-zh) · [标签](Feature-Tags-zh) ·
+**阅读与处理** —— [搜索](Feature-Search-zh) · [已加星标](Feature-Starred-zh) ·
+[移动到文件夹](Feature-Move-to-folder-zh) · [标签](Feature-Tags-zh) ·
 [服务器关键字](Feature-Server-keywords-zh) ·
-[截图安全模式](Feature-Screenshot-safe-mode-zh) ·
-[已加星标](Feature-Starred-zh) · [移动到文件夹](Feature-Move-to-folder-zh) ·
 [静音与 VIP 发件人](Feature-Muted-and-VIP-senders-zh) ·
-[搜索](Feature-Search-zh)
+[退订短名单](Feature-Unsubscribe-shortlist-zh) ·
+[邮件中的远程图片](Feature-Remote-images-zh) ·
+[截图安全模式](Feature-Screenshot-safe-mode-zh)
 
-每个功能一页；哪些已写、哪些仍缺，记录在源码仓库的 `docs/wiki/_index.yml` 中。
+**配置与运维** —— [Accounts（账户）](Feature-Accounts-zh) ·
+[Account groups（账户分组）](Feature-Groups-zh) ·
+[连接与按账户出口](Feature-Connections-zh) ·
+[同步与同步健康](Feature-Sync-health-zh) · [规则与信号](Feature-Rules-zh) ·
+[通知](Feature-Notifications-zh) · [存储设置](Feature-Storage-zh) ·
+[邮件正文缓存](Feature-Message-body-cache-zh) ·
+[备份与恢复](Feature-Backup-and-restore-zh) ·
+[Remote access（远程访问）](Feature-Remote-access-zh) ·
+[Resource monitor（资源监控）](Feature-Resource-monitor-zh) ·
+[Plan and license（方案与授权）](Feature-License-zh)
+
+三十个页面，每个功能一页，三种语言各一套。有两个功能刻意没有页面：**AI 工具**，
+在本版本里是关闭的，在你真正用得上之前不写；以及**按用户的主题与界面语言**，就是
+字面意思。页面 ↔ 功能 ↔ 版本的完整对照表在源码仓库的 `docs/wiki/_index.yml`。
 
 ---
 
@@ -173,4 +189,4 @@ Pro 还包含未来对托管式 **AI Triage** 服务的访问权 —— 该服�
 
 ---
 
-SkimMail · skimmail@base101.app · 2026-09-14 · commit `37dc713`
+SkimMail · skimmail@base101.app · 2026-09-15 · commit `767741a`

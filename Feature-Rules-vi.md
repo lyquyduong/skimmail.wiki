@@ -97,12 +97,37 @@ Một rule khớp có thể làm bất kỳ tổ hợp nào của bốn việc:
   thị nội dung đều áp dụng, nên một rule không thể push xuyên qua quiet hours.
 - **Set tag** — ghi một tag duy nhất lên thư đã khớp, rồi bạn lọc theo nó từ
   inbox. Một tag cho mỗi thư: nếu nhiều rule cùng khớp và nhiều rule cùng đặt
-  tag, **rule khớp đầu tiên theo thứ tự danh sách thắng**. Xem
-  [Tag](Feature-Tags-vi).
+  tag, **rule khớp đầu tiên theo thứ tự danh sách thắng**. Từ **1.16.0**, một
+  rule có action này còn có thêm nút **Backfill** ngay trên dòng của nó — xem
+  bên dưới. Xem [Tag](Feature-Tags-vi).
 
 Rules được đánh giá theo thứ tự danh sách và **mọi** rule khớp đều bắn — đây
 không phải engine kiểu first-match-wins. Thứ duy nhất theo kiểu first-match là
 tag.
+
+## Áp một tag của rule lên thư bạn đã có sẵn
+
+**Có từ 1.16.0.** Điều kiện của một rule vẫn chỉ được đánh giá trực tiếp, lúc
+sync, với thư vừa được chèn mới — không gì phía trên dòng này thay đổi. Nhưng
+một rule có action **Set tag** giờ có thêm nút **Backfill** ngay trên dòng của
+nó ở Settings ▸ Rules, nên bật một rule lên không còn nghĩa là phải chờ đống
+thư khớp "tới" lại lần nữa.
+
+- **Preview không tốn gì và không đổi gì cả.** Backfill trước tiên đếm xem rule
+  đó sẽ gắn tag cho bao nhiêu thư đã lưu — một lượt dry run thật sự, không phải
+  nút báo cáo việc nó vừa làm.
+- **Nó không bao giờ ghi đè một tag đã có sẵn.** Một thư đã mang tag — từ một
+  rule trước đó hay từ chính tay bạn — được đếm riêng, vào mục đã có tag, và để
+  yên.
+- **Nó không bao giờ gửi thông báo.** Áp một rule lên nhiều năm thư đã lưu qua
+  đường hit thông thường sẽ nghĩa là bấy nhiêu thông báo cho thư bạn đã đọc từ
+  lâu; backfill chỉ ghi vào cột tag.
+- **Một rule đang tắt vẫn preview được, nhưng không apply được.** Xem một rule
+  sẽ phủ tới đâu chính là cách bạn quyết định có bật nó không; Apply từ chối
+  cho tới khi bạn bật, và preview nói rõ điều đó.
+- **Nó không tốn một vòng mạng nào.** Việc đánh giá lại đọc tiêu đề, địa chỉ
+  người gửi và snippet đã lưu sẵn, chạy lại bộ dò OTP trên chúng khi rule cần —
+  không có lần fetch IMAP nào, không có migration nào đứng sau chuyện này.
 
 ## Test một rule
 
@@ -116,13 +141,14 @@ vậy, và toast trong ứng dụng vẫn hoạt động.
 
 | | |
 |---|---|
-| Có từ | 1.4.0 (hành động tag 1.4.1, hành động push 1.5.0) |
+| Có từ | 1.4.0 (hành động tag 1.4.1, hành động push 1.5.0, backfill 1.16.0) |
 | Vai trò | operator |
 | Số rule tối đa | 100 |
 | Độ dài pattern | 512 ký tự |
 | Độ dài tag | 40 ký tự, đếm theo ký tự chứ không theo byte |
 | Cửa sổ đánh giá | thư có ngày trong vòng 48 giờ so với lần sync |
 | Trần thông báo | 20 hit mỗi tài khoản mỗi lượt sync |
+| Số mẫu preview backfill hiện ra | 5 thư khớp, theo tên |
 
 - **Trần thông báo là van chống lũ, và nó im lặng với bạn.** Khi một lượt sync
   của một tài khoản đã tạo ra 20 hit, các hit tiếp theo trong lượt đó không được
@@ -142,8 +168,10 @@ vậy, và toast trong ứng dụng vẫn hoạt động.
   không gửi thư.
 - **Nó không khớp theo nội dung thư hay theo tệp đính kèm.** Lúc đánh giá chỉ có
   tiêu đề, snippet, người gửi và scope.
-- **Nó không chạy theo yêu cầu.** Không có nút "áp dụng rule cho thư đã có", và
-  thêm một rule không backfill tag lên thư đã lưu.
+- **Nó không chạy các action notify/toast/push theo yêu cầu.** Những cái đó vẫn
+  chỉ bắn trực tiếp, lúc sync, cho thư mới — không có nút "áp dụng rule cho thư
+  đã có" cho chúng. Chỉ action tag mới backfill được lên thư đã lưu, bằng nút
+  Backfill nói ở trên.
 - **Nó không chạy theo từng người dùng.** Rules áp dụng cho cả instance.
 - **Nó không phải bộ lọc spam.** Mute người gửi mới là công cụ cho việc đó — xem
   [Người gửi mute và VIP](Feature-Muted-and-VIP-senders-vi).
@@ -152,11 +180,12 @@ vậy, và toast trong ứng dụng vẫn hoạt động.
 
 - [Notifications](Feature-Notifications-vi) — các channel mà một rule định tuyến
   tới, và chuỗi kiểm soát push
-- [Tag](Feature-Tags-vi) — hành động tag ghi gì và lọc theo nó ra sao
+- [Tag](Feature-Tags-vi) — hành động tag ghi gì, gắn tag bằng tay, và eraser
+  (đổi tên / gộp / remove-everywhere)
 - [Sync và Sync Health](Feature-Sync-health-vi) — lần sync mà rules chạy bên
   trong
 - [Bảo mật](Security-vi) — vì sao mã OTP không bao giờ được lưu
 
 ---
 
-SkimMail · skimmail@base101.app · 2026-09-14 · commit `76610cb`
+SkimMail · skimmail@base101.app · 2026-09-15 · commit `767741a`

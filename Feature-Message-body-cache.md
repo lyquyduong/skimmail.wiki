@@ -69,6 +69,7 @@ things and offers two actions:
 |---|---|
 | Cached bodies | how many are stored, and how many bytes that is |
 | Awaiting deletion | bodies already condemned but not yet removed from the store; only shown when there are some |
+| Background prefetch | on/off, instance-wide. **Since 1.16.0** — see "Prefetching new mail" below |
 | Size limit (MB) | `0` = no ceiling. Above it, the least recently read go first |
 | Keep for (days) | `0` = never expire |
 
@@ -193,8 +194,16 @@ It also stops when the cache is already at its ceiling — filling a full cache
 would evict something a human read in order to store something nobody asked
 for. Fetches are spaced 250 ms apart so a provider does not see a burst.
 
-There is still **no switch to turn prefetch off**, in 1.15.0 as in every
-release before it.
+**Since 1.16.0** there is a switch: **Settings ▸ Security ▸ Message body
+cache**, right beside the size and age limits — because it is the same
+question, how much of your mail ends up on this disk and how it got there.
+It is **on by default**, and it stays on across an upgrade: the reason it was
+worth turning off (the `\Seen`-marking leak below) is already fixed, and
+quietly changing a performance default under people would be its own kind of
+surprise. With it off, background prefetch does no work at all — no targets
+are computed, no cache is measured, no connection is opened — but opening a
+message still fetches its body on demand, exactly like any other cache miss.
+The switch is owner-only, the same as the rest of this panel.
 
 > ### Prefetch used to mark your mail read on your own server — fixed in 1.15.0
 >
@@ -238,4 +247,4 @@ release before it.
 
 ---
 
-SkimMail · skimmail@base101.app · 2026-09-14 · commit `37dc713`
+SkimMail · skimmail@base101.app · 2026-09-15 · commit `767741a`

@@ -70,6 +70,7 @@ thứ và cho hai hành động:
 |---|---|
 | Nội dung đã cache | đang lưu bao nhiêu bản, và tổng bấy nhiêu byte |
 | Đang chờ xoá | những nội dung đã bị kết án nhưng chưa bị gỡ khỏi store; chỉ hiện khi có |
+| Prefetch nền | bật/tắt, cho cả instance. **Có từ 1.16.0** — xem "Prefetch thư mới" bên dưới |
 | Giới hạn dung lượng (MB) | `0` = không giới hạn. Vượt trần thì thứ lâu không đọc nhất bị bỏ trước |
 | Giữ trong (ngày) | `0` = không bao giờ hết hạn |
 
@@ -196,7 +197,15 @@ Nó cũng dừng khi cache đã chạm trần — bơm vào một cache đầy l
 ta vừa đọc để chứa thứ không ai hỏi. Các lượt lấy giãn nhau 250 ms để nhà cung
 cấp không thấy một cơn dồn dập.
 
-Vẫn **không có công tắc tắt prefetch**, ở 1.15.0 cũng như mọi bản trước đó.
+**Từ 1.16.0** đã có một công tắc: **Settings ▸ Security ▸ Cache nội dung thư**,
+ngay cạnh giới hạn dung lượng và tuổi — vì đó cùng là một câu hỏi: bao nhiêu
+thư của bạn nằm trên đĩa này, và nằm ở đó bằng cách nào. Nó **mặc định bật**,
+và vẫn bật qua một lượt nâng cấp: lý do đáng để tắt nó (vụ rò rỉ đánh dấu
+`\Seen` nói bên dưới) đã được sửa rồi, còn âm thầm đổi một mặc định về hiệu
+năng dưới chân người dùng lại là một kiểu bất ngờ khác. Khi tắt, prefetch nền
+không làm việc gì cả — không tính target, không đo cache, không mở kết nối nào
+— nhưng mở một lá thư vẫn lấy nội dung theo yêu cầu, y hệt mọi lần cache miss
+khác. Công tắc này chỉ dành cho `owner`, giống phần còn lại của panel này.
 
 > ### Prefetch từng đánh dấu thư của bạn là đã đọc trên chính máy chủ của bạn — đã sửa ở 1.15.0
 >
@@ -239,4 +248,4 @@ Vẫn **không có công tắc tắt prefetch**, ở 1.15.0 cũng như mọi b�
 
 ---
 
-SkimMail · skimmail@base101.app · 2026-09-14 · commit `37dc713`
+SkimMail · skimmail@base101.app · 2026-09-15 · commit `767741a`

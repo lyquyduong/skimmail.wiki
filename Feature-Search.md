@@ -28,6 +28,28 @@ What it matches:
 
 The result list is capped at **200 messages**, newest first.
 
+## The `tag:` operator
+
+**Since 1.16.0.** Type `tag:` followed by a tag name to filter by it —
+`tag:finance`, or `tag:finance invoice` to search *within* a tag, or
+`tag:"to read"` if the tag has a space. A bare `tag:` with nothing after it is
+left as ordinary text, so it does not clear your filter mid-keystroke.
+
+It is parsed **in the browser**, before the query reaches the server, because
+the server's own tokenizer strips punctuation — sent as-is, `tag:finance`
+would reach the index as two ordinary words matching neither, not as an error.
+That is also why it is the *only* operator: there is no `from:`, no `has:`, no
+`before:` here, and adding one is a decision the product has not made, not an
+oversight.
+
+Using it does the same thing as clicking a tag chip: it sets the tag filter
+that has existed since 1.4.1. `tag:finance` on its own — no other text — is a
+filter, not a search, and returns the same list the chip would. Typing free
+text alongside it searches *within* that filtered set, in either tier. The
+tag chip now stays visible in the toolbar while you search, so a filter can no
+longer narrow your results without you seeing why. See
+[Tags](Feature-Tags) for what a tag is and how one gets applied.
+
 ## Server — one mailbox at a time
 
 Press the **Server** tab and SkimMail also asks the mail server itself, which
@@ -83,11 +105,12 @@ See [Users and roles](Users-and-roles).
 | Cache tier searches | subject + sender address |
 | Server tier searches | the account's INBOX, through the provider |
 | Result cap | 200 |
-| Query syntax | terms are prefix-matched and AND-ed; no operators, quotes or field prefixes |
+| Query syntax | terms are prefix-matched and AND-ed; the one operator is `tag:` (1.16.0), which takes quotes for a tag with a space |
 | Scope | your own accounts only — results 1.13.0, the provider connection itself 1.14.0 |
 
 - **No message bodies, no attachment contents, no attachment names.**
-- **No filters** — no `from:`, no date range, no "unread only", no sort control.
+- **No filter besides `tag:`.** No `from:`, no date range, no "unread only", no
+  sort control.
 - **Muted and snoozed mail is included.** The inbox hides both; search answers
   the question you asked. See
   [Muted and VIP senders](Feature-Muted-and-VIP-senders).
@@ -111,9 +134,11 @@ See [Users and roles](Users-and-roles).
 
 - [Starred](Feature-Starred) — the other way to get back to a message you
   remember marking
+- [Tags](Feature-Tags) — what a tag is, and how the `tag:` operator sets the
+  same filter as clicking a chip
 - [Users and roles](Users-and-roles) — the per-user boundary this now respects
 - [Configuration](Configuration) — `SYNC_DEPTH_DAYS`, and the database dialects
 
 ---
 
-SkimMail · skimmail@base101.app · 2026-09-14 · commit `37dc713`
+SkimMail · skimmail@base101.app · 2026-09-15 · commit `767741a`

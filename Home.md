@@ -8,7 +8,7 @@ as a single Go binary that embeds its React interface. SQLite is built in, so a
 working install needs no database server, no message queue, and no external
 service of any kind.
 
-> **Current release: 1.15.0** (2026-09-14) · Linux and macOS, amd64 and arm64 ·
+> **Current release: 1.16.0** (2026-09-15) · Linux and macOS, amd64 and arm64 ·
 > Community Edition is free.
 
 ---
@@ -76,7 +76,9 @@ instance before you do — see [Security](Security).
 - Installable as a **PWA**, with browser **web push** for the mail you actually
   care about.
 - Interface in **English, Tiếng Việt and 中文**, dark and light.
-- **Tags** applied by your own rules, with one-click filtering — see
+- **Tags** — press <kbd>T</kbd> to tag a message by hand, or let a rule tag it
+  as it arrives; one-click filtering, a `tag:` search operator, and an eraser
+  to rename, merge or remove one everywhere (all since 1.16.0). See
   [Tags](Feature-Tags) — and, optionally, read-only chips for the tags you set
   in another mail client: [Server keywords](Feature-Server-keywords).
 - **Screenshot-safe mode** — substitute every address, name and subject on
@@ -127,7 +129,7 @@ Knowing the edges saves you an evaluation.
   person's own saved password and network route. So **run 1.14.0 on any shared
   instance**. Single-user installs were never affected. See
   [Users and roles](Users-and-roles).
-- **AI features are still hidden in 1.15.0.** The code is in the binary; the
+- **AI features are still hidden in 1.16.0.** The code is in the binary; the
   interface is switched off. They are not available to you in this release, and
   the wiki does not document them until they are. AI is now the *only* hidden
   area: **Settings ▸ Storage became visible in 1.14.0** — the filesystem ↔ S3
@@ -173,21 +175,37 @@ part of this release.
 ## All pages
 
 **Getting started** — [Installation](Installation) ·
-[Configuration](Configuration)
+[Configuration](Configuration) ·
+[The first-run setup wizard and the Setup Hub](Feature-Setup-wizard)
 
-**Reference** — [Users and roles](Users-and-roles) · [Security](Security) · [Operations](Operations) ·
-[Troubleshooting](Troubleshooting) · [FAQ](FAQ)
+**Reference** — [Users and roles](Users-and-roles) · [Security](Security) ·
+[Operations](Operations) · [Troubleshooting](Troubleshooting) · [FAQ](FAQ)
 
-**Features** — [Remote images in mail](Feature-Remote-images) ·
-[Message body cache](Feature-Message-body-cache) · [Tags](Feature-Tags) ·
+**Reading and triage** — [Search](Feature-Search) · [Starred](Feature-Starred) ·
+[Move to folder](Feature-Move-to-folder) · [Tags](Feature-Tags) ·
 [Server keywords](Feature-Server-keywords) ·
-[Screenshot-safe mode](Feature-Screenshot-safe-mode) ·
-[Starred](Feature-Starred) · [Move to folder](Feature-Move-to-folder) ·
 [Muted and VIP senders](Feature-Muted-and-VIP-senders) ·
-[Search](Feature-Search)
+[Unsubscribe shortlist](Feature-Unsubscribe-shortlist) ·
+[Remote images in mail](Feature-Remote-images) ·
+[Screenshot-safe mode](Feature-Screenshot-safe-mode)
 
-One page per feature; the index of what exists and what is still undocumented
-lives in `docs/wiki/_index.yml` in the source repository.
+**Setting it up and running it** — [Accounts](Feature-Accounts) ·
+[Account groups](Feature-Groups) ·
+[Connections and per-account egress](Feature-Connections) ·
+[Sync and Sync Health](Feature-Sync-health) ·
+[Rules and signals](Feature-Rules) · [Notifications](Feature-Notifications) ·
+[Storage settings](Feature-Storage) ·
+[Message body cache](Feature-Message-body-cache) ·
+[Backup and restore](Feature-Backup-and-restore) ·
+[Remote access](Feature-Remote-access) ·
+[Resource monitor](Feature-Resource-monitor) ·
+[Plan and license](Feature-License)
+
+Thirty pages, one per feature, in each of three languages. Two features have no
+page on purpose: the **AI tools**, which are switched off in this release and
+are not documented until they are available to you, and **per-account theme and
+language**, which is exactly what it sounds like. The full map of page ↔ feature
+↔ release lives in `docs/wiki/_index.yml` in the source repository.
 
 ---
 
@@ -203,4 +221,4 @@ lives in `docs/wiki/_index.yml` in the source repository.
 
 ---
 
-SkimMail · skimmail@base101.app · 2026-09-14 · commit `37dc713`
+SkimMail · skimmail@base101.app · 2026-09-15 · commit `767741a`

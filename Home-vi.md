@@ -8,7 +8,7 @@ Outlook, đóng gói thành một binary Go duy nhất đã nhúng sẵn giao di
 SQLite nằm sẵn bên trong, nên một bản cài chạy được không cần database server,
 không cần message queue, không cần bất kỳ dịch vụ ngoài nào.
 
-> **Bản hiện tại: 1.15.0** (14/09/2026) · Linux và macOS, amd64 và arm64 ·
+> **Bản hiện tại: 1.16.0** (15/09/2026) · Linux và macOS, amd64 và arm64 ·
 > Community Edition miễn phí.
 
 ---
@@ -76,7 +76,9 @@ trước khi bạn kịp làm điều đó — xem [Security](Security-vi).
 - Cài được như **PWA**, kèm **web push** trên trình duyệt cho đúng những thư bạn
   quan tâm.
 - Giao diện **English, Tiếng Việt và 中文**, tối và sáng.
-- **Tag** do chính rule của bạn gắn, lọc bằng một cú bấm — xem
+- **Tag** — bấm <kbd>T</kbd> để tự gắn tag cho một lá thư, hoặc để một rule gắn
+  khi thư tới; lọc bằng một cú bấm, toán tử tìm kiếm `tag:`, và một eraser để
+  đổi tên, gộp hay xoá một tag ở mọi nơi (tất cả có từ 1.16.0). Xem
   [Tag](Feature-Tags-vi) — và, nếu muốn, chip chỉ đọc cho những tag bạn đặt ở
   một trình mail khác: [Server keyword](Feature-Server-keywords-vi).
 - **Chế độ an toàn khi chụp màn hình** — thay mọi địa chỉ, tên và tiêu đề trên
@@ -126,7 +128,7 @@ Biết trước giới hạn sẽ tiết kiệm cho bạn cả một vòng đán
   đã lưu và đường mạng của người đó. Vậy nên **hãy chạy 1.14.0 trên mọi instance
   dùng chung**. Bản cài một người dùng chưa bao giờ bị ảnh hưởng. Xem
   [Người dùng và phân quyền](Users-and-roles-vi).
-- **Tính năng AI vẫn bị ẩn trong 1.15.0.** Code nằm sẵn trong binary; giao diện
+- **Tính năng AI vẫn bị ẩn trong 1.16.0.** Code nằm sẵn trong binary; giao diện
   bị tắt. Ở bản này bạn không dùng được chúng, và wiki cũng không mô tả chúng
   cho tới khi chúng được bật. Nay AI là khu vực bị ẩn *duy nhất*: **Settings ▸
   Storage đã mở từ 1.14.0** — bộ máy blob filesystem ↔ S3 kèm nút kiểm tra kết
@@ -172,22 +174,39 @@ bản này.
 ## Toàn bộ trang
 
 **Bắt đầu** — [Installation](Installation-vi) ·
-[Configuration](Configuration-vi)
+[Configuration](Configuration-vi) ·
+[Setup wizard lần đầu và Setup Hub](Feature-Setup-wizard-vi)
 
-**Tham khảo** — [Người dùng và phân quyền](Users-and-roles-vi) · [Security](Security-vi) · [Operations](Operations-vi) ·
+**Tham khảo** — [Người dùng và phân quyền](Users-and-roles-vi) ·
+[Security](Security-vi) · [Operations](Operations-vi) ·
 [Troubleshooting](Troubleshooting-vi) · [FAQ](FAQ-vi)
 
-**Feature** — [Ảnh từ xa trong thư](Feature-Remote-images-vi) ·
-[Cache nội dung thư](Feature-Message-body-cache-vi) · [Tag](Feature-Tags-vi) ·
-[Server keyword](Feature-Server-keywords-vi) ·
-[Chế độ an toàn khi chụp màn hình](Feature-Screenshot-safe-mode-vi) ·
+**Đọc và phân loại** — [Tìm kiếm](Feature-Search-vi) ·
 [Đã gắn sao](Feature-Starred-vi) ·
-[Chuyển vào thư mục](Feature-Move-to-folder-vi) ·
+[Chuyển vào thư mục](Feature-Move-to-folder-vi) · [Tag](Feature-Tags-vi) ·
+[Server keyword](Feature-Server-keywords-vi) ·
 [Người gửi mute và VIP](Feature-Muted-and-VIP-senders-vi) ·
-[Tìm kiếm](Feature-Search-vi)
+[Unsubscribe shortlist](Feature-Unsubscribe-shortlist-vi) ·
+[Ảnh từ xa trong thư](Feature-Remote-images-vi) ·
+[Chế độ an toàn khi chụp màn hình](Feature-Screenshot-safe-mode-vi)
 
-Mỗi tính năng một trang; danh sách những gì đã có và những gì còn chưa được
-viết nằm ở `docs/wiki/_index.yml` trong repo nguồn.
+**Cài đặt và vận hành** — [Accounts (Tài khoản)](Feature-Accounts-vi) ·
+[Account groups](Feature-Groups-vi) ·
+[Connections và egress theo từng tài khoản](Feature-Connections-vi) ·
+[Sync và Sync Health](Feature-Sync-health-vi) ·
+[Rules & Signals](Feature-Rules-vi) · [Notifications](Feature-Notifications-vi) ·
+[Cài đặt Storage](Feature-Storage-vi) ·
+[Cache nội dung thư](Feature-Message-body-cache-vi) ·
+[Backup và restore](Feature-Backup-and-restore-vi) ·
+[Remote access](Feature-Remote-access-vi) ·
+[Resource monitor](Feature-Resource-monitor-vi) ·
+[Plan và license](Feature-License-vi)
+
+Ba mươi trang, mỗi tính năng một trang, cho cả ba ngôn ngữ. Hai tính năng cố ý
+không có trang: **bộ AI**, đang tắt trong bản này nên chưa được viết cho tới khi
+bạn thật sự dùng được, và **theme + ngôn ngữ theo từng người dùng**, đúng y như
+tên gọi. Bản đồ đầy đủ trang ↔ tính năng ↔ release nằm ở
+`docs/wiki/_index.yml` trong repo nguồn.
 
 ---
 
@@ -203,4 +222,4 @@ viết nằm ở `docs/wiki/_index.yml` trong repo nguồn.
 
 ---
 
-SkimMail · skimmail@base101.app · 2026-09-14 · commit `37dc713`
+SkimMail · skimmail@base101.app · 2026-09-15 · commit `767741a`

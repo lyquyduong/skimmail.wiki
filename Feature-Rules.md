@@ -98,10 +98,36 @@ A matched rule can do any combination of four things:
 - **Set tag** — writes a single tag onto the matched message, which you can
   then filter by from the inbox. One tag per message: if several rules match
   and more than one sets a tag, **the first matching rule in list order wins**.
-  See [Tags](Feature-Tags).
+  Since **1.16.0** a rule with this action also gets a **Backfill** button on
+  its row — see below. See [Tags](Feature-Tags).
 
 Rules are evaluated in list order and **every** matching rule fires — this is
 not a first-match-wins engine. The only first-match rule is the tag.
+
+## Applying a rule's tag to mail you already have
+
+**Since 1.16.0.** A rule's conditions still only ever evaluate live, at sync
+time, against newly inserted mail — nothing above this line changed. But a
+rule with a **Set tag** action now shows a **Backfill** button on its own row
+in Settings ▸ Rules, so turning one on does not mean waiting for the matching
+mail to arrive a second time.
+
+- **Preview costs nothing and changes nothing.** Backfill first counts how many
+  stored messages the rule would tag — a genuine dry run, not a button that
+  reports what it just did.
+- **It never overwrites a tag that is already there.** A message that already
+  carries a tag — from an earlier rule or from your own hand — is counted
+  separately, as already tagged, and left alone.
+- **It never sends a notification.** Applying a rule to years of stored mail
+  through the normal hit path would mean a matching number of notifications for
+  mail you read long ago; backfill only ever writes the tag column.
+- **A disabled rule can be previewed, never applied.** Seeing what a rule would
+  cover is how you decide whether to switch it on; Apply refuses until you do,
+  and the preview says so.
+- **It costs no network round-trip.** Re-evaluation reads the subject, sender
+  address and snippet already stored, re-running the OTP detector against them
+  when the rule needs it — there is no IMAP fetch and no migration behind any
+  of this.
 
 ## Testing a rule
 
@@ -115,13 +141,14 @@ says so and the in-app toast still works.
 
 | | |
 |---|---|
-| Available since | 1.4.0 (tag action 1.4.1, push action 1.5.0) |
+| Available since | 1.4.0 (tag action 1.4.1, push action 1.5.0, backfill 1.16.0) |
 | Role | operator |
 | Maximum rules | 100 |
 | Pattern length | 512 characters |
 | Tag length | 40 characters, counted in characters not bytes |
 | Evaluation window | messages dated within 48 hours of the sync |
 | Notification cap | 20 hits per account per sync run |
+| Backfill preview samples shown | 5 matched messages, by name |
 
 - **The notification cap is a flood guard, and it drops silently to you.** Once
   an account's sync run has produced 20 hits, further hits in that run are not
@@ -141,8 +168,10 @@ says so and the in-app toast still works.
   at all.
 - **It does not match on the body or on attachments.** Only subject, snippet,
   sender and scope are available at evaluation time.
-- **It does not run on demand.** There is no "apply rules to existing mail"
-  button, and adding a rule does not backfill tags onto mail already stored.
+- **It does not run its notify/toast/push actions on demand.** Those still
+  only ever fire live, at sync time, against new mail — there is no "apply
+  rules to existing mail" button for them. Only the tag action can be
+  backfilled onto mail already stored, with the Backfill button above.
 - **It does not run per user.** Rules are instance-wide.
 - **It is not a spam filter.** Muting a sender is the tool for that — see
   [Muted and VIP senders](Feature-Muted-and-VIP-senders).
@@ -151,10 +180,11 @@ says so and the in-app toast still works.
 
 - [Notifications](Feature-Notifications) — the channels a rule routes into, and
   the push gating chain
-- [Tags](Feature-Tags) — what the tag action writes and how to filter by it
+- [Tags](Feature-Tags) — what the tag action writes, manual tagging, and the
+  eraser (rename / merge / remove-everywhere)
 - [Sync and Sync Health](Feature-Sync-health) — the sync that rules run inside
 - [Security](Security) — why the OTP code is never persisted
 
 ---
 
-SkimMail · skimmail@base101.app · 2026-09-14 · commit `76610cb`
+SkimMail · skimmail@base101.app · 2026-09-15 · commit `767741a`
