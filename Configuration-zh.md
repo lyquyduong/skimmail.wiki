@@ -181,7 +181,9 @@ Plane 1 的方向相反：在 Plane 1 里设了变量就等于锁死输入框，
 | `FIREBASE_ENABLED` / `FIREBASE_CREDENTIALS` | 通过 Firebase（FCM）实现的移动端推送，可选；大多数自托管用户不需要这个——浏览器 Web Push 无需任何配置即可使用 | `false` / *(空)* |
 | `VAPID_PUBLIC` / `VAPID_PRIVATE` / `VAPID_SUBJECT` | 覆盖自动生成的 Web Push 密钥对 | *(空——会自动生成并保存一对密钥)* |
 | `UPDATE_FEED_URL` | 覆盖自我更新使用的发行版源地址（用于内网镜像） | *(空 = GitHub Releases)* |
+| `UPDATE_PUBKEY` | 用于验证自更新和插件 manifest 签名的 minisign 公钥。官方构建已内置该密钥；只在自定义构建上才需要设置 | *(自定义构建上为空 = 更新只停留在通知级别，插件 manifest 不做验签)* |
 | `REVOCATION_FEED_URL` | 覆盖获取已吊销授权码列表的地址 | *(空 = 默认源)* |
+| `SKIMMAIL_PLUGINS_URL` | 覆盖获取 `plugins.json`（Remote access / WireGuard engine 插件目录）的地址 | *(空 = 默认的 GitHub Pages manifest)* |
 
 `BLOB_ENCRYPT` 是本表中唯一默认*开启*的布尔开关，也是唯一把无法识别的值当作
 "开启"来处理的。这里其它每个开关都默认关闭——在那种情况下，读不懂一个值是无害

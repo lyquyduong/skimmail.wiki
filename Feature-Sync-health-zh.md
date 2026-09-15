@@ -40,8 +40,12 @@ bundle、检测一次性验证码、记录 `List-Unsubscribe` 头，并评估你
 ## 同步深度
 
 同步深度就是邮件头窗口：SkimMail 向前追溯多远。默认是 **30 天**；预设为 30、90 和
-**全部历史**（`0`）。可以在设置 ▸ Sync 里为整个实例设定，也可以在设置 ▸ Accounts
-里**按账户覆盖**。
+**全部历史**（`0`）。
+
+**它是一个按账户的设置，而且只按账户生效。** 请在账户本身上设定——在“添加账户”表单
+里，或之后在设置 ▸ Accounts 中该账户的编辑界面里。设置 ▸ Sync 上**确实**有一个
+“默认同步深度”字段，而它目前什么也不会改变；`SYNC_DEPTH_DAYS` 也一样。两者都在下面
+的表格部分解释——在依赖它们之前请先读那一段。
 
 它值得有意识地选择，因为好几个别的功能都继承了它的视野。窗口之外的邮件从不会被抓取，
 因此它无法本地搜索、加了星标也进不了“已加星标”视图，并且永远不会获得退订短名单赖以
@@ -91,14 +95,24 @@ bundle、检测一次性验证码、记录 `List-Unsubscribe` 头，并评估你
 | Background poll interval | 300 秒（最低 30） | 下次重启 |
 | Client idle grace | 1800 秒 | 下次重启 |
 | Idle downscale when no client | 关 | 下次重启 |
-| 默认同步深度 | 30 天 | 每次同步 |
+| 默认同步深度 | 30 天 | **什么都不会——见下文** |
 | Stop after failed attempts | 3（0–50） | 立即 |
 
 对应的环境变量是 `MAX_CONCURRENT_SYNCS`、`SYNC_RATE_PER_MIN`、
 `MAX_IDLE_CONNECTIONS`、`BACKGROUND_POLL_INTERVAL`、`CLIENT_IDLE_GRACE`、
-`IDLE_DOWNSCALE_WHEN_NO_CLIENT`、`SYNC_DEPTH_DAYS` 和 `SYNC_MAX_RETRIES`。它们提供
-的是**默认值**；在设置 ▸ Sync 里保存的值存在数据库中，从那以后守护进程用的就是它。
-哪个平面优先、为什么，见[配置](Configuration-zh)。
+`IDLE_DOWNSCALE_WHEN_NO_CLIENT`、`SYNC_DEPTH_DAYS` 和 `SYNC_MAX_RETRIES`。除了
+「默认同步深度」这一行，其余每一行它们提供的都是**默认值**；在设置 ▸ Sync 里
+保存的值存在数据库中，从那以后守护进程用的就是它。哪个平面优先、为什么，见
+[配置](Configuration-zh)。
+
+**「默认同步深度」会被保存，但没有任何东西读取它。** 这一项并不是它名字暗示
+的那种「每次同步」都会生效的数字：一旦账户已经存在，同步流程里没有任何代码
+会去读这个界面保存的 `sync_depth_days`，也不会去读 `SYNC_DEPTH_DAYS`。每个账
+户都有自己**独立**的 `sync_depth_days` 列，在账户创建的那一刻就被固定为
+30——无论是 Add Account 表单还是服务器自己的兜底逻辑，都把 30 写死，不看这个
+设置也不看环境变量（具体发生在哪里见[Accounts](Feature-Accounts-zh)）。如果
+想要不同的同步窗口，请在账户创建之后，到那个账户自己的编辑界面里单独设置。
+在这里改这个数字，只会改变这个界面自己记住的数字。
 
 如果你跑在一台小机器上，**Idle downscale** 值得了解：在宽限期内没有任何客户端连接
 之后，活跃的 IDLE 连接会退回轮询以省内存。它从不停止同步——它只改变服务器等待的方

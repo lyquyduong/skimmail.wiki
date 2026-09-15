@@ -195,7 +195,9 @@ really were the only way. See [Message body cache](Feature-Message-body-cache).
 | `FIREBASE_ENABLED` / `FIREBASE_CREDENTIALS` | Optional mobile push via Firebase (FCM); most self-hosters don't need this — browser Web Push works with no setup | `false` / *(empty)* |
 | `VAPID_PUBLIC` / `VAPID_PRIVATE` / `VAPID_SUBJECT` | Override the auto-generated Web Push keypair | *(empty — a keypair is generated and stored automatically)* |
 | `UPDATE_FEED_URL` | Override the self-update release feed (air-gapped mirrors) | *(empty = GitHub Releases)* |
+| `UPDATE_PUBKEY` | The minisign public key that verifies self-update and plugin-manifest signatures. Official builds already have it linked in; set this only on a custom build | *(empty on a custom build = notify-only updates, unsigned plugin manifest)* |
 | `REVOCATION_FEED_URL` | Override where the revoked-license-id list is fetched from | *(empty = default feed)* |
+| `SKIMMAIL_PLUGINS_URL` | Override where `plugins.json` (the Remote access / WireGuard engine plugin catalog) is fetched from | *(empty = the default GitHub Pages manifest)* |
 
 `BLOB_ENCRYPT` is the only default-*on* boolean in this table, and it is the
 only one that treats an unrecognised value as "on". Every other switch here

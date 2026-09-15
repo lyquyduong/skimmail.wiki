@@ -194,7 +194,9 @@ là con đường duy nhất. Xem [Cache nội dung thư](Feature-Message-body-c
 | `FIREBASE_ENABLED` / `FIREBASE_CREDENTIALS` | Push trên di động qua Firebase (FCM), tuỳ chọn; hầu hết người tự host không cần cái này — Web Push trên trình duyệt hoạt động mà không cần cấu hình gì | `false` / *(rỗng)* |
 | `VAPID_PUBLIC` / `VAPID_PRIVATE` / `VAPID_SUBJECT` | Ghi đè cặp khoá Web Push được tự sinh | *(rỗng — một cặp khoá được tự sinh và lưu lại)* |
 | `UPDATE_FEED_URL` | Ghi đè release feed cho self-update (dùng cho mirror air-gapped) | *(rỗng = GitHub Releases)* |
+| `UPDATE_PUBKEY` | Khoá công khai minisign dùng xác minh self-update và chữ ký manifest plugin. Bản build chính thức đã gắn sẵn; chỉ đặt biến này trên bản build tuỳ chỉnh | *(rỗng trên bản build tuỳ chỉnh = update chỉ dừng ở thông báo, manifest plugin không được xác minh)* |
 | `REVOCATION_FEED_URL` | Ghi đè nơi lấy danh sách license-id đã bị thu hồi | *(rỗng = feed mặc định)* |
+| `SKIMMAIL_PLUGINS_URL` | Ghi đè nơi tải `plugins.json` (danh mục plugin Remote access / WireGuard engine) | *(rỗng = manifest GitHub Pages mặc định)* |
 
 `BLOB_ENCRYPT` là boolean duy nhất trong bảng này mặc định *bật*, và cũng là
 cái duy nhất coi một giá trị không nhận diện được là "bật". Mọi công tắc khác ở

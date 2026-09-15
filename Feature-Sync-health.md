@@ -48,9 +48,14 @@ resets its consecutive-failure counter.
 ## Sync depth
 
 Sync depth is the header window: how far back SkimMail asks for. The default is
-**30 days**; the presets are 30, 90 and **full history** (`0`). It can be set
-instance-wide in Settings ▸ Sync and **overridden per account** in
-Settings ▸ Accounts.
+**30 days**; the presets are 30, 90 and **full history** (`0`).
+
+**It is a per-account setting, and only a per-account setting.** Set it on the
+account — in the Add Account form, or afterwards in that account's edit screen
+in Settings ▸ Accounts. There *is* a "Default sync depth" field on
+Settings ▸ Sync, and it currently changes nothing; so does `SYNC_DEPTH_DAYS`.
+Both are explained under [Tuning the scheduler](#Tuning-the-scheduler) below —
+read that before relying on either.
 
 It is worth choosing deliberately, because several other features inherit their
 horizon from it. Mail outside the window is never fetched, so it cannot be
@@ -108,15 +113,27 @@ dead proxy. Fix the cause, then press **Resume sync**.
 | Background poll interval | 300 s (minimum 30) | next restart |
 | Client idle grace | 1800 s | next restart |
 | Idle downscale when no client | off | next restart |
-| Default sync depth | 30 days | per sync |
+| Default sync depth | 30 days | **nothing — see below** |
 | Stop after failed attempts | 3 (0–50) | immediately |
 
 The corresponding environment variables are `MAX_CONCURRENT_SYNCS`,
 `SYNC_RATE_PER_MIN`, `MAX_IDLE_CONNECTIONS`, `BACKGROUND_POLL_INTERVAL`,
 `CLIENT_IDLE_GRACE`, `IDLE_DOWNSCALE_WHEN_NO_CLIENT`, `SYNC_DEPTH_DAYS` and
-`SYNC_MAX_RETRIES`. They supply the **defaults**; a value saved in
-Settings ▸ Sync is stored in the database and is what the daemon uses from then
-on. Which plane wins, and why, is [Configuration](Configuration).
+`SYNC_MAX_RETRIES`. For every row above except "Default sync depth", they
+supply the **default**, and a value saved in Settings ▸ Sync is stored in the
+database and is what the daemon uses from then on. Which plane wins, and why,
+is [Configuration](Configuration).
+
+**"Default sync depth" is saved, and nothing reads it.** This one is not the
+"per sync" figure it looks like: nothing in the sync path ever consults the
+`sync_depth_days` this screen persists, or `SYNC_DEPTH_DAYS` either, once an
+account exists. Every account gets its **own** `sync_depth_days` column, fixed
+at exactly 30 the moment the account is created (both the Add Account form and
+the server's own fallback hardcode 30, regardless of this setting or the
+environment) — see [Accounts](Feature-Accounts) for where that actually
+happens. If you want a different sync window, set it per account after
+creation, in that account's own edit screen. Changing the number here changes
+only the number this screen remembers.
 
 **Idle downscale** is worth knowing about if you run on a small box: after the
 grace period with no client connected, live IDLE connections are dropped back
