@@ -428,6 +428,46 @@ chuyển, nên một lệnh bị từ chối không thay đổi gì cả.
 **Cách sửa.** Chọn đúng tài khoản của lá thư ở sidebar trước, rồi mở thư và
 chuyển. Xem [Chuyển vào thư mục](Feature-Move-to-folder-vi).
 
+## Mở khoá xong lại thấy "Your first mailbox" thay vì hộp thư của bạn
+
+**Triệu chứng (từ 1.9.0 đến 1.16.1).** Màn hình khoá bật lên, và trước khi
+bạn gõ passcode thì trang được tải lại — bạn nhấn F5, trình duyệt cho tab
+ngủ, laptop thức dậy, hoặc bạn chỉ đơn giản mở lại app. Gõ passcode xong,
+thay vì hộp thư bạn lại thấy màn hình lần-đầu "Your first mailbox", trên một
+instance đang có rất nhiều thư. Chỉ có tải lại trang lần nữa mới sửa được.
+
+**Nguyên nhân.** Lock khi rảnh đã được server thực thi từ 1.9.0: trong lúc
+session đang khoá, mọi route API — trừ một vài route — đều trả `423 Locked`,
+kể cả route liệt kê hộp thư của bạn. Trước 1.16.2, code phía client nạp danh
+sách account bắt mọi lỗi — kể cả `423` đó — và ghi lại thành "bạn có 0 hộp
+thư", đúng là trạng thái vẽ ra màn hình setup. Component hiển thị thư của bạn
+cố tình không bao giờ unmount (để unlock không làm mất vị trí cuộn hay một
+bản nháp đang mở), và cũng chính vì thế không có gì tự chạy lại lượt nạp đó —
+chỉ tải lại toàn trang mới khởi động lại được, nên triệu chứng trông giống
+một lỗi hiển thị hơn là một vấn đề của lock.
+
+Cùng một lỗi — một request thất bại bị ghi lại thành rỗng thay vì thành thất
+bại — xuất hiện ở nhiều chỗ khác cùng lúc: một lượt tải thư thất bại vẽ ra
+"Inbox Zero", một danh sách folder thất bại thì biến mất thay vì báo lỗi,
+danh sách phiên đăng nhập ở Settings ▸ Security có thể nói "không có phiên
+nào đang hoạt động" trong khi bạn đang đọc nó từ chính bên trong một phiên,
+và setup hub có thể báo chưa kết nối hộp thư nào trên một instance đang có
+nhiều hộp thư. Không cái nào trong số này cần đến lock mới kích hoạt được —
+bất kỳ kết nối bị rớt hay lỗi 5xx nào trong lúc một trong các danh sách này
+đang tải cũng cho ra cùng một câu trả lời sai và im lặng như vậy.
+
+**Cách sửa.** Nâng cấp lên **1.16.2**. Danh sách hộp thư — và mọi danh sách
+khác bị ảnh hưởng — giờ phân biệt "bị từ chối" khác "rỗng" khác "vẫn đang
+tải", và một `423` từ một session đang khoá luôn đi tới lớp phủ khoá thay vì
+một màn lỗi. Ngay khi bạn mở khoá, danh sách hộp thư được nạp lại tự động;
+bạn không cần tải lại trang nữa. 1.16.2 cũng khép lại một lỗ hổng liên quan:
+trước đây một session bị khoá chỉ khoá đúng cái tab đã kích hoạt nó, nên một
+tab thứ hai đang mở vẫn hiển thị thư của bạn mà không có lớp phủ nào cả — xem
+[Bảo mật](Security-vi#screen-lock) để biết các tab giờ đồng bộ với nhau ra
+sao, và vì sao một lỗi server lúc khởi động (5xx) không còn hiện ra như màn
+đăng nhập nữa. Hành vi cũ không có rủi ro mất dữ liệu — tải lại trang luôn
+khôi phục được — và không có gì cần dọn dẹp sau khi nâng cấp.
+
 ## Thêm hai mục nữa, liên quan gần
 
 **Restore một backup lại hỏi claim code.** Một backup không mang theo
@@ -448,4 +488,4 @@ mã được credential của chính nó — xem [Security](Security-vi) để b
 
 ---
 
-SkimMail · skimmail@base101.app · 2026-09-14 · commit `37dc713`
+SkimMail · skimmail@base101.app · 2026-09-16 · commit `19618b9`

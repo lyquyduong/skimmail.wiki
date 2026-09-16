@@ -433,6 +433,47 @@ the mail server accepts the move, so a refused move changes nothing.
 **Fix.** Select the message's own account in the sidebar first, then open the
 message and move it. See [Move to folder](Feature-Move-to-folder).
 
+## After unlocking, you land on "Your first mailbox" instead of your inbox
+
+**Symptom (1.9.0 through 1.16.1).** The screen lock came on, and before you
+typed your passcode the page reloaded — you pressed F5, the browser put the
+tab to sleep, your laptop woke up, or you just reopened the app. You type
+your passcode and instead of your inbox you get the first-run "Your first
+mailbox" screen, on an instance that has plenty of mail. Reloading the page
+again is the only thing that fixes it.
+
+**Cause.** The idle lock has been server-enforced since 1.9.0: while a
+session is locked, every API route but a handful answers `423 Locked`,
+including the one that lists your mailboxes. Before 1.16.2, the client code
+that loads your account list caught any failure — including that `423` —
+and wrote it down as "you have zero mailboxes", which is exactly the state
+that draws the setup screen. The component that shows your mail is
+deliberately never unmounted (so unlocking doesn't lose your scroll position
+or an open draft), which is also why nothing ever re-ran that load on its
+own — only a full page reload started it again, which is why the symptom
+looked like a display bug rather than a lock problem at all.
+
+The same mistake — a failed request recorded as an empty one rather than a
+failure — showed up in several other places at once: a failed message load
+rendered "Inbox Zero", a failed folder list disappeared instead of showing
+an error, the sessions list in Settings ▸ Security could claim "no active
+sessions" while you read it from inside one, and the setup hub could report
+no mailbox connected on an instance that had several. None of these needed
+the lock specifically to trigger — any dropped connection or 5xx while one
+of these lists was loading produced the same wrong, quiet answer.
+
+**Fix.** Upgrade to **1.16.2**. The account list — and every other list this
+affected — now tells "refused" apart from "empty" apart from "still
+loading", and a `423` from a locked session always routes to the lock
+overlay rather than an error screen. The moment you unlock, the mailbox list
+is fetched again automatically; you no longer need to reload the page.
+1.16.2 also closed a related gap: a locked session used to lock only the tab
+that triggered it, so a second open tab kept showing your mail with no
+overlay at all — see [Security](Security#screen-lock) for how tabs now stay
+in sync, and why a boot-time server error (a 5xx) is no longer shown as the
+login screen. There is no data-loss risk from the old behaviour — reloading
+always recovered it — and nothing to clean up after upgrading.
+
 ## Bonus: two more, closely related
 
 **Restoring a backup asks for a claim code again.** A backup that carries no
@@ -452,4 +493,4 @@ rather than run without being able to decrypt its own credentials — see
 
 ---
 
-SkimMail · skimmail@base101.app · 2026-09-14 · commit `37dc713`
+SkimMail · skimmail@base101.app · 2026-09-16 · commit `19618b9`

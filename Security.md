@@ -93,6 +93,45 @@ Plane 2 (see [Configuration](Configuration)):
 | Auto-lock after | `AUTO_LOCK_MINUTES` (`0` = never) | Idle minutes before the client locks itself |
 | Session expires after | `SESSION_TTL_HOURS` (`720` = 30 days) | How long a sign-in lasts before you must sign in again |
 
+**Since 1.16.2, the lock holds across every open tab, not just the one that
+triggered it.** The lock has always lived on the session row, so it was
+already *shared* — but before 1.16.2, whether a given tab *drew* the overlay
+was separate, per-tab state, so a second tab open on the same session kept
+showing a fully rendered mailbox with no overlay at all. That defeats most of
+what an idle lock is for. Tabs now exchange a hint through `localStorage` on
+every lock and unlock, and the two directions are treated asymmetrically on
+purpose — this asymmetry is the actual security property, not an
+implementation detail:
+
+- a **locked** hint draws the overlay in every other tab immediately —
+  fail-closed, so the worst a forged hint can do is show the passcode prompt
+  to someone who then still has to type the real passcode;
+- an **unlocked** hint never lifts the overlay by itself. It only makes the
+  tab ask the server again (`/api/auth/me`), and the overlay lifts only when
+  the **server's own answer** says the session is unlocked.
+
+Without that asymmetry, a same-origin script could dismiss the lock screen
+just by writing a `localStorage` key — which is exactly the defect 1.9.0
+fixed, back when the lock was still an overlay drawn over a workspace that
+never unmounted.
+
+**Also since 1.16.2: a refusal is no longer recorded as an empty result.**
+Before this release, a page that reloaded while the lock was up asked for
+your mailbox list, was refused with `423` because the session was locked, and
+wrote that refusal down as "you have no mailboxes yet" — drawing the
+first-run "Your first mailbox" screen *underneath* the lock overlay, on an
+instance that had mail the whole time. Typing your passcode revealed that
+screen instead of your inbox; only a full page reload recovered. The same
+class of bug showed up as a failed message load rendering "Inbox Zero", a
+failed folder list disappearing instead of reporting an error, and the
+sessions list above being able to say "no active sessions" while read from
+inside one. None of these were a lock-specific fix — a `423` from any locked
+session now always routes to the lock overlay instead of an error screen,
+loading and empty are no longer the same state, and only a genuine **401**
+is treated as being signed out. See
+[Troubleshooting](Troubleshooting#after-unlocking-you-land-on-your-first-mailbox-instead-of-your-inbox)
+for the exact symptom this replaces.
+
 ## Trusted proxies
 
 `X-Forwarded-For` is a header the client *starts* and each proxy in front of
@@ -285,4 +324,4 @@ cached bodies really are unreadable without the unlock secret.
 
 ---
 
-SkimMail · skimmail@base101.app · 2026-09-14 · commit `37dc713`
+SkimMail · skimmail@base101.app · 2026-09-16 · commit `19618b9`

@@ -92,6 +92,44 @@ thuộc Plane 2 (xem [Configuration](Configuration-vi)):
 | Auto-lock after | `AUTO_LOCK_MINUTES` (`0` = không bao giờ) | Số phút không hoạt động trước khi client tự khoá |
 | Session expires after | `SESSION_TTL_HOURS` (`720` = 30 ngày) | Một lần đăng nhập kéo dài bao lâu trước khi phải đăng nhập lại |
 
+**Từ 1.16.2, lock giữ nguyên trên mọi tab đang mở, không chỉ tab kích hoạt
+nó.** Lock luôn nằm ở hàng session, nên nó vốn đã *dùng chung* — nhưng trước
+1.16.2, việc một tab cụ thể có *vẽ* lớp phủ hay không lại là state React
+riêng của từng tab, nên một tab thứ hai mở cùng session vẫn hiện nguyên một
+hộp thư đã render đầy đủ, không hề có lớp phủ. Điều đó phá gần hết lý do
+idle lock tồn tại. Các tab giờ trao đổi một tín hiệu qua `localStorage` mỗi
+khi khoá/mở khoá, và cố tình xử lý hai chiều **không đối xứng** — chính sự
+không đối xứng này mới là tính chất bảo mật, không phải chi tiết cài đặt:
+
+- một tín hiệu **locked** vẽ lớp phủ ở mọi tab khác ngay lập tức — fail-closed,
+  nên điều tệ nhất một tín hiệu giả tạo ra được là hiện màn hình nhập passcode
+  cho một người rồi vẫn phải gõ đúng passcode thật;
+- một tín hiệu **unlocked** không bao giờ tự gỡ lớp phủ. Nó chỉ khiến tab đó
+  hỏi lại server (`/api/auth/me`), và lớp phủ chỉ gỡ khi **chính câu trả lời
+  của server** nói session đã mở khoá.
+
+Thiếu sự không đối xứng đó, một script cùng-origin có thể gỡ màn khoá chỉ
+bằng cách ghi một key `localStorage` — tái lập đúng khiếm khuyết mà 1.9.0 đã
+sửa, hồi lớp khoá còn là một lớp phủ vẽ lên trên một workspace không bao giờ
+unmount.
+
+**Cũng từ 1.16.2: một lời từ chối không còn bị ghi lại thành kết quả rỗng.**
+Trước bản này, một trang được reload trong lúc đang khoá sẽ hỏi danh sách hộp
+thư, bị từ chối với `423` vì session đang khoá, và ghi lời từ chối đó thành
+"bạn chưa có hộp thư nào" — vẽ ra màn hình lần-đầu "Your first mailbox"
+*bên dưới* lớp phủ khoá, trên một instance vẫn luôn có thư suốt thời gian đó.
+Gõ passcode xong lại lộ ra màn hình đó thay vì hộp thư của bạn; chỉ reload
+toàn trang mới khôi phục được. Cùng một loại lỗi này còn xuất hiện ở: một lượt
+tải thư thất bại vẽ ra "Inbox Zero", một danh sách folder thất bại thì biến
+mất thay vì báo lỗi, và danh sách phiên đăng nhập ở trên có thể nói "không có
+phiên nào đang hoạt động" trong khi đang đọc từ chính bên trong một phiên như
+vậy. Không cái nào trong số này là bản vá riêng cho lock — một `423` từ bất kỳ
+session đang khoá nào giờ luôn đi tới lớp phủ khoá thay vì một màn lỗi, "đang
+tải" và "rỗng" không còn là cùng một trạng thái nữa, và chỉ một **401** thật
+sự mới được coi là đã đăng xuất. Xem
+[Xử lý sự cố](Troubleshooting-vi#mở-khoá-xong-lại-thấy-your-first-mailbox-thay-vì-hộp-thư-của-bạn)
+để biết đúng triệu chứng mà bản vá này thay thế.
+
 ## Trusted proxy
 
 `X-Forwarded-For` là một header mà client *bắt đầu viết* và mỗi proxy đứng
@@ -283,4 +321,4 @@ cache thật sự không đọc được nếu thiếu unlock secret.
 
 ---
 
-SkimMail · skimmail@base101.app · 2026-09-14 · commit `37dc713`
+SkimMail · skimmail@base101.app · 2026-09-16 · commit `19618b9`
