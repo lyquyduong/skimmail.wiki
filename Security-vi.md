@@ -36,9 +36,19 @@ trỏ bạn sang `--rotate`.
 từng cách cài):
 
 ```bash
-sudo journalctl -u skimmail | grep 'claim code'   # apt — bắt buộc sudo
-docker logs skimmail 2>&1 | grep 'claim code'     # Docker
+sudo journalctl -u skimmail | grep 'claim code'          # apt — bắt buộc sudo
+docker compose logs skimmail 2>&1 | grep 'claim code'    # Docker Compose — container không tên là skimmail
+docker logs skimmail 2>&1 | grep 'claim code'            # docker run --name skimmail
 ```
+
+**Trước 1.17.0, trang này (và màn hình first-run của wizard) chỉ hiện dạng
+`docker logs`.** Lệnh đó hỏng dưới Compose: file `docker-compose.yml` được
+publish đặt tên project là `skimmail` mà không có `container_name`, nên
+container thật là `skimmail-skimmail-1`, không phải `skimmail`. `docker
+compose logs <service>` tra theo tên service trong file compose bất kể tên
+container thật là gì, đó là lý do nó là dạng đúng cho một bản triển khai
+Compose. Đã sửa ở 1.17.0 (SKIMMAIL-190). Xem [Installation](Installation-vi)
+để biết giải thích đầy đủ và lệnh chính xác cho từng cách cài.
 
 Mất code, hoặc log đã xoay vòng qua mất rồi? Tạo một code mới — code cũ ngừng
 dùng được ngay khi bạn làm việc này:
@@ -321,4 +331,4 @@ cache thật sự không đọc được nếu thiếu unlock secret.
 
 ---
 
-SkimMail · skimmail@base101.app · 2026-09-16 · commit `19618b9`
+SkimMail · skimmail@base101.app · 2026-09-17 · commit `97c7846`

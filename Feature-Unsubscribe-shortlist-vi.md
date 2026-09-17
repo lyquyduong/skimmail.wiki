@@ -59,6 +59,14 @@ tới tổng số, và danh sách giới hạn ở **20**. Mỗi dòng hiện đ
 M`, và một thanh vẽ tỷ lệ chưa đọc — vốn là toàn bộ lý lẽ cho việc cắt người gửi
 đó, được vẽ ra thay vì để bạn tự suy.
 
+**Trước 1.17.0, việc gom nhóm so sánh nhầm chuỗi.** Câu truy vấn gom theo toàn
+bộ dòng `From`, chứ không phải địa chỉ bên trong nó, nên một người gửi từng đổi
+tên hiển thị — *Weekly Digest*, rồi *Shop Weekly*, rồi *Shop Weekly Deals* — bị
+đếm thành ba người gửi riêng biệt, nhỏ hơn, thay vì một. Trên một hộp thư thật
+đo được khi sửa lỗi này, một domain đã vỡ thành mười chín nhóm trên 59 thư, mỗi
+nhóm đều quá nhỏ để vượt mốc 3 thư. Đã sửa ở 1.17.0 (SKIMMAIL-189): việc gom
+nhóm giờ dựa trên địa chỉ, thứ không đổi theo tên hiển thị.
+
 Header `List-Unsubscribe` được đọc **trong lúc sync**, từ 1.15.0 trở đi. Thư
 được cache bởi phiên bản cũ không mang tín hiệu này cho tới khi một lần sync gặp
 lại nó, còn thư cũ hơn cửa sổ sync của tài khoản thì không bao giờ. Đó là lý do
@@ -92,6 +100,14 @@ của bạn, rồi hành động theo đó. Bốn kết cục, cộng thêm mộ
 **Mute** ghi một cờ cục bộ lên người gửi. Không có gì rời khỏi server của bạn,
 nó có hiệu lực ngay, và thư của người gửi đó thôi xuất hiện trong các danh sách
 inbox.
+
+**Trước 1.17.0, cả hai nửa sau đây đều không hoạt động một khi `From` của người
+gửi mang tên hiển thị — tức là gần như mọi người gửi.** Việc kiểm tra "đã mute
+chưa", và việc tra cứu URL huỷ đăng ký đã cache, đều so sánh địa chỉ trên bản
+ghi người gửi với *toàn bộ* dòng `From`, nên không bao giờ khớp được. Một người
+gửi bạn đã mute vẫn cứ được đề xuất lại mỗi lần bạn mở lại màn hình này, và một
+URL SkimMail đã tìm thấy và cache cho một người gửi thì không bao giờ tìm lại
+được nữa. Cả hai đã được sửa ở 1.17.0 (SKIMMAIL-189).
 
 **Huỷ đăng ký là nói cho người gửi biết địa chỉ của bạn còn sống và có người
 đọc.** Với một newsletter đàng hoàng thì điều đó ổn và là kết cục sạch sẽ hơn.
@@ -143,6 +159,10 @@ không có gì được gửi tới người gửi nào — vì danh sách này 
 - **Người gửi đã mute bị loại khỏi danh sách nhưng vẫn được đếm là bulk sender.**
   Con số "N bulk sender" trả lời câu hỏi *ở đây có thư hàng loạt hay không*, và
   một người gửi bạn đã mute là thư hàng loạt bạn đã xử lý rồi.
+- **Việc mute từ màn hình này chỉ thực sự loại bỏ được người gửi kể từ 1.17.0.**
+  Trước đó, phép kiểm tra loại trừ không thể khớp với một người gửi có tên hiển
+  thị, nên người gửi đã mute vẫn cứ hiện lại ở đây dù việc mute đã có hiệu lực ở
+  mọi nơi khác.
 - **Thư nằm ngoài cửa sổ sync của tài khoản là vô hình với tính năng này**, theo
   cả hai hướng: nó không được đếm và header của nó không bao giờ được đọc.
 - **Số đếm của một người gửi có thể giảm vì sync đã đối chiếu và xoá một dòng
@@ -182,4 +202,4 @@ không có gì được gửi tới người gửi nào — vì danh sách này 
 
 ---
 
-SkimMail · skimmail@base101.app · 2026-09-15 · commit `4e7fdbd`
+SkimMail · skimmail@base101.app · 2026-09-17 · commit `97c7846`

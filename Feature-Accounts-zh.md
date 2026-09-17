@@ -68,15 +68,21 @@ groups](Feature-Groups-zh)）、重新指定出口、bind address、同步深度
 Outlook token，不是你在原地「重新认证」就能解决的；正确做法是删除这个账户，
 再通过授权同意界面重新连接一次，这也正是获取新 token 的方式。
 
-## 一个真实的坑：按账户的同步深度永远默认 30
+## 同步深度：先是实例默认值，再是按账户覆盖
 
-每个账户都有自己的 `sync_depth_days`，在账户**创建的那一刻就被固定为 30
-天**——如果你没有输入其他数字，Add Account 表单和服务器自己的校验都会把 30
-写死，两者都完全不参考 `SYNC_DEPTH_DAYS` 环境变量，也不参考 **Settings ▸
-Sync** 里的「Default sync depth」字段。那个 Settings ▸ Sync 字段会被保存，但
-在任何真正同步邮件的代码里都不会被读取——见[同步与同步健康](Feature-Sync-health-zh)
-里的这项发现。如果你想让某个邮箱同步得比 30 天更深（或更浅），需要在那个账
-户上显式设置，可以在添加时设置，也可以之后在它的编辑界面里设置。
+每个账户都有自己的 `sync_depth_days`，它一开始的数值来自实例默认值——
+**Settings ▸ Sync ▸ Default sync depth**（如果那里没有设置，就退回到
+`SYNC_DEPTH_DAYS` 环境变量；如果两者都没设置，就是 30 天）。在 Add Account
+表单里输入一个数字，会为那个账户覆盖这个值，因为最具体的答案总是胜出。
+
+**在 1.17.0 之前，这个默认值被忽略了。** 创建账户的代码把 30 天写死，所以一
+个选择了 90 天——或者全部历史——的运维者，得到的账户依旧同步 30 天，日志里
+什么都没有，Settings 界面还继续显示他们选过的那个数字。如果你在旧版本上设置
+过那个字段，却想不通为什么什么都没变，原因就在这里。
+
+**修改默认值不会移动你已有的账户。** 它只适用于修改之后新创建的账户。已有的
+邮箱会在自己那一行上保留原来的数字，这是有意为之：为某个账户选定的窗口，不
+应该因为实例默认值之后又变了就被改写。要改一个已有账户，编辑那个账户本身。
 
 ## 删除一个账户
 
@@ -120,8 +126,8 @@ Sync** 里的「Default sync depth」字段。那个 Settings ▸ Sync 字段会
   其成员的设置
 - [Connections](Feature-Connections-zh) —— 按账户的出口（代理、WireGuard、
   relay），以及当已分配的出口被禁用或删除时会发生什么
-- [同步与同步健康](Feature-Sync-health-zh) —— 自动停止、状态面板，以及那个
-  什么都不做的「Default sync depth」设置
+- [同步与同步健康](Feature-Sync-health-zh) —— 自动停止、状态面板，以及新账
+  户据以起步的「Default sync depth」
 - [Plan and license](Feature-License-zh) —— Community/Sponsor/Pro 的账户数
   量限制
 - [配置](Configuration-zh) —— OAuth 客户端相关的环境变量和 `BASE_URL`
@@ -130,4 +136,4 @@ Sync** 里的「Default sync depth」字段。那个 Settings ▸ Sync 字段会
 
 ---
 
-SkimMail · skimmail@base101.app · 2026-09-15 · commit `dffbb18`
+SkimMail · skimmail@base101.app · 2026-09-17 · commit `97c7846`

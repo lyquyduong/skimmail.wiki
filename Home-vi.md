@@ -8,7 +8,7 @@ Outlook, đóng gói thành một binary Go duy nhất đã nhúng sẵn giao di
 SQLite nằm sẵn bên trong, nên một bản cài chạy được không cần database server,
 không cần message queue, không cần bất kỳ dịch vụ ngoài nào.
 
-> **Bản hiện tại: 1.16.2** (16/09/2026) · Linux và macOS, amd64 và arm64 ·
+> **Bản hiện tại: 1.17.0** (17/09/2026) · Linux và macOS, amd64 và arm64 ·
 > Community Edition miễn phí.
 
 ---
@@ -128,7 +128,7 @@ Biết trước giới hạn sẽ tiết kiệm cho bạn cả một vòng đán
   đã lưu và đường mạng của người đó. Vậy nên **hãy chạy 1.14.0 trên mọi instance
   dùng chung**. Bản cài một người dùng chưa bao giờ bị ảnh hưởng. Xem
   [Người dùng và phân quyền](Users-and-roles-vi).
-- **Tính năng AI vẫn bị ẩn trong 1.16.2.** Code nằm sẵn trong binary; giao diện
+- **Tính năng AI vẫn bị ẩn trong 1.17.0.** Code nằm sẵn trong binary; giao diện
   bị tắt. Ở bản này bạn không dùng được chúng, và wiki cũng không mô tả chúng
   cho tới khi chúng được bật. Nay AI là khu vực bị ẩn *duy nhất*: **Settings ▸
   Storage đã mở từ 1.14.0** — bộ máy blob filesystem ↔ S3 kèm nút kiểm tra kết
@@ -222,4 +222,4 @@ tên gọi. Bản đồ đầy đủ trang ↔ tính năng ↔ release nằm ở
 
 ---
 
-SkimMail · skimmail@base101.app · 2026-09-16 · commit `19618b9`
+SkimMail · skimmail@base101.app · 2026-09-17 · commit `97c7846`

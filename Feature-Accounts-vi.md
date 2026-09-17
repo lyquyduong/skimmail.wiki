@@ -79,16 +79,25 @@ hết hạn hay bị thu hồi ở phía provider không phải thứ bạn "re-
 tại chỗ; cách sửa là xoá tài khoản rồi connect lại qua màn hình đồng ý, đó
 cũng chính là cách lấy một token mới.
 
-## Một cái bẫy thật: sync depth theo tài khoản luôn mặc định 30
+## Sync depth: instance default, rồi đến override theo từng tài khoản
 
-Mỗi tài khoản có `sync_depth_days` của riêng nó, cố định đúng **30 ngày ngay
-lúc tài khoản được tạo** — cả form Add Account lẫn việc xác thực của server
-đều đóng cứng 30 khi bạn không gõ số khác, và không cái nào tham khảo biến
-môi trường `SYNC_DEPTH_DAYS` hay trường "Default sync depth" ở **Settings ▸
-Sync** cả. Trường đó ở Settings ▸ Sync được lưu nhưng không gì đọc nó khi
-thực sự sync mail — xem phát hiện ở [Sync và Sync Health](Feature-Sync-health-vi).
-Nếu muốn một hộp thư sync xa hơn (hay gần hơn) 30 ngày, hãy đặt rõ ràng trên
-chính tài khoản đó, lúc thêm hoặc sau này trong màn hình sửa của nó.
+Mỗi tài khoản có `sync_depth_days` của riêng nó, và con số nó bắt đầu với là
+instance default lấy từ **Settings ▸ Sync ▸ Default sync depth** (nếu không
+có thì lấy biến môi trường `SYNC_DEPTH_DAYS`, và cuối cùng là 30 ngày nếu cả
+hai đều không đặt). Gõ một con số vào form Add Account sẽ override nó cho tài
+khoản đó, vì câu trả lời cụ thể nhất luôn thắng.
+
+**Trước 1.17.0, default đó bị bỏ qua.** Việc tạo tài khoản đóng cứng 30 ngày,
+nên một operator chọn 90 — hay toàn bộ lịch sử — vẫn nhận được một tài khoản
+sync 30 ngày, không có gì trong log và màn hình Settings vẫn hiện đúng con số
+họ đã chọn. Nếu bạn từng đặt trường đó trên một bản cũ và thắc mắc vì sao
+không có gì thay đổi, đó là lý do.
+
+**Đổi default không dịch chuyển các tài khoản đã có.** Nó chỉ áp dụng cho tài
+khoản tạo sau khi đổi. Một hộp thư đã tồn tại giữ nguyên con số trên dòng của
+riêng nó, có chủ ý: một cửa sổ bạn đã chọn cho một tài khoản không nên bị ghi
+đè chỉ vì instance default đổi sau đó. Muốn đổi một tài khoản, hãy sửa chính
+tài khoản đó.
 
 ## Xoá một tài khoản
 
@@ -137,7 +146,7 @@ egress.
 - [Connections](Feature-Connections-vi) — egress theo từng tài khoản (proxy,
   WireGuard, relay) và điều gì xảy ra khi cái đã gán bị tắt hay bị xoá
 - [Sync và Sync Health](Feature-Sync-health-vi) — tự động dừng, bảng trạng
-  thái, và cài đặt "Default sync depth" không làm gì cả
+  thái, và "Default sync depth" mà tài khoản mới bắt đầu từ đó
 - [Plan và license](Feature-License-vi) — giới hạn tài khoản theo gói
   Community/Sponsor/Pro
 - [Cấu hình](Configuration-vi) — các biến môi trường OAuth client và
@@ -147,4 +156,4 @@ egress.
 
 ---
 
-SkimMail · skimmail@base101.app · 2026-09-15 · commit `dffbb18`
+SkimMail · skimmail@base101.app · 2026-09-17 · commit `97c7846`

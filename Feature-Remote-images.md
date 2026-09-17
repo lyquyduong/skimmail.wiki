@@ -87,6 +87,15 @@ Three things worth knowing:
 - Per-sender decisions belong to the user who made them, so under
   `AUTH_MODE=users` your `never` list is yours alone.
 
+**Before 1.17.0, that lookup compared against the wrong string for any sender
+with a display name — which is nearly all of them.** It read the message's
+whole `From` field, `Name <addr@host>`, and checked it against the bare
+address stored on the sender record, so a standing `never` (or `always`)
+silently did nothing for those messages — they fell back to asking every
+time, the same as a sender with no decision at all. Fixed in 1.17.0
+(SKIMMAIL-189): the lookup now extracts the address first, the same way
+setting the policy always did.
+
 To go back to asking each time, or to script any of this, use the API. Sign in
 first and keep the session cookie:
 
@@ -235,4 +244,4 @@ visible, not *whether* something is.
 
 ---
 
-SkimMail · skimmail@base101.app · 2026-09-14 · commit `37dc713`
+SkimMail · skimmail@base101.app · 2026-09-17 · commit `97c7846`

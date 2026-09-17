@@ -60,6 +60,15 @@ total, and the list is capped at **20**. Each row shows the address, `N unread
 of M`, and a bar drawing the unread share — which is the whole argument for
 cutting that sender, drawn rather than implied.
 
+**Before 1.17.0, grouping compared the wrong string.** The query grouped by
+the whole `From` line, not the address inside it, so one sender who had ever
+changed their display name — *Weekly Digest*, then *Shop Weekly*, then *Shop
+Weekly Deals* — counted as three separate, smaller senders instead of one. On
+a real mailbox measured while fixing this, one domain came apart into
+nineteen groups across 59 messages, each too small to cross the 3-message
+bar. Fixed in 1.17.0 (SKIMMAIL-189): grouping is now on the address, which
+does not change with a display name.
+
 The `List-Unsubscribe` header is read **during sync**, from 1.15.0 onward. Mail
 cached by an older version carries no such signal until a sync sees it again,
 and mail older than the account's sync window never will. That is why an empty
@@ -94,6 +103,14 @@ your mail provider, and act on them. Four outcomes, plus a failure:
 **Mute** writes a local flag on the sender. Nothing leaves your server, it
 takes effect immediately, and the sender's mail stops appearing in your inbox
 lists.
+
+**Before 1.17.0, neither half of this worked once a sender's `From` carried a
+display name — which is nearly all of them.** The "already muted" check, and
+the lookup for a cached unsubscribe URL, both compared the address on the
+sender record against the *whole* `From` line, which could never match. A
+sender you had already muted kept being offered on your next visit here, and
+a URL SkimMail had discovered and cached for a sender was never found again.
+Both are fixed in 1.17.0 (SKIMMAIL-189).
 
 **Unsubscribing tells the sender your address is live and monitored.** For a
 legitimate newsletter that is fine and it is the cleaner outcome. For a
@@ -145,6 +162,10 @@ already stored here and never contacts your provider just to be drawn.
 - **Muted senders are excluded from the rows but counted as bulk senders.** The
   "N bulk senders" number answers *is there bulk mail here at all*, and a
   sender you already muted is bulk mail you have already dealt with.
+- **Muting from this screen only reliably removed a sender starting in
+  1.17.0.** Before that the exclusion check could not match a sender with a
+  display name, so a muted sender kept reappearing here even though the mute
+  itself had taken effect everywhere else.
 - **Mail outside the account's sync window is invisible to this feature**, in
   both directions: it is not counted and its header is never read.
 - **A sender's count can drop because sync reconciled away a deleted row, not
@@ -184,4 +205,4 @@ already stored here and never contacts your provider just to be drawn.
 
 ---
 
-SkimMail · skimmail@base101.app · 2026-09-15 · commit `4e7fdbd`
+SkimMail · skimmail@base101.app · 2026-09-17 · commit `97c7846`

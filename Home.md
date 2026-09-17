@@ -8,7 +8,7 @@ as a single Go binary that embeds its React interface. SQLite is built in, so a
 working install needs no database server, no message queue, and no external
 service of any kind.
 
-> **Current release: 1.16.2** (2026-09-16) · Linux and macOS, amd64 and arm64 ·
+> **Current release: 1.17.0** (2026-09-17) · Linux and macOS, amd64 and arm64 ·
 > Community Edition is free.
 
 ---
@@ -129,7 +129,7 @@ Knowing the edges saves you an evaluation.
   person's own saved password and network route. So **run 1.14.0 on any shared
   instance**. Single-user installs were never affected. See
   [Users and roles](Users-and-roles).
-- **AI features are still hidden in 1.16.2.** The code is in the binary; the
+- **AI features are still hidden in 1.17.0.** The code is in the binary; the
   interface is switched off. They are not available to you in this release, and
   the wiki does not document them until they are. AI is now the *only* hidden
   area: **Settings ▸ Storage became visible in 1.14.0** — the filesystem ↔ S3
@@ -221,4 +221,4 @@ language**, which is exactly what it sounds like. The full map of page ↔ featu
 
 ---
 
-SkimMail · skimmail@base101.app · 2026-09-16 · commit `19618b9`
+SkimMail · skimmail@base101.app · 2026-09-17 · commit `97c7846`

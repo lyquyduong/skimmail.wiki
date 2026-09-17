@@ -82,7 +82,7 @@ sudo systemctl status skimmail
 curl http://localhost:8080/healthz
 ```
 
-Instance khoẻ mạnh trả về `{"status":"ok","version":"1.16.2"}`. Log trực tiếp:
+Instance khoẻ mạnh trả về `{"status":"ok","version":"1.17.0"}`. Log trực tiếp:
 `sudo journalctl -u skimmail -f` (còn có một file log xoay vòng ở
 `/var/log/skimmail/skimmail.log`, xem và chỉnh được ở Settings ▸ Logs sau khi
 đăng nhập).
@@ -162,13 +162,13 @@ docker run -d --name skimmail -p 8080:8080 -v skimmail-data:/data \
 đặt `DATA_DIR=/data` và `LISTEN_ADDR=:8080`; `skimmail-data` là named volume
 để dữ liệu sống sót qua `docker rm`. Muốn ghim một bản cụ thể thay vì
 `latest`, dùng tag **có tiền tố `v`**, ví dụ
-`ghcr.io/lyquyduong/skimmail:v1.16.2`.
+`ghcr.io/lyquyduong/skimmail:v1.17.0`.
 
 ### Kiểm tra đã chạy chưa
 
 ```bash
 docker ps                              # skimmail hiện trạng thái Up
-curl http://localhost:8080/healthz     # {"status":"ok","version":"1.16.2"}
+curl http://localhost:8080/healthz     # {"status":"ok","version":"1.17.0"}
 ```
 
 Image này là **distroless** (không có shell, không có package manager bên
@@ -232,7 +232,7 @@ docker compose up -d
 
 Lệnh này kéo `ghcr.io/lyquyduong/skimmail:latest`, publish port 8080, và tạo
 named volume cho `/data`. Muốn ghim phiên bản:
-`SKIMMAIL_VERSION=v1.16.2 docker compose up -d`. Bỏ comment `BASE_URL`,
+`SKIMMAIL_VERSION=v1.17.0 docker compose up -d`. Bỏ comment `BASE_URL`,
 `AUTH_MODE`, hoặc `DB_DRIVER`/`DATABASE_URL` trong file này **trước** lần
 chạy đầu nếu bạn muốn dùng Postgres hoặc MySQL ngay từ đầu — xem
 [Configuration](Configuration-vi) để biết đổi database sau khi đã có dữ liệu
@@ -242,7 +242,7 @@ chạy đầu nếu bạn muốn dùng Postgres hoặc MySQL ngay từ đầu �
 
 ```bash
 docker compose ps
-curl http://localhost:8080/healthz     # {"status":"ok","version":"1.16.2"}
+curl http://localhost:8080/healthz     # {"status":"ok","version":"1.17.0"}
 ```
 
 ### Lần chạy đầu: claim code
@@ -297,16 +297,16 @@ theo mẫu `skimmail_<version>_<os>_<arch>.tar.gz`, ví dụ với bản hiện 
 Linux/amd64:
 
 ```bash
-curl -fsSLO https://github.com/lyquyduong/skimmail/releases/download/v1.16.2/skimmail_v1.16.2_linux_amd64.tar.gz
-tar xzf skimmail_v1.16.2_linux_amd64.tar.gz
+curl -fsSLO https://github.com/lyquyduong/skimmail/releases/download/v1.17.0/skimmail_v1.17.0_linux_amd64.tar.gz
+tar xzf skimmail_v1.17.0_linux_amd64.tar.gz
 ```
 
 Lệnh này giải nén ra đúng một file thực thi, đã mang tên theo phiên bản và
-nền tảng của chính nó (ví dụ `skimmail_v1.16.2_linux_amd64`) và đã có sẵn
+nền tảng của chính nó (ví dụ `skimmail_v1.17.0_linux_amd64`) và đã có sẵn
 quyền thực thi — không cần `chmod +x`. Đổi tên nếu bạn muốn gõ ngắn hơn:
 
 ```bash
-mv skimmail_v1.16.2_linux_amd64 skimmail
+mv skimmail_v1.17.0_linux_amd64 skimmail
 DATA_DIR=./skimmail-data ./skimmail
 ```
 
@@ -326,7 +326,7 @@ unit như gói apt làm.
 ### Kiểm tra đã chạy chưa
 
 ```bash
-curl http://localhost:8080/healthz     # {"status":"ok","version":"1.16.2"}
+curl http://localhost:8080/healthz     # {"status":"ok","version":"1.17.0"}
 ```
 
 ### Lần chạy đầu: claim code
@@ -370,4 +370,4 @@ Nếu bạn có tự viết systemd unit hay supervisor khác, xoá luôn cái �
 
 ---
 
-SkimMail · skimmail@base101.app · 2026-09-16 · commit `19618b9`
+SkimMail · skimmail@base101.app · 2026-09-17 · commit `97c7846`

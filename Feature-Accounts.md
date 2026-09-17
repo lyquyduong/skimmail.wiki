@@ -79,17 +79,25 @@ has expired or been revoked at the provider is not something you
 "re-authenticate" in place; the fix is to remove the account and connect it
 again through the consent screen, which is also what mints a fresh token.
 
-## A real gotcha: per-account sync depth defaults to 30, always
+## Sync depth: the instance default, then the per-account override
 
-Every account gets its own `sync_depth_days`, fixed at exactly **30 days the
-moment the account is created** — both the Add Account form and the server's
-own validation hardcode 30 when you don't type a different number, and
-neither one consults the `SYNC_DEPTH_DAYS` environment variable or the
-"Default sync depth" field in **Settings ▸ Sync** at all. That Settings ▸
-Sync field is saved but never read by anything that actually syncs mail — see
-the finding on [Sync and Sync Health](Feature-Sync-health). If you want a
-mailbox to sync back further (or less far) than 30 days, set it explicitly on
-that account, either when adding it or afterward in its edit screen.
+Every account gets its own `sync_depth_days`, and the number it starts with is
+the instance default from **Settings ▸ Sync ▸ Default sync depth** (falling
+back to the `SYNC_DEPTH_DAYS` environment variable, and to 30 days if neither
+is set). Typing a number into the Add Account form overrides it for that
+account, because the most specific answer wins.
+
+**Before 1.17.0 that default was ignored.** Account creation hardcoded 30
+days, so an operator who chose 90 — or full history — got an account that
+synced 30 days anyway, with nothing in the logs and the Settings screen still
+showing the number they had picked. If you set that field on an older version
+and wondered why nothing changed, that is why.
+
+**Changing the default does not move accounts you already have.** It applies
+to accounts created after the change. An existing mailbox keeps the number on
+its own row, which is deliberate: a window you chose for one account should
+not be rewritten because the instance default moved later. To change one, edit
+that account.
 
 ## Deleting an account
 
@@ -138,7 +146,7 @@ it is purely a display preference and has no effect on sync or egress.
 - [Connections](Feature-Connections) — per-account egress (proxy, WireGuard,
   relay) and what happens when the assigned one is disabled or deleted
 - [Sync and Sync Health](Feature-Sync-health) — auto-stop, the board, and the
-  "Default sync depth" setting that does nothing
+  "Default sync depth" that new accounts start from
 - [Plan and license](Feature-License) — the Community/Sponsor/Pro account
   limits
 - [Configuration](Configuration) — the OAuth client env vars and `BASE_URL`
@@ -147,4 +155,4 @@ it is purely a display preference and has no effect on sync or egress.
 
 ---
 
-SkimMail · skimmail@base101.app · 2026-09-15 · commit `dffbb18`
+SkimMail · skimmail@base101.app · 2026-09-17 · commit `97c7846`

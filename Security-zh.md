@@ -30,9 +30,18 @@
 读取它（各安装方式的具体命令见 [Installation](Installation-zh)）：
 
 ```bash
-sudo journalctl -u skimmail | grep 'claim code'   # apt —— 必须加 sudo
-docker logs skimmail 2>&1 | grep 'claim code'     # Docker
+sudo journalctl -u skimmail | grep 'claim code'          # apt —— 必须加 sudo
+docker compose logs skimmail 2>&1 | grep 'claim code'    # Docker Compose —— 容器并不叫 skimmail
+docker logs skimmail 2>&1 | grep 'claim code'            # docker run --name skimmail
 ```
+
+**在 1.17.0 之前，这个页面（以及 wizard 自己的首次运行界面）只显示 `docker
+logs` 这一种形式。** 它在 Compose 下会失败：发布的 `docker-compose.yml` 把项目
+名定为 `skimmail`，却没有 `container_name`，于是真正的容器名是
+`skimmail-skimmail-1`，而不是 `skimmail`。`docker compose logs <service>` 是按
+compose 文件里的服务名去查找的，与真实容器名无关，这正是 Compose 部署下该用它
+的原因。已在 1.17.0（SKIMMAIL-190）修复。完整说明和每种安装方式的准确命令见
+[Installation](Installation-zh)。
 
 丢了 code，或者日志已经轮转把它冲掉了？重新生成一个——旧的会在你这么做的
 瞬间失效：
@@ -278,4 +287,4 @@ S3，就启用 S3 服务端加密（SSE-S3/SSE-KMS）。以上任何一种做法
 
 ---
 
-SkimMail · skimmail@base101.app · 2026-09-16 · commit `19618b9`
+SkimMail · skimmail@base101.app · 2026-09-17 · commit `97c7846`

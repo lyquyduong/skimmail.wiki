@@ -76,6 +76,12 @@
 - 按发件人的决定属于做出决定的那个用户，所以在 `AUTH_MODE=users` 下，你的
   `never` 名单只属于你自己。
 
+**在 1.17.0 之前，这项查找对任何带显示名的发件人——几乎是全部发件人——都比较错
+了字符串。** 它读取邮件整条 `From` 字段 `Name <addr@host>`，再拿去和发件人记录
+上的裸地址比较，于是一条长期生效的 `never`（或 `always`）对这些邮件悄悄地毫无
+作用——它们退回成每次都问，和完全没设过决定的发件人一样。已在 1.17.0
+（SKIMMAIL-189）修复：查找现在会先提取出地址，和设置策略时一直采用的方式一致。
+
 要恢复成每次询问，或者把上面任何一项写成脚本，请用 API。先登录并保留 session
 cookie：
 
@@ -203,4 +209,4 @@ curl -sS -b /tmp/skim.cookies http://localhost:8080/api/settings/reading
 
 ---
 
-SkimMail · skimmail@base101.app · 2026-09-14 · commit `37dc713`
+SkimMail · skimmail@base101.app · 2026-09-17 · commit `97c7846`

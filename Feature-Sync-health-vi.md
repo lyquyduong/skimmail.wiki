@@ -88,12 +88,12 @@ cho sweeper dọn dẹp, và xoá thẳng mục trong search-index.
 Sync depth là cửa sổ header: SkimMail hỏi lùi về quá khứ bao xa. Mặc định là
 **30 ngày**; các mốc có sẵn là 30, 90 và **toàn bộ lịch sử** (`0`).
 
-**Đây là thiết lập theo từng tài khoản, và chỉ theo từng tài khoản.** Hãy đặt nó
-trên chính tài khoản — trong form Thêm tài khoản, hoặc sau đó ở màn hình sửa của
-tài khoản ấy trong Settings ▸ Accounts. Ở Settings ▸ Sync **có** một ô "Sync
-depth mặc định", và hiện tại nó không thay đổi điều gì; `SYNC_DEPTH_DAYS` cũng
-vậy. Cả hai được giải thích ở phần bảng bên dưới — đọc chỗ đó trước khi trông
-cậy vào một trong hai.
+**Đây là thiết lập theo từng tài khoản, bắt đầu từ một instance default.** Một
+tài khoản mới khởi đầu bằng bất cứ gì "Default sync depth" ghi ở Settings ▸
+Sync (hoặc `SYNC_DEPTH_DAYS` khi chưa lưu gì ở đó). Bạn có thể override nó cho
+một tài khoản ngay trong form Add Account, hoặc đổi sau đó ở màn hình sửa của
+tài khoản ấy trong Settings ▸ Accounts. Đổi instance default không dịch
+chuyển các tài khoản đã tồn tại.
 
 Đáng chọn một cách có chủ ý, vì nhiều tính năng khác thừa hưởng chân trời của
 nó. Thư nằm ngoài cửa sổ không bao giờ được tải về, nên nó không tìm kiếm cục bộ
@@ -148,26 +148,27 @@ Sửa nguyên nhân, rồi bấm **Resume sync**.
 | Background poll interval | 300 giây (tối thiểu 30) | lần restart sau |
 | Client idle grace | 1800 giây | lần restart sau |
 | Idle downscale when no client | tắt | lần restart sau |
-| Sync depth mặc định | 30 ngày | **không gì cả — xem bên dưới** |
+| Sync depth mặc định | 30 ngày | chỉ tài khoản mới — xem bên dưới |
 | Stop after failed attempts | 3 (0–50) | ngay lập tức |
 
 Các biến môi trường tương ứng là `MAX_CONCURRENT_SYNCS`, `SYNC_RATE_PER_MIN`,
 `MAX_IDLE_CONNECTIONS`, `BACKGROUND_POLL_INTERVAL`, `CLIENT_IDLE_GRACE`,
 `IDLE_DOWNSCALE_WHEN_NO_CLIENT`, `SYNC_DEPTH_DAYS` và `SYNC_MAX_RETRIES`. Với
-mọi dòng ở trên trừ "Sync depth mặc định", chúng cung cấp **giá trị mặc định**,
-và một giá trị đã lưu ở Settings ▸ Sync nằm trong database và là thứ daemon
-dùng từ đó trở đi. Mặt phẳng nào thắng, và vì sao, xem
-[Cấu hình](Configuration-vi).
+mọi dòng ở trên, chúng cung cấp **giá trị mặc định**, và một giá trị đã lưu ở
+Settings ▸ Sync nằm trong database và là thứ daemon dùng từ đó trở đi. Mặt
+phẳng nào thắng, và vì sao, xem [Cấu hình](Configuration-vi).
 
-**"Sync depth mặc định" được lưu, và không gì đọc nó cả.** Đây không phải con
-số "mỗi lần sync" như tên gọi: không gì trong luồng sync đọc `sync_depth_days`
-mà màn hình này lưu, cũng không đọc `SYNC_DEPTH_DAYS`, một khi tài khoản đã tồn
-tại. Mỗi tài khoản có cột `sync_depth_days` **riêng của nó**, cố định đúng 30
-ngay lúc tài khoản được tạo (cả form Add Account lẫn giá trị fallback của
-server đều đóng cứng 30, bất kể thiết lập này hay biến môi trường) — xem
-[Accounts](Feature-Accounts-vi) để biết chính xác chỗ đó xảy ra. Nếu muốn một
-cửa sổ sync khác, hãy đặt nó theo từng tài khoản sau khi tạo, ngay trong màn
-hình sửa của tài khoản đó. Đổi con số ở đây chỉ đổi con số màn hình này nhớ.
+**"Sync depth mặc định" áp dụng cho các tài khoản bạn thêm tiếp theo, không
+phải những tài khoản đã có.** Mỗi tài khoản mang cột `sync_depth_days` của
+riêng nó, và trường này chỉ cung cấp con số một tài khoản mới bắt đầu với. Đổi
+nó có chủ ý để yên các tài khoản đã có — một cửa sổ đã chọn cho một hộp thư
+không nên bị ghi đè vì instance default đổi. Muốn đổi một tài khoản đã có,
+hãy sửa chính tài khoản đó; xem [Accounts](Feature-Accounts-vi).
+
+Cho tới 1.17.0, trường này được lưu nhưng không bao giờ được đọc: việc tạo
+tài khoản đóng cứng 30 ngày bất kể trường này hay `SYNC_DEPTH_DAYS`. Nếu bạn
+từng đặt nó trên một bản cũ và không thấy gì thay đổi, đó là lý do, và các tài
+khoản tạo hồi đó vẫn giữ đúng 30 mà chúng đã được cấp.
 
 **Idle downscale** đáng biết nếu bạn chạy trên một máy nhỏ: sau khoảng ân hạn mà
 không có client nào kết nối, các kết nối IDLE đang mở được hạ xuống thành
@@ -220,4 +221,4 @@ chờ.
 
 ---
 
-SkimMail · skimmail@base101.app · 2026-09-15 · commit `4e7fdbd`
+SkimMail · skimmail@base101.app · 2026-09-17 · commit `97c7846`

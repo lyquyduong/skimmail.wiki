@@ -36,9 +36,19 @@ Read it (see [Installation](Installation) for the exact command per install
 method):
 
 ```bash
-sudo journalctl -u skimmail | grep 'claim code'   # apt — sudo is required
-docker logs skimmail 2>&1 | grep 'claim code'     # Docker
+sudo journalctl -u skimmail | grep 'claim code'          # apt — sudo is required
+docker compose logs skimmail 2>&1 | grep 'claim code'    # Docker Compose — the container is not named skimmail
+docker logs skimmail 2>&1 | grep 'claim code'            # docker run --name skimmail
 ```
+
+**Before 1.17.0 this page (and the wizard's own first-run screen) showed only
+the `docker logs` form.** It fails under Compose: the published
+`docker-compose.yml` names the project `skimmail` with no `container_name`, so
+the container is really `skimmail-skimmail-1`, not `skimmail`. `docker compose
+logs <service>` looks the service up by its compose-file name regardless,
+which is why it is the form to use for a Compose deployment. Fixed in 1.17.0
+(SKIMMAIL-190). See [Installation](Installation) for the full explanation and
+the exact command for every install method.
 
 Lost it, or the log rotated past it? Mint a replacement — the old one stops
 working the instant you do:
@@ -324,4 +334,4 @@ cached bodies really are unreadable without the unlock secret.
 
 ---
 
-SkimMail · skimmail@base101.app · 2026-09-16 · commit `19618b9`
+SkimMail · skimmail@base101.app · 2026-09-17 · commit `97c7846`

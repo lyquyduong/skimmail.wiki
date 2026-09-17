@@ -86,6 +86,14 @@ Ba điều đáng biết:
 - Quyết định theo người gửi thuộc về người đã đặt nó, nên dưới `AUTH_MODE=users`
   danh sách `never` của bạn là của riêng bạn.
 
+**Trước 1.17.0, phép tra cứu đó so sánh nhầm chuỗi với bất kỳ người gửi nào có
+tên hiển thị — tức là gần như mọi người gửi.** Nó đọc toàn bộ trường `From` của
+thư, `Name <addr@host>`, rồi so với địa chỉ trần lưu trên bản ghi người gửi,
+nên một quyết định thường trực `never` (hoặc `always`) âm thầm không có tác
+dụng gì với những thư đó — chúng rơi về trạng thái hỏi mỗi lần, y hệt một người
+gửi chưa có quyết định nào. Đã sửa ở 1.17.0 (SKIMMAIL-189): phép tra cứu giờ
+trích địa chỉ ra trước, đúng như cách đặt policy vẫn luôn làm.
+
 Để quay về hỏi mỗi lần, hoặc để script hoá bất cứ việc nào ở trên, hãy dùng
 API. Đăng nhập trước và giữ lại session cookie:
 
@@ -233,4 +241,4 @@ việc **có** bị nhìn thấy hay không.
 
 ---
 
-SkimMail · skimmail@base101.app · 2026-09-14 · commit `37dc713`
+SkimMail · skimmail@base101.app · 2026-09-17 · commit `97c7846`
