@@ -2,9 +2,9 @@
 
 # Security
 
-Trang này nói cụ thể về bốn cơ chế — claim code lần đầu, screen lock, trusted
-proxy, và encryption at rest — và cố tình thẳng thắn về những gì mỗi cơ chế
-**không** che chắn. Muốn xem toàn bộ tư thế bảo mật (header, rate-limit,
+Trang này nói cụ thể về năm cơ chế — claim code lần đầu, screen lock, trusted
+proxy, đăng nhập OAuth, và encryption at rest — và cố tình thẳng thắn về
+những gì mỗi cơ chế **không** che chắn. Muốn xem toàn bộ tư thế bảo mật (header, rate-limit,
 audit log, chặn SSRF), xem `SECURITY.md` trong repo; muốn báo lỗ hổng bảo
 mật, làm theo hướng dẫn trong file đó thay vì mở issue công khai.
 
@@ -185,6 +185,27 @@ bằng cách nào khác ngoài qua proxy thật của bạn, và đặt `TRUSTED
 đúng bằng địa chỉ thật của proxy đó bất cứ khi nào nó không phải sẵn là
 loopback hay một dải private.
 
+## Đăng nhập OAuth
+
+Từ **1.18.0**, cả hai cách hoàn tất đăng nhập Google hoặc Microsoft — redirect
+thông thường và flow dán tay — đều dùng PKCE. Điều này quan trọng nhất với
+flow dán tay, nơi kết quả đăng nhập đi qua clipboard của bạn trên đường quay
+lại SkimMail. Hai khoá độc lập bảo vệ nó: **client secret** của bạn — provider
+đòi hỏi trước khi đổi code lấy token, và secret này không bao giờ rời khỏi
+server của bạn — và **PKCE**, một giá trị dùng một lần server của bạn tự giữ
+và provider kiểm tra lại. Chỉ riêng secret đã khiến một dòng bị copy trở nên
+vô dụng với bất kỳ ai khác nhìn thấy nó; PKCE giữ điều đó đúng ngay cả khi một
+provider từng xử lý PKCE ở phía họ chưa tốt. Không khoá nào cần phải hoàn hảo
+một mình. Quy trình đầy đủ: [Accounts](Feature-Accounts-vi).
+
+**Ticket nội bộ mang theo một lượt đăng nhập giờ nói rõ nó dùng để làm gì.**
+Hai ticket ngắn hạn không liên quan — một cái giữ trong lúc đăng nhập Google
+hoặc Microsoft, và một cái giữ giữa mật khẩu của bạn và mã 2FA — từng được
+niêm phong theo cùng một cách, với tên field chồng lấn nhau, nên về nguyên
+tắc cái này có thể bị đọc nhầm thành cái kia. Chưa từng bị khai thác theo
+cách này; giờ điều đó không thể xảy ra vì cách xây dựng, chứ không phải nhờ
+may mắn.
+
 ## Encryption at rest
 
 SkimMail mã hoá dữ liệu at-rest theo **hai lớp độc lập**, và chúng che chắn
@@ -279,6 +300,16 @@ cache thật sự không đọc được nếu thiếu unlock secret.
   một admin thứ hai chứ không phải chủ sở hữu một hộp thư riêng. Chi tiết đầy
   đủ, gồm bảng vai trò và lệnh `skimmail user`:
   **[Người dùng và phân quyền](Users-and-roles-vi)**.
+- **Một link trong thư không còn thao túng được instance của chính bạn nữa.**
+  Việc làm cho frame của lá thư same-origin — thay đổi mà 1.18.0 cần để ảnh từ
+  xa tải được cùng session của bạn, xem
+  [Ảnh từ xa trong thư](Feature-Remote-images-vi) — cũng có nghĩa một link
+  trông bình thường trong thư của người lạ có thể trỏ ngược về chính địa chỉ
+  của SkimMail và được theo (follow) trong khi bạn đang đăng nhập, biến một cú
+  click thành một request thực hiện nhân danh bạn. Từ 1.18.0 (SKIMMAIL-209),
+  một link trong thư trỏ tới bất kỳ đâu khác ngoài ra thế giới bên ngoài đều
+  vô hại (inert). Một anchor trỏ tới một vị trí trong cùng thư vẫn hoạt động,
+  và `mailto:` cũng vậy.
 - **Mở một lá thư vẫn có thể báo cho người gửi biết.** Nếu bạn bấm **Show
   images**, SkimMail đi lấy ảnh từ server của người gửi — qua egress của
   account đó, không cookie và không `Referer`, nhưng bản thân lượt lấy đó nói
@@ -325,10 +356,44 @@ cache thật sự không đọc được nếu thiếu unlock secret.
   không có user thứ hai nào để vươn sang. Chi tiết, và việc nâng cấp làm gì
   với danh sách người gửi bị mute của bạn:
   [Người dùng và phân quyền](Users-and-roles-vi).
+
+  **1.18.0 bịt thêm một lỗ nữa, được phát hiện qua một đợt audit nội bộ chứ
+  không phải từ báo cáo.** `SyncAccount` — hàm đứng sau nút **Sync now** —
+  chưa bao giờ kiểm tra ai là chủ của account id nó nhận được, dù caller của
+  nó, `POST /api/accounts/{id}/sync`, là một route mức **operator** với một
+  caller xuyên-user có thật: nút sync ở sidebar, bấm trên bất kỳ account nào
+  operator nhìn thấy. Gõ id account của người khác khiến server dial hộp thư
+  *của họ* bằng credential đã giải mã *của họ* qua egress *của họ*, báo về số
+  thư tìm thấy, hiện nguyên văn lỗi từ mail server khi thất bại, và — với một
+  account Gmail hoặc Outlook — ép một lượt refresh token xoay vòng lượt đăng
+  nhập *của họ*. Cùng một lệnh gọi đó còn có thể đẩy bộ đếm lỗi của người khác
+  lên tới khi cơ chế tự động cắt của SkimMail tắt hộp thư của họ, kèm một
+  thông báo lỗi do người gọi tự chọn để lại trên màn hình Accounts của người
+  đó. Đây là hàm **thứ ba** có đúng hình dạng này: `TestAccountConnection` và
+  `WatchAccount` đều đã được cấp cùng một kiểm tra quyền sở hữu từ 1.14.0, còn
+  `SyncAccount` bị bỏ sót — và nó là hàm duy nhất trong ba hàm có một caller
+  xuyên-user thật đang sống. Nó có mặt trong **mọi tag đã phát hành từ 1.10.0
+  đến 1.17.0**, mười một tag, trọn vẹn khoảng thời gian kể từ khi khái niệm
+  quyền sở hữu theo-từng-user tồn tại. **Một instance một người dùng chưa bao
+  giờ bị ảnh hưởng**, vì không có account thứ hai nào để gõ vào. Nếu bạn chạy
+  SkimMail cho nhiều hơn một người, hãy đọc mục *Upgrading* trong chính mục
+  `## 1.18.0` của `CHANGELOG.md` để biết cần kiểm tra gì trên instance của
+  bạn — nó được viết cho việc đó, trang này sẽ không nhắc lại.
+- **Các endpoint AI không có kiểm tra licence hay tier nào, và việc ẩn nút
+  bấm không phải là một ranh giới bảo mật.** Sáu route — tóm tắt, phân loại,
+  dịch, trích action item, tóm tắt thread, và digest hộp thư — được đăng ký
+  trong mọi bản phát hành và bất kỳ ai giữ session nào cũng gọi được trực
+  tiếp, bất kể giao diện đang hiện gì bên cạnh chúng. Mỗi route gửi nội dung
+  thư liên quan tới bất kỳ AI provider nào bạn đã cấu hình; chưa cấu hình cái
+  nào thì mọi route đều lỗi và không có gì rời khỏi server của bạn. Điều này
+  từng bị mô tả sai từ 1.10.0 đến 1.17.0, vốn nói tính năng này cần licence
+  Pro và không hề tồn tại ở Community hay Sponsor. Xem mục "AI features" của
+  `PRIVACY.md` để biết bản đính chính đầy đủ, và coi mọi route trong số này
+  đang sống, bất kể tab nào đang hiển thị.
 - **Một host đã bị root và đang chạy nằm ngoài phạm vi của mọi cơ chế ở
   trên.** Claim code, screen lock, và cả hai lớp encryption đều giả định
   kẻ tấn công chưa có sẵn mức truy cập đó vào tiến trình đang sống.
 
 ---
 
-SkimMail · skimmail@base101.app · 2026-09-17 · commit `97c7846`
+SkimMail · skimmail@base101.app · 2026-09-18 · commit `f525934`

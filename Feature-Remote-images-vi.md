@@ -176,6 +176,28 @@ Người gửi vẫn biết được gì, và trang này không giả vờ ngư�
 vẫn là một cơ chế theo dõi. SkimMail đổi **ai** bị nhìn thấy, chứ không đổi
 việc **có** bị nhìn thấy hay không.
 
+## Điều gì đổi ở 1.18.0
+
+**Trước 1.18.0, bấm Show images không làm gì cả, với bất kỳ thư nào, mãi
+mãi.** Khung đọc render mỗi thân thư trong một frame bị khoá chặt, và một hệ
+quả phụ của việc khoá đó là trình duyệt ngừng gắn session của bạn vào bất cứ
+thứ gì frame đó yêu cầu — nên mọi request lấy ảnh đều nhận về "chưa đăng
+nhập" trước cả khi server của SkimMail kịp thử lấy tấm ảnh, và ảnh vẫn vỡ dù
+bạn bấm bao nhiêu lần hay server của người gửi khoẻ mạnh tới đâu. Đã sửa ở
+1.18.0 (SKIMMAIL-209): frame giờ same-origin đúng cho những request cần
+session của bạn, và vẫn bị khoá chặt ở mọi khía cạnh còn lại quan trọng —
+không gì trong một lá thư chạy được code, submit được form, mở được cửa sổ,
+hay điều hướng đi đâu cả. Điều mới duy nhất mà thay đổi same-origin đó mở ra,
+và cách nó được đóng lại, nằm ở [Security](Security-vi).
+
+**Một lượt lấy ảnh thất bại giờ nói rõ lý do, trong log server.** Cho tới bản
+này, không gì ghi lại lý do một ảnh từ xa không tải được — tám nguyên nhân
+khác nhau, từ một địa chỉ bị chặn tới một server đã chết tới một file thật ra
+không phải ảnh, tất cả đều tạo ra cùng một response rỗng và không một dòng
+log nào. Giờ mỗi nguyên nhân tự nêu tên mình. Chỉ **host** của ảnh được ghi
+lại, không bao giờ ghi địa chỉ đầy đủ — một link trong thư thường là duy nhất
+cho từng người nhận, và log thì tải về được.
+
 ## Giới hạn
 
 | | |
@@ -241,4 +263,4 @@ việc **có** bị nhìn thấy hay không.
 
 ---
 
-SkimMail · skimmail@base101.app · 2026-09-17 · commit `97c7846`
+SkimMail · skimmail@base101.app · 2026-09-18 · commit `f525934`

@@ -144,6 +144,18 @@ variable làm gì với plane đó.
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | OAuth app Google của riêng bạn, cho đăng nhập Gmail | *(rỗng)* |
 | `MICROSOFT_CLIENT_ID` / `MICROSOFT_CLIENT_SECRET` | Azure app của riêng bạn, cho đăng nhập Outlook | *(rỗng)* |
 
+> **Đăng ký hai redirect URI trên mỗi ứng dụng OAuth,** không phải một:
+> `<BASE_URL>/api/oauth/callback` cho cách thường, và
+> `http://localhost:8642` cho cách dán tay mà các instance không có địa chỉ
+> HTTPS công khai dựa vào. Cả hai đều hiện kèm nút Copy dưới
+> **Settings ▸ About ▸ Setup health ▸ OAuth**. Cái thứ hai không phải một
+> setting và không có biến môi trường nào — không có gì lắng nghe ở đó, nó
+> chỉ là một chuỗi mà nhà cung cấp cần nhận ra. Xem
+> mục "Thêm một tài khoản Gmail hoặc Outlook (OAuth)" ở
+> [Accounts](Feature-Accounts-vi). Các bước cụ thể trên console để đăng ký
+> ứng dụng ở Google và Microsoft, xem
+> [Register the OAuth application](Register-the-OAuth-application-vi).
+
 ### Cổng bảo mật chỉ-đọc-từ-environment (không khoá, không ghi đè — luôn là environment)
 
 | Biến | Làm gì | Mặc định |
@@ -259,4 +271,4 @@ chỉ sống ở đúng một chỗ duy nhất.
 
 ---
 
-SkimMail · skimmail@base101.app · 2026-09-14 · commit `37dc713`
+SkimMail · skimmail@base101.app · 2026-09-18 · commit `f525934`

@@ -178,6 +178,29 @@ the message was opened, when, and the public IP that account's egress leaves
 from. Remote images remain a tracking mechanism. SkimMail changes *who* is
 visible, not *whether* something is.
 
+## What changed in 1.18.0
+
+**Before 1.18.0, pressing Show images did nothing, for any message, ever.**
+The reading pane renders each body inside a locked-down frame, and a side
+effect of that lock-down was that the browser stopped attaching your session
+to anything the frame asked for — so every image request came back "not
+signed in" before SkimMail's server even tried to fetch the picture, and the
+image stayed broken however many times you pressed the button or how healthy
+the sender's server was. Fixed in 1.18.0 (SKIMMAIL-209): the frame is now
+same-origin for exactly the requests that need your session, and still locked
+down in every other way that matters — nothing in a message can run code,
+submit a form, open a window, or navigate anywhere. The one new thing that
+same-origin change opened, and how it was closed, is on
+[Security](Security).
+
+**A fetch that fails now says why, in the server log.** Until this release
+nothing recorded the reason a remote image did not load — eight different
+causes, from a blocked address to a dead server to a file that was not really
+an image, all produced the same empty response and not one log line. Each now
+names itself. Only the image's **host** is recorded, never its full address —
+a link in mail is usually unique to the recipient, and the log can be
+downloaded.
+
 ## Limits
 
 | | |
@@ -244,4 +267,4 @@ visible, not *whether* something is.
 
 ---
 
-SkimMail · skimmail@base101.app · 2026-09-17 · commit `97c7846`
+SkimMail · skimmail@base101.app · 2026-09-18 · commit `f525934`

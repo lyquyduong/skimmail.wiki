@@ -165,9 +165,20 @@ có gì báo cho bạn biết chuyện đó đã xảy ra. Degraded là phiên b
 **Triệu chứng.** Bạn bấm **Show images** và một phần hoặc toàn bộ ảnh hiện ra
 là dấu ảnh vỡ của trình duyệt.
 
-**Nguyên nhân.** Dấu đó là cố ý — SkimMail không bao giờ trả về một pixel
-trắng, vì pixel trắng thì không phân biệt được với một tracking pixel đã tải
-thành công. Có gì đó đã từ chối tấm ảnh, và các ứng viên thường gặp là:
+**Trước 1.18.0, chuyện này xảy ra với mọi thư, mọi lần, bất kể các nguyên
+nhân bên dưới.** Frame của khung đọc bị khoá theo cách cũng tước luôn session
+của bạn khỏi mọi request lấy ảnh nó gửi đi, nên lượt lấy luôn thất bại với
+"chưa đăng nhập" trước cả khi server của SkimMail kịp thử ảnh của người gửi.
+Đã sửa ở 1.18.0 (SKIMMAIL-209). Nếu bạn đang ở bản cũ hơn, nâng cấp chính là
+cách sửa; các nguyên nhân bên dưới chưa quan trọng, vì chưa có gì vượt qua
+được lượt thất bại đầu tiên đó. Các lượt thất bại giờ cũng được ghi log, kèm
+nguyên nhân và host của ảnh (không bao giờ ghi địa chỉ đầy đủ) — trước bản
+này không có gì được ghi lại cả.
+
+**Ở 1.18.0 trở lên, có gì đó đã từ chối tấm ảnh**, và dấu đó là cố ý —
+SkimMail không bao giờ trả về một pixel trắng, vì pixel trắng thì không phân
+biệt được với một tracking pixel đã tải thành công. Các ứng viên thường gặp
+là:
 
 - **Định dạng.** Chỉ PNG, JPEG, GIF, WebP, BMP và ICO được phục vụ. **SVG
   luôn bị từ chối** (nó là document và có thể mang script), còn **AVIF bị từ
@@ -374,6 +385,85 @@ bao giờ xoá thư nào.
 Trên bản cài một người dùng thì chuyện này không xảy ra: user đầu tiên là bạn,
 và đó vốn là mute của bạn.
 
+## Mọi tài khoản Gmail hoặc Outlook cần kết nối lại sau khi nâng cấp lên 1.18.0
+
+**Triệu chứng.** Sau khi nâng cấp, những hộp thư đang sync bình thường dưới
+một lượt đăng nhập Gmail hoặc Outlook bắt đầu lỗi, hoặc xuất hiện màn
+re-authenticate ở nơi bạn không ngờ tới.
+
+**Nguyên nhân.** Không phải bug — một thay đổi có chủ đích và gây gián đoạn.
+Các bản trước xin Google và Microsoft những quyền dành cho web API của họ,
+thứ mà chính mail server của họ từ chối; 1.18.0 sửa lại thành đúng scope mỗi
+provider ghi tài liệu cho IMAP. Một lượt đăng nhập được cấp dưới scope cũ
+không nâng cấp tại chỗ được.
+
+**Cách sửa.** Kết nối lại từng tài khoản Gmail hoặc Outlook một lần —
+Settings ▸ Accounts ▸ tài khoản đó ▸ **Re-authenticate**. Nó đưa bạn về màn
+hình đồng ý của provider và cập nhật đúng tài khoản bạn đã có, thay vì tạo
+bản trùng. Nếu tài khoản đã bị auto-stop vì lỗi lặp lại, kết nối lại cũng làm
+nó chạy tiếp — trước 1.18.0 (SKIMMAIL-201), lưu một lượt đăng nhập mới không
+gỡ trạng thái dừng đó, nên tài khoản trông như chưa hề động tới dù đăng nhập
+có vẻ đã thành công.
+
+## Đăng nhập Google xong, nhưng hộp thư không bao giờ sync
+
+**Triệu chứng.** Add Account ▸ Google (hoặc Microsoft) hoàn tất bình thường,
+một tài khoản xuất hiện trong danh sách, và mọi lượt sync từ đó tới nay đều
+lỗi — thường với thông báo kiểu "provider not configured".
+
+**Nguyên nhân (trước 1.18.0, SKIMMAIL-198).** OAuth credential nhập qua
+Settings ▸ About ▸ Setup health ▸ OAuth, hoặc đặt bằng `skimmail config set`,
+tới được server đang chạy nhưng chưa bao giờ tới được daemon sync nền — daemon
+này đã cache một bản config riêng lúc boot và chưa bao giờ refresh lại. Bản
+thân lượt đăng nhập thực sự thành công; sync bằng nó thì không. Đây là lời
+giải thích khả dĩ nhất nếu đăng nhập Gmail chưa bao giờ chạy trên instance của
+bạn — nó chỉ từng chạy khi client id và secret tới từ biến môi trường, thứ
+daemon có đọc lúc boot.
+
+**Cách sửa.** Nâng lên 1.18.0. Không cần làm gì thêm cho phần này; daemon giờ
+nhận thay đổi config ngay khi được lưu.
+
+## Lưu một setting trong Settings ▸ About lặng lẽ xoá luôn những cái khác
+
+**Triệu chứng.** Bạn lưu một OAuth client ID (hoặc chạy `skimmail config
+set`), và sau đó public URL, base path, trusted origins, hoặc "trust proxy
+headers" của bạn trống hoặc tắt — những setting bạn không hề đụng tới trong
+request đó.
+
+**Nguyên nhân (trước 1.18.0, SKIMMAIL-199).** Một lượt lưu chỉ cung cấp vài
+field lại bị xử lý như thể mọi field request không nhắc tới phải bị reset,
+thay vì giữ nguyên. Điều này vô hình bất cứ khi nào các giá trị đó tới từ
+environment thay vì DB, vì Plane 1 luôn thắng ở đó bất kể database chứa gì —
+xem [Configuration](Configuration-vi).
+
+**Cách sửa.** Nâng lên 1.18.0 và nhập lại bất cứ thứ gì đã bị xoá. Lưu một
+field giờ giữ nguyên mọi field khác đúng như trước.
+
+## Một lượt đăng nhập Gmail hoặc Outlook thất bại mà không báo lỗi gì cả
+
+**Triệu chứng (trước 1.18.0).** Bạn bấm **Continue with Google** hoặc
+**Continue with Microsoft**, chính màn hình của provider từ chối đăng nhập —
+bạn bấm Cancel, code đã hết hạn, giới hạn tài khoản của bạn đã đầy, hoặc một
+trong vài lý do khác — và SkimMail quay lại y hệt như lúc bạn rời đi. Không
+tài khoản nào xuất hiện, và không gì trên màn hình nói rằng có chuyện gì đã
+xảy ra.
+
+**Nguyên nhân.** Server đã biết chính xác lý do: handler xử lý callback phân
+loại tám kết quả khác nhau và gửi lý do về trên URL trả về dưới dạng
+`?oauth_error=<reason>`. Không gì trong giao diện từng đọc tham số đó.
+
+**Đã sửa ở 1.18.0 (SKIMMAIL-206).** Bảy lý do giờ hiện thành câu riêng của
+chúng: bạn bấm Cancel hoặc một quản trị viên trên tài khoản đó chặn ứng dụng;
+lượt đăng nhập đã hết hạn hoặc đã dùng rồi; provider không trả về authorization
+code; provider từ chối exchange; provider không chịu nói hộp thư là địa chỉ
+nào; giới hạn tài khoản của gói bạn đã đầy; hoặc — khác hẳn những cái còn lại,
+vì thử lại cũng vô ích — đăng nhập đã thành công mà tài khoản vẫn không lưu
+được, trường hợp này hãy kiểm tra storage và log của server. Mọi thứ khác, kể
+cả một mã do provider bịa ra hay một mã cài vào một link ai đó gửi cho bạn, sẽ
+hiện kèm đúng mã đó để bạn tìm kiếm — nhưng chỉ khi nó trông như một mã ngắn
+chứ không phải một câu, để không ai dựng được một link khiến chữ hiện ra như
+thể chính SkimMail viết ra nó.
+
 ## Một tài khoản Gmail hoặc Outlook bạn đã kết nối bị mất
 
 **Triệu chứng.** Bạn thêm hộp thư bằng **Sign in with Google** hoặc **Sign in
@@ -488,4 +578,4 @@ mã được credential của chính nó — xem [Security](Security-vi) để b
 
 ---
 
-SkimMail · skimmail@base101.app · 2026-09-16 · commit `19618b9`
+SkimMail · skimmail@base101.app · 2026-09-18 · commit `f525934`

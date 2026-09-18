@@ -46,6 +46,14 @@ nó tự quay lại.
 `example.com` được RFC 2606 dành riêng đúng cho mục đích này, nên không gì sinh
 ra ở đây có thể trùng với một địa chỉ đang tồn tại.
 
+**Từ 1.18.0, việc này còn che cả hover card của account ở sidebar** — popup
+hiện ra khi bạn rê chuột vào một dòng account. Trước 1.18.0, chính dòng đó
+được mask nhưng card thì không: rê vào một dòng đã mask vẫn in ra địa chỉ
+thật, và in to hơn cả dòng đó từng hiện. Đã sửa cùng bản thêm dòng hiển thị
+thời hạn OAuth token (tuỳ chọn) vào chính card đó (SKIMMAIL-202); xem
+[Accounts (Tài khoản)](Feature-Accounts-vi#biết-trước-khi-nó-hỏng) để biết
+card đó hiện gì.
+
 Việc thay thế là **ổn định**: cùng một người gửi ánh xạ thành cùng một bí danh ở
 mọi dòng và qua các lần nạp lại, và mỗi lá thư giữ nguyên tiêu đề thay thế của
 nó. Nhờ vậy ảnh chụp một hộp thư bận rộn vẫn trông như một hộp thư, chứ không
@@ -153,4 +161,4 @@ bật hay tắt nó thay bạn.
 
 ---
 
-SkimMail · skimmail@base101.app · 2026-09-13 · commit `59e3951`
+SkimMail · skimmail@base101.app · 2026-09-18 · commit `f525934`

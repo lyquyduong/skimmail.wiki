@@ -46,6 +46,16 @@ common raster formats.
 Other causes: the sender's server is down or refuses us, the image is over
 5 MB, or the address resolves to a private network (refused as SSRF).
 
+## Do I need to do anything to my Gmail or Outlook account after upgrading to 1.18.0?
+
+Yes, once. 1.18.0 corrects the permissions SkimMail requests — earlier
+releases asked for scopes meant for the providers' web APIs, which their mail
+servers reject, so a sign-in granted under the old scopes cannot be upgraded
+in place. Reconnect each Gmail or Outlook account from **Settings ▸ Accounts ▸
+Re-authenticate**; it takes you back to the provider's consent screen and
+updates the account you already have. IMAP accounts with an app password need
+nothing. See [Accounts](Feature-Accounts).
+
 ## I deleted an account and the storage figure did not drop
 
 On **S3**, that is expected. The one-time cleanup pass counts objects it cannot
@@ -73,13 +83,21 @@ cause is now blocked in the release script itself.
 
 ## Does SkimMail have AI features?
 
-There is code for summarising, categorising and extracting actions, and it is
-**switched off in the shipped build**. No AI screen is reachable, and nothing
-leaves your instance for a model provider.
+Yes. Six routes — summarise, classify, translate, extract action items, thread
+summary, and an inbox digest — are built into every release, plus a background
+classifier that can read up to 20 new message bodies per sync. **The button for
+them is hidden in this release's interface**, but hiding a button is a display
+decision, not a boundary: the routes stay registered, and anything holding a
+session can call them directly. There is no licence or tier check on any of
+it.
 
-If that changes it will be a deliberate release with its own consent step,
-because sending message content to a third party is a different product from
-the one you installed.
+**Nothing is sent anywhere until you configure a provider** — Anthropic,
+OpenAI, Google Gemini, or Ollama, which can run entirely on your own hardware.
+A default installation sends nothing, and the background classifier needs two
+separate switches on (AI, and auto-classify) before it runs at all. See
+`PRIVACY.md`'s "AI features" section for the full disclosure — it corrects
+three claims earlier releases (1.10.0 through 1.17.0) got wrong about this
+same code.
 
 ## Is MySQL supported?
 
@@ -105,12 +123,14 @@ messages and sender preferences are theirs alone, and there are three roles —
 owner, operator, viewer. Before 1.10.0 that mode existed in name only: a second
 person could read every mailbox on the instance.
 
-**Be on 1.14.0 before you share one.** Thirteen operations were gated by role
-but not by owner between 1.10.0 and 1.13.0 — five fixed in 1.12.0, six in
-1.13.0, two in 1.14.0. The worst of the six was that **search returned every
-account's subjects and senders to anyone who could sign in**; the last two let
-one person's request open somebody else's mailbox using that person's own saved
-password. Single-user instances were never affected.
+**Be on 1.18.0 before you share one.** Fourteen operations were gated by role
+but not by owner between 1.10.0 and 1.17.0 — five fixed in 1.12.0, six in
+1.13.0, two in 1.14.0, and one more in 1.18.0. The worst of the six was that
+**search returned every account's subjects and senders to anyone who could
+sign in**; two of them let one person's request open somebody else's mailbox
+using that person's own saved password; the 1.18.0 fix closed the same hole in
+**Sync now**, present since 1.10.0. Single-user instances were never affected.
+See [Security](Security) for the 1.18.0 detail.
 
 Sign-ins are a licensed resource: Community 1, Sponsor 3, Pro unlimited. The
 limit gates **creating** a user and never blocks reading or restoring — an
@@ -198,4 +218,4 @@ re-encrypted.
 
 ---
 
-SkimMail · skimmail@base101.app · 2026-09-14 · commit `37dc713`
+SkimMail · skimmail@base101.app · 2026-09-18 · commit `f525934`

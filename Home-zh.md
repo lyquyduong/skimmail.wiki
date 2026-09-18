@@ -7,7 +7,7 @@
 OAuth，打包成单个内嵌 React 界面的 Go 可执行文件。SQLite 已内置，因此一套可用的
 安装不需要数据库服务器、不需要消息队列，也不需要任何外部服务。
 
-> **当前版本：1.17.0**（2026-09-17）· Linux 与 macOS，amd64 与 arm64 ·
+> **当前版本：1.18.0**（2026-09-18）· Linux 与 macOS，amd64 与 arm64 ·
 > Community Edition 免费。
 
 ---
@@ -43,7 +43,11 @@ docker compose up -d
 
 - **多账户 IMAP** —— 任意服务器，只需主机、端口和一个应用专用密码。
 - **Gmail 与 Outlook 的 OAuth**（IMAP 上的 XOAUTH2）。可选，并且使用**你自己的**
-  Google 或 Azure 应用凭据 —— SkimMail 没有共享应用，也不会回连任何厂商。
+  Google 或 Azure 应用凭据 —— SkimMail 没有共享应用，也不会回连任何厂商。自
+  **1.18.0** 起，没有公网 HTTPS 地址的实例也能连接：批准登录后，把加载失败
+  的那个地址复制下来，再粘贴回去即可。见
+  [应用专用密码还是 OAuth？](Gmail-or-Outlook-sign-in-choice-zh) 与
+  [Accounts（账户）](Feature-Accounts-zh)。
 - **统一收件箱**，含轻量会话线索与三栏布局。阅读窗格运行在沙箱中：HTML 会被净化，
   远程图片在你按下 **Show images** 之前一律拦下——而当你按下时，是 SkimMail 自己
   经由该账户的 egress 去取。见[邮件中的远程图片](Feature-Remote-images-zh)。
@@ -100,19 +104,27 @@ docker compose up -d
 
 - **它不发送邮件。** SkimMail 是阅读器。没有写信窗口，没有 SMTP，也没有需要操心的
   投递性问题。这是设计决策，不是等待填补的空缺。
-- **按用户的访问控制自 1.10.0 起存在，前后用了三个版本才真正做完。** 在
+- **按用户的访问控制自 1.10.0 起存在，前后用了四个版本才真正做完。** 在
   `AUTH_MODE=users` 下，每个账户拥有自己的邮箱，看不到别人的；每个用户是
   `owner`、`operator` 或 `viewer`。用 `skimmail user add` 创建。直到 1.12.0 之
   前仍有五个操作会越过这条边界，**到 1.13.0 之前又有六个**——其中包括搜索：任何
   能登录的人都能拿到所有人的主题与发件人——**到 1.14.0 之前还有两个**：服务端搜索
-  和账户的"Test connection"按钮会用别人保存的密码和网络出口打开别人的邮箱。所以
-  **任何共享实例都请运行 1.14.0**。单用户安装从未受影响。见[用户与角色](Users-and-roles-zh)。
-- **1.17.0 中 AI 功能仍处于隐藏状态。** 代码就在可执行文件里，但界面被关闭了。本
-  版本你无法使用它们，在它们开启之前，wiki 也不会记录它们。现在 AI 是*唯一*隐藏的
-  区域：**Settings ▸ Storage 自 1.14.0 起已可见** —— 文件系统 ↔ S3 的 blob 引擎，
-  带真实的连接测试和可中断续跑的迁移，以及当前使用的数据库驱动。让它隐藏了十一个版
-  本的，是旁边一块屏幕声称切换到 Postgres 或 MySQL 需要重新编译——这自 1.4.3 起就
-  不再成立。
+  和账户的"Test connection"按钮会用别人保存的密码和网络出口打开别人的邮箱——**到
+  1.18.0 之前又多了一个**：**Sync now** 按钮上有着一模一样的漏洞。所以**任何共享
+  实例都请运行 1.18.0**。单用户安装从未受影响。见[用户与角色](Users-and-roles-zh)
+  与 [Security](Security-zh)。
+- **1.18.0 中 AI 功能仍处于隐藏状态**——但隐藏一个按钮是界面上的决定，不是一道安
+  全边界。六个 AI 路由就在可执行文件里，在每一个版本里都注册着，没有任何一个带
+  licence 检查；任何持有 session 的人都能直接调用，每个路由都会把邮件正文发给你
+  配置的 provider。什么都没配置就什么都不会发送。见 [Security](Security-zh) 和
+  `PRIVACY.md`，它更正了早期版本在同一段代码上说错的三件事。现在 AI 是*唯一*完全
+  没有界面的区域：**Settings ▸ Storage 自 1.14.0 起已可见** —— 文件系统 ↔ S3 的
+  blob 引擎，带真实的连接测试和可中断续跑的迁移，以及当前使用的数据库驱动。让它
+  隐藏了十一个版本的，是旁边一块屏幕声称切换到 Postgres 或 MySQL 需要重新编
+  译——这自 1.4.3 起就不再成立。
+- **升级到 1.18.0 之后，把每一个 Gmail 或 Outlook 账户都重新连接一次。** 本版本
+  之前 SkimMail 请求的权限对邮件服务器来说是错的，在那些权限下拿到的登录状态无法
+  原地升级。见 [Accounts（账户）](Feature-Accounts-zh)。
 - **如果你跑过任何更早的版本，请升级到 1.15.0。** 直到 1.14.0 为止，SkimMail 的
   后台预取在向邮件服务器要正文时，用的方式会**在服务器上把邮件标成已读**——于是你
   从未打开过的邮件，在 webmail 和手机上也显示为已读。1.15.0 阻止了这件事；但它无
@@ -161,7 +173,8 @@ Pro 还包含未来对托管式 **AI Triage** 服务的访问权 —— 该服�
 [邮件中的远程图片](Feature-Remote-images-zh) ·
 [截图安全模式](Feature-Screenshot-safe-mode-zh)
 
-**配置与运维** —— [Accounts（账户）](Feature-Accounts-zh) ·
+**配置与运维** —— [Accounts（账户）](Feature-Accounts-zh) · [应用专用密码还是 OAuth？](Gmail-or-Outlook-sign-in-choice-zh) ·
+[Register the OAuth application](Register-the-OAuth-application-zh) ·
 [Account groups（账户分组）](Feature-Groups-zh) ·
 [连接与按账户出口](Feature-Connections-zh) ·
 [同步与同步健康](Feature-Sync-health-zh) · [规则与信号](Feature-Rules-zh) ·
@@ -172,7 +185,7 @@ Pro 还包含未来对托管式 **AI Triage** 服务的访问权 —— 该服�
 [Resource monitor（资源监控）](Feature-Resource-monitor-zh) ·
 [Plan and license（方案与授权）](Feature-License-zh)
 
-三十个页面，每个功能一页，三种语言各一套。有两个功能刻意没有页面：**AI 工具**，
+三十二个页面，每个功能一页，三种语言各一套。有两个功能刻意没有页面：**AI 工具**，
 在本版本里是关闭的，在你真正用得上之前不写；以及**按用户的主题与界面语言**，就是
 字面意思。页面 ↔ 功能 ↔ 版本的完整对照表在源码仓库的 `docs/wiki/_index.yml`。
 
@@ -189,4 +202,4 @@ Pro 还包含未来对托管式 **AI Triage** 服务的访问权 —— 该服�
 
 ---
 
-SkimMail · skimmail@base101.app · 2026-09-17 · commit `97c7846`
+SkimMail · skimmail@base101.app · 2026-09-18 · commit `f525934`

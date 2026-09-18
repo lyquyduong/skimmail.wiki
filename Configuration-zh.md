@@ -132,6 +132,16 @@ Settings ▸（安装/关于）现在会把**公开 URL** 显示为锁定状态�
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | 你自己的 Google OAuth 应用，用于 Gmail 登录 | *(空)* |
 | `MICROSOFT_CLIENT_ID` / `MICROSOFT_CLIENT_SECRET` | 你自己的 Azure 应用，用于 Outlook 登录 | *(空)* |
 
+> **在每个 OAuth 应用上注册两个重定向 URI**，不是一个：常规方式用
+> `<BASE_URL>/api/oauth/callback`，没有公网 HTTPS 地址的实例依赖的手工粘贴
+> 方式用 `http://localhost:8642`。两者都会在
+> **Settings ▸ About ▸ Setup health ▸ OAuth** 下显示并附复制按钮。第二个不
+> 是一项设置，也没有对应的环境变量——没有任何东西监听它，它始终只是提供商
+> 需要识别的一个字符串。见 [Accounts](Feature-Accounts-zh) 里"添加一个
+> Gmail 或 Outlook 账户（OAuth）"一节。在 Google 和 Microsoft 控制台上注册
+> 应用本身的具体步骤，见
+> [Register the OAuth application](Register-the-OAuth-application-zh)。
+
 ### 仅环境变量的安全开关（不锁定、不可覆盖——永远只看环境变量）
 
 | 变量 | 作用 | 默认值 |
@@ -237,4 +247,4 @@ skimmail config export                              # 打印数据库里当前�
 
 ---
 
-SkimMail · skimmail@base101.app · 2026-09-14 · commit `37dc713`
+SkimMail · skimmail@base101.app · 2026-09-18 · commit `f525934`

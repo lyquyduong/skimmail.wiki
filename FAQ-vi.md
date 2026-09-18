@@ -45,6 +45,16 @@ raster phổ biến.
 Nguyên nhân khác: máy chủ người gửi sập hoặc từ chối, ảnh lớn hơn 5 MB, hoặc
 địa chỉ phân giải về mạng nội bộ (bị từ chối vì SSRF).
 
+## Tôi có cần làm gì với tài khoản Gmail hay Outlook sau khi nâng cấp lên 1.18.0 không?
+
+Có, một lần. 1.18.0 sửa lại các quyền SkimMail xin — các bản trước xin scope
+dành cho web API của provider, thứ mà chính mail server của họ từ chối, nên
+một lượt đăng nhập được cấp dưới scope cũ không thể nâng cấp tại chỗ. Hãy kết
+nối lại từng tài khoản Gmail hoặc Outlook từ **Settings ▸ Accounts ▸
+Re-authenticate**; nó đưa bạn về màn hình đồng ý của provider và cập nhật
+đúng tài khoản bạn đã có. Tài khoản IMAP dùng app password thì không cần làm
+gì. Xem [Accounts](Feature-Accounts-vi).
+
 ## Tôi xoá một tài khoản mà số dung lượng không giảm
 
 Với **S3**, đó là đúng như thiết kế. Lượt dọn một-lần chỉ **đếm** những đối
@@ -72,13 +82,20 @@ hành.
 
 ## SkimMail có tính năng AI không?
 
-Có mã cho tóm tắt, phân loại và trích xuất hành động, và nó **đang tắt trong
-bản phát hành**. Không có màn hình AI nào chạm tới được, và không có gì rời
-instance của bạn đi tới một nhà cung cấp mô hình.
+Có. Sáu route — tóm tắt, phân loại, dịch, trích action item, tóm tắt thread,
+và digest hộp thư — nằm sẵn trong mọi bản phát hành, cộng thêm một bộ phân
+loại chạy nền có thể đọc tới 20 thân thư mới mỗi lượt sync. **Nút bấm cho
+chúng đang bị ẩn trong giao diện của bản này**, nhưng ẩn một nút bấm là quyết
+định về giao diện, không phải một ranh giới bảo mật: các route vẫn được đăng
+ký, và bất kỳ ai giữ session cũng gọi được trực tiếp. Không có kiểm tra
+licence hay tier nào trên bất kỳ route nào trong số đó.
 
-Nếu điều đó thay đổi thì sẽ là một bản phát hành có chủ đích kèm bước xin đồng ý
-riêng, vì gửi nội dung thư cho bên thứ ba là một sản phẩm khác với thứ bạn đã
-cài.
+**Không có gì được gửi đi cho tới khi bạn cấu hình một provider** — Anthropic,
+OpenAI, Google Gemini, hoặc Ollama (chạy hoàn toàn trên phần cứng của bạn).
+Một bản cài mặc định không gửi gì, và bộ phân loại chạy nền cần bật cả hai
+công tắc riêng (AI, và auto-classify) mới chạy. Xem mục "AI features" của
+`PRIVACY.md` để biết bản công bố đầy đủ — nó đính chính ba điều mà các bản
+trước (1.10.0 đến 1.17.0) từng nói sai về đúng đoạn mã này.
 
 ## MySQL có được hỗ trợ không?
 
@@ -105,13 +122,15 @@ gửi của mỗi người là của riêng họ, và có ba vai trò — owner,
 Trước 1.10.0 chế độ đó chỉ tồn tại trên danh nghĩa: người thứ hai đọc được mọi
 hộp thư trên instance.
 
-**Hãy dùng 1.14.0 trước khi cho ai đó dùng chung.** Từ 1.10.0 đến 1.13.0 có mười
-ba thao tác chặn theo vai trò mà không chặn theo chủ sở hữu — năm cái sửa ở
-1.12.0, sáu cái ở 1.13.0, hai cái ở 1.14.0. Nặng nhất trong sáu cái giữa là **tìm
-kiếm trả về tiêu đề và người gửi của mọi tài khoản cho bất kỳ ai đăng nhập
-được**; còn hai cái cuối cho phép yêu cầu của một người mở hộp thư của người khác
-bằng chính mật khẩu đã lưu của người đó. Instance một người dùng chưa bao giờ bị
-ảnh hưởng.
+**Hãy dùng 1.18.0 trước khi cho ai đó dùng chung.** Từ 1.10.0 đến 1.17.0 có
+mười bốn thao tác chặn theo vai trò mà không chặn theo chủ sở hữu — năm cái
+sửa ở 1.12.0, sáu cái ở 1.13.0, hai cái ở 1.14.0, và một cái nữa ở 1.18.0.
+Nặng nhất trong sáu cái giữa là **tìm kiếm trả về tiêu đề và người gửi của
+mọi tài khoản cho bất kỳ ai đăng nhập được**; hai cái cho phép yêu cầu của
+một người mở hộp thư của người khác bằng chính mật khẩu đã lưu của người đó;
+bản vá ở 1.18.0 bịt đúng lỗ đó trên nút **Sync now**, tồn tại từ 1.10.0.
+Instance một người dùng chưa bao giờ bị ảnh hưởng. Xem [Security](Security-vi)
+để biết chi tiết bản vá 1.18.0.
 
 Số lượt đăng nhập là tài nguyên có giới hạn: Community 1, Sponsor 3, Pro không
 giới hạn. Giới hạn chỉ chặn **tạo mới** và không bao giờ chặn đọc hay phục hồi —
@@ -199,4 +218,4 @@ hưởng được mã hoá lại.
 
 ---
 
-SkimMail · skimmail@base101.app · 2026-09-14 · commit `37dc713`
+SkimMail · skimmail@base101.app · 2026-09-18 · commit `f525934`

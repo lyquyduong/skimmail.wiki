@@ -46,6 +46,14 @@ take a capture without the badge in it — and then it comes back on its own.
 `example.com` is reserved by RFC 2606 for exactly this purpose, so nothing
 generated here can collide with an address that exists.
 
+**Since 1.18.0, this also covers the sidebar account hover card** — the popup
+shown when you point at an account row. Before 1.18.0 the row itself was
+masked but the card was not: pointing at a masked row still printed the real
+address, and printed it larger than the row would have shown. Fixed as part
+of the same release that added an optional OAuth token-validity line to that
+same card (SKIMMAIL-202); see
+[Accounts](Feature-Accounts#knowing-before-it-breaks) for what the card shows.
+
 The substitution is **stable**: the same sender maps to the same pseudonym in
 every row and across a reload, and each message keeps its stand-in subject. A
 screenshot of a busy inbox therefore still looks like one inbox rather than a
@@ -154,4 +162,4 @@ you.
 
 ---
 
-SkimMail · skimmail@base101.app · 2026-09-13 · commit `59e3951`
+SkimMail · skimmail@base101.app · 2026-09-18 · commit `f525934`

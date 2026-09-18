@@ -2,9 +2,9 @@
 
 # Security
 
-This page covers four mechanisms specifically — the first-run claim code, the
-screen lock, trusted proxies, and encryption at rest — and is deliberately
-honest about what each one does *not* cover. For the full posture (headers,
+This page covers five mechanisms specifically — the first-run claim code, the
+screen lock, trusted proxies, OAuth sign-in, and encryption at rest — and is
+deliberately honest about what each one does *not* cover. For the full posture (headers,
 rate-limiting, the audit log, SSRF guards) see `SECURITY.md` in the
 repository; to report a vulnerability, use that file's instructions rather
 than a public issue.
@@ -188,6 +188,26 @@ otherwise unreachable except through your real proxy, and set
 `TRUSTED_PROXIES` to that proxy's actual address whenever it isn't already
 loopback or a private range.
 
+## OAuth sign-in
+
+Since **1.18.0**, both ways of finishing a Google or Microsoft sign-in — the
+ordinary redirect and the manual paste flow — use PKCE. This matters most for
+the paste flow, where the sign-in result passes through your clipboard on its
+way back into SkimMail. Two independent locks protect it: your **client
+secret**, which the provider requires before it will exchange a code for a
+token and which never leaves your server, and **PKCE**, a one-time value your
+server keeps to itself and the provider checks. The secret alone already made
+a copied line useless to anyone else who saw it; PKCE keeps that true even if
+a provider ever handled its own side of PKCE poorly. Neither lock has to be
+perfect on its own. Full procedure: [Accounts](Feature-Accounts).
+
+**The internal ticket that carries a sign-in through the flow now states what
+it is for.** Two unrelated short-lived tickets — the one held during a Google
+or Microsoft sign-in, and the one held between your password and your
+two-factor code — were sealed the same way, with overlapping field names, so
+one could in principle have been read as the other. Nothing was ever
+exploited this way; it is now impossible by construction rather than by luck.
+
 ## Encryption at rest
 
 SkimMail encrypts data at rest in **two independent layers**, and they cover
@@ -282,6 +302,15 @@ cached bodies really are unreadable without the unlock secret.
   was a second administrator, not a separate mailbox owner. Full detail,
   including the role table and the `skimmail user` command:
   **[Users and roles](Users-and-roles)**.
+- **A link in a message can no longer act on your own instance.** Making the
+  message frame same-origin — the change 1.18.0 needed so that remote images
+  could load with your session at all, see
+  [Remote images in mail](Feature-Remote-images) — also meant an
+  ordinary-looking link in a stranger's mail could point back at SkimMail's own
+  address and be followed while you are signed in, turning one click into a
+  request made as you. Since 1.18.0 (SKIMMAIL-209), a link in a message that
+  points anywhere other than out to the web is inert. An anchor to a place
+  within the same message still works, and so does `mailto:`.
 - **Opening a message can still tell the sender.** If you press **Show
   images**, SkimMail fetches them from the sender's server — through that
   account's egress, with no cookies and no `Referer`, but the fetch itself
@@ -328,10 +357,44 @@ cached bodies really are unreadable without the unlock secret.
   **Single-user instances — the default — were never exposed**, because there
   was no second user to reach across to. Details, and what the upgrade does to
   your muted senders: [Users and roles](Users-and-roles).
+
+  **1.18.0 closed one more, found by an internal audit rather than a
+  report.** `SyncAccount` — the function behind the **Sync now** button — never
+  checked who owned the account id it was given, even though its caller,
+  `POST /api/accounts/{id}/sync`, is an **operator**-level route with a real
+  cross-user caller: the sidebar's sync button, pressed on any account an
+  operator can see. Naming another user's account id made the server dial
+  *their* mailbox with *their* decrypted credentials through *their* egress,
+  report back how much mail it found, surface the mail server's own error text
+  on failure, and — for a Gmail or Outlook account — force a token refresh that
+  rotates *their* stored sign-in. The same call could also drive up another
+  user's failure counter until SkimMail's automatic cut-off switched their
+  mailbox off, with an error message of the caller's choosing left on that
+  person's Accounts screen. This was the **third** function of exactly this
+  shape: `TestAccountConnection` and `WatchAccount` were both given the same
+  ownership check in 1.14.0, and `SyncAccount` was missed — it is the one of
+  the three with a live, user-scoped caller. It was present in **every tagged
+  release from 1.10.0 through 1.17.0**, eleven tags, the whole span since
+  per-user ownership existed as a concept at all. **A single-user instance was
+  never exposed**, because there is no second account to name. If you run
+  SkimMail for more than one person, read the *Upgrading* section of this
+  release's own `CHANGELOG.md` entry for what to check on your instance —
+  it is written for that, and this page will not repeat it.
+- **The AI endpoints have no licence or tier check, and hiding their button is
+  not a boundary.** Six routes — summarise, classify, translate, extract action
+  items, thread summary, and an inbox digest — are registered in every release
+  and reachable by anyone holding a session, whatever the interface shows next
+  to them. Each sends the relevant message body to whichever AI provider you
+  configured; with none configured, every one of them errors and nothing
+  leaves your server. This was described incorrectly from 1.10.0 through
+  1.17.0, which claimed the capability needed a Pro licence and did not exist
+  at all on Community or Sponsor. See `PRIVACY.md`'s "AI features" section for
+  the full correction, and treat every one of these routes as live regardless
+  of which tab is visible.
 - **A rooted, running host is out of scope for every mechanism above.** The
   claim code, the screen lock, and both encryption layers all assume the
   attacker doesn't already have that level of access to the live process.
 
 ---
 
-SkimMail · skimmail@base101.app · 2026-09-17 · commit `97c7846`
+SkimMail · skimmail@base101.app · 2026-09-18 · commit `f525934`

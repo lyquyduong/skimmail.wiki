@@ -144,6 +144,18 @@ environment variable does to that plane.
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | Your own Google OAuth app, for Gmail sign-in | *(empty)* |
 | `MICROSOFT_CLIENT_ID` / `MICROSOFT_CLIENT_SECRET` | Your own Azure app, for Outlook sign-in | *(empty)* |
 
+> **Register two redirect URIs on each OAuth application,** not one:
+> `<BASE_URL>/api/oauth/callback` for the ordinary flow, and
+> `http://localhost:8642` for the manual paste flow that instances without a
+> public HTTPS address rely on. Both are shown with a copy button under
+> **Settings ▸ About ▸ Setup health ▸ OAuth**. The second is not a setting and
+> has no environment variable — nothing listens on it, and it is only ever a
+> string the provider has to recognise. See
+> [Accounts](Feature-Accounts#adding-a-gmail-or-outlook-account-oauth). For
+> the console-by-console steps to register the application itself at Google
+> and Microsoft, see
+> [Register the OAuth application](Register-the-OAuth-application).
+
 ### Env-only security gates (no lock, no override — always the environment)
 
 | Variable | What it does | Default |
@@ -260,4 +272,4 @@ everything**, and everything else lives in exactly one place.
 
 ---
 
-SkimMail · skimmail@base101.app · 2026-09-14 · commit `37dc713`
+SkimMail · skimmail@base101.app · 2026-09-18 · commit `f525934`

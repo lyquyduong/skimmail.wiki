@@ -169,10 +169,20 @@ prevent.
 **Symptom.** You press **Show images** and some or all of the pictures render
 as the browser's broken-image mark.
 
-**Cause.** That mark is deliberate — SkimMail never answers with a blank
-pixel, because a blank pixel is indistinguishable from a tracking pixel that
-loaded successfully. Something refused the image, and the usual candidates
-are:
+**Before 1.18.0, this happened for every message, every time, regardless of
+the causes below.** The reading pane's frame was locked down in a way that
+also stripped your session from every image request it made, so the fetch
+always failed with "not signed in" before SkimMail's server even tried the
+sender's image. Fixed in 1.18.0 (SKIMMAIL-209). If you are on an earlier
+release, upgrading is the fix; the causes below did not matter yet, because
+nothing ever got past that first failure. Failures are also logged now, with
+their cause and the image's host (never its full address) — nothing was
+recorded before this release either.
+
+**On 1.18.0 or later, something refused the image**, and that mark is
+deliberate — SkimMail never answers with a blank pixel, because a blank pixel
+is indistinguishable from a tracking pixel that loaded successfully. The
+usual candidates are:
 
 - **The format.** Only PNG, JPEG, GIF, WebP, BMP and ICO are served. **SVG is
   always refused** (it is a document that can carry a script), and **AVIF is
@@ -377,6 +387,86 @@ never deleted any.
 On a single-user install this cannot happen: the first user is you, and they
 were your mutes all along.
 
+## Every Gmail or Outlook account needs reconnecting after upgrading to 1.18.0
+
+**Symptom.** After upgrading, mailboxes that were syncing fine under a Gmail
+or Outlook sign-in start failing, or a re-authentication screen appears where
+none was expected.
+
+**Cause.** Not a bug — a deliberate, breaking change. Earlier releases asked
+Google and Microsoft for permissions meant for their web APIs, which the mail
+servers themselves reject; 1.18.0 corrects the scopes to the ones each
+provider documents for IMAP. A sign-in granted under the old scopes cannot be
+upgraded in place.
+
+**Fix.** Reconnect each Gmail or Outlook account once — Settings ▸ Accounts ▸
+that account ▸ **Re-authenticate**. It takes you back to the provider's
+consent screen and updates the account you already have, rather than creating
+a duplicate. If the account had already been auto-stopped by repeated
+failures, reconnecting also resumes it — before 1.18.0 (SKIMMAIL-201), storing
+a fresh sign-in did not clear that stop, and the account looked untouched
+after an apparently successful sign-in.
+
+## Signing in with Google completed, but the mailbox never synced
+
+**Symptom.** Add Account ▸ Google (or Microsoft) finished normally, an account
+appeared in your list, and every sync since has failed — often with something
+like "provider not configured".
+
+**Cause (before 1.18.0, SKIMMAIL-198).** OAuth credentials entered through
+Settings ▸ About ▸ Setup health ▸ OAuth, or set with `skimmail config set`,
+reached the running server but never reached the background sync daemon,
+which had cached its own copy of the configuration at boot and never
+refreshed it. The sign-in itself genuinely worked; syncing with it did not.
+This is the most likely explanation if Gmail sign-in has never worked on your
+instance — it only ever worked when the client id and secret came from
+environment variables, which the daemon does read at boot.
+
+**Fix.** Upgrade to 1.18.0. No other action is needed for this part; the
+daemon now picks up configuration changes as they are saved.
+
+## Saving one setting in Settings ▸ About silently cleared others
+
+**Symptom.** You saved an OAuth client ID (or ran `skimmail config set`), and
+afterward your public URL, base path, trusted origins, or "trust proxy
+headers" were empty or off — settings you had not touched in that request.
+
+**Cause (before 1.18.0, SKIMMAIL-199).** A save that supplied only some
+fields was applied as though every field the request did not mention should
+be reset, rather than left alone. It was invisible wherever those values came
+from the environment instead, because Plane 1 always wins there regardless of
+what the database holds — see [Configuration](Configuration).
+
+**Fix.** Upgrade to 1.18.0 and re-enter whatever was cleared. Saving one field
+now leaves every other field exactly as it was.
+
+## A failed Gmail or Outlook sign-in showed no error at all
+
+**Symptom (before 1.18.0).** You pressed **Continue with Google** or
+**Continue with Microsoft**, the provider's own screen refused the sign-in —
+you pressed Cancel, the code had expired, your account limit was reached, or
+one of several other reasons — and SkimMail came back looking exactly as you
+had left it. No account appeared, and nothing on screen said anything had
+happened.
+
+**Cause.** The server already knew exactly why: the callback handler
+classifies eight distinct outcomes and sends the reason back on the return
+URL as `?oauth_error=<reason>`. Nothing in the interface ever read that
+parameter.
+
+**Fixed in 1.18.0 (SKIMMAIL-206).** Seven reasons now show as their own
+sentence: you pressed Cancel or an administrator on that account blocks the
+app; the sign-in expired or was already used; the provider sent back no
+authorization code; the provider refused the exchange; the provider would not
+say which address the mailbox is; your plan's account limit was reached; or —
+a different case from the rest, because retrying will not help — the sign-in
+succeeded and the account still could not be saved, in which case check the
+server's storage and its log. Anything else, including a code invented by the
+provider or crafted into a link someone sent you, is shown with that code
+printed alongside it so you can search for it — but only when it looks like a
+short code rather than a sentence, so a link cannot be built to make words
+appear as though SkimMail wrote them itself.
+
 ## A Gmail or Outlook account you connected is missing
 
 **Symptom.** You added a mailbox with **Sign in with Google** or **Sign in with
@@ -493,4 +583,4 @@ rather than run without being able to decrypt its own credentials — see
 
 ---
 
-SkimMail · skimmail@base101.app · 2026-09-16 · commit `19618b9`
+SkimMail · skimmail@base101.app · 2026-09-18 · commit `f525934`

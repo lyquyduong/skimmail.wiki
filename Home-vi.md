@@ -8,7 +8,7 @@ Outlook, đóng gói thành một binary Go duy nhất đã nhúng sẵn giao di
 SQLite nằm sẵn bên trong, nên một bản cài chạy được không cần database server,
 không cần message queue, không cần bất kỳ dịch vụ ngoài nào.
 
-> **Bản hiện tại: 1.17.0** (17/09/2026) · Linux và macOS, amd64 và arm64 ·
+> **Bản hiện tại: 1.18.0** (18/09/2026) · Linux và macOS, amd64 và arm64 ·
 > Community Edition miễn phí.
 
 ---
@@ -47,7 +47,11 @@ trước khi bạn kịp làm điều đó — xem [Security](Security-vi).
   password.
 - **OAuth cho Gmail và Outlook** (XOAUTH2 trên IMAP). Tuỳ chọn, và dùng chính
   Google/Azure app credentials **của bạn** — SkimMail không có app dùng chung và
-  không gọi về nhà cung cấp nào.
+  không gọi về nhà cung cấp nào. Từ **1.18.0**, một instance không có địa chỉ
+  HTTPS công khai vẫn kết nối được: chấp thuận đăng nhập, copy địa chỉ báo lỗi
+  tải trang, rồi dán ngược lại. Xem
+  [App password hay OAuth?](Gmail-or-Outlook-sign-in-choice-vi) và
+  [Accounts (Tài khoản)](Feature-Accounts-vi).
 - **Unified inbox** với threading nhẹ và bố cục ba khung. Khung đọc thư chạy
   sandbox: HTML được sanitize và ảnh từ xa bị giữ lại cho tới khi bạn bấm
   **Show images** — và khi bạn bấm, chính SkimMail đi lấy ảnh, qua egress của
@@ -116,26 +120,37 @@ Biết trước giới hạn sẽ tiết kiệm cho bạn cả một vòng đán
 - **Không gửi thư.** SkimMail là trình đọc. Không có cửa sổ soạn thư, không
   SMTP, không có bề mặt deliverability nào phải lo. Đây là một quyết định thiết
   kế, không phải một khoảng trống chờ được lấp.
-- **Phân quyền theo từng user có từ 1.10.0, và phải mất ba bản mới xong.** Với
+- **Phân quyền theo từng user có từ 1.10.0, và phải mất bốn bản mới xong.** Với
   `AUTH_MODE=users`, mỗi tài khoản sở hữu hộp thư của riêng mình và không thấy
   của người khác; mỗi user là `owner`, `operator` hoặc `viewer`. Tạo bằng
   `skimmail user add`. Trước 1.10.0 thì nhiều lượt đăng nhập đều thấy cùng một
-  instance. Tới tận 1.12.0 vẫn còn năm thao tác vượt qua ranh giới đó, và
+  instance. Tới tận 1.12.0 vẫn còn năm thao tác vượt qua ranh giới đó,
   **thêm sáu thao tác nữa tới tận 1.13.0** — trong đó có tìm kiếm, vốn trả về
-  tiêu đề và người gửi của mọi người cho bất kỳ ai đăng nhập được — và **thêm
+  tiêu đề và người gửi của mọi người cho bất kỳ ai đăng nhập được — **thêm
   hai thao tác nữa tới tận 1.14.0**, khi tìm kiếm phía máy chủ cùng nút "Test
   connection" của tài khoản có thể mở hộp thư của người khác bằng chính mật khẩu
-  đã lưu và đường mạng của người đó. Vậy nên **hãy chạy 1.14.0 trên mọi instance
-  dùng chung**. Bản cài một người dùng chưa bao giờ bị ảnh hưởng. Xem
-  [Người dùng và phân quyền](Users-and-roles-vi).
-- **Tính năng AI vẫn bị ẩn trong 1.17.0.** Code nằm sẵn trong binary; giao diện
-  bị tắt. Ở bản này bạn không dùng được chúng, và wiki cũng không mô tả chúng
-  cho tới khi chúng được bật. Nay AI là khu vực bị ẩn *duy nhất*: **Settings ▸
+  đã lưu và đường mạng của người đó — và **thêm một thao tác nữa tới tận
+  1.18.0**, khi nút **Sync now** có đúng lỗ hổng như vậy. Vậy nên **hãy chạy
+  1.18.0 trên mọi instance dùng chung**. Bản cài một người dùng chưa bao giờ
+  bị ảnh hưởng. Xem [Người dùng và phân quyền](Users-and-roles-vi) và
+  [Security](Security-vi).
+- **Tính năng AI vẫn bị ẩn trong 1.18.0** — nhưng ẩn một nút bấm là quyết định
+  giao diện, không phải một ranh giới bảo mật. Sáu route AI nằm sẵn trong
+  binary và được đăng ký ở mọi bản phát hành, không có kiểm tra licence nào
+  trên bất kỳ route nào; bất kỳ ai giữ session đều gọi được trực tiếp, và mỗi
+  route gửi thân thư tới bất kỳ provider nào bạn cấu hình. Chưa cấu hình gì
+  thì không có gì được gửi. Xem [Security](Security-vi) và `PRIVACY.md`, tài
+  liệu đính chính ba điều mà các bản trước từng nói sai về đúng đoạn mã này.
+  Nay AI là khu vực *duy nhất* hoàn toàn không có giao diện: **Settings ▸
   Storage đã mở từ 1.14.0** — bộ máy blob filesystem ↔ S3 kèm nút kiểm tra kết
   nối và một lượt migration chạy tiếp được khi bị ngắt, cộng thông tin driver
   cơ sở dữ liệu đang dùng. Thứ giữ nó ẩn suốt mười một bản là một màn hình bên
   cạnh nói rằng phải dựng lại binary mới dùng được Postgres hay MySQL — điều đã
   không còn đúng từ 1.4.3.
+- **Kết nối lại từng tài khoản Gmail hoặc Outlook một lần, sau khi nâng cấp
+  lên 1.18.0.** Các quyền SkimMail xin trước bản này sai với một mail server,
+  và một lượt đăng nhập được cấp dưới các quyền đó không nâng cấp tại chỗ
+  được. Xem [Accounts (Tài khoản)](Feature-Accounts-vi).
 - **Hãy nâng lên 1.15.0 nếu bạn từng chạy bất kỳ bản nào trước đó.** Cho tới
   hết 1.14.0, worker nền của SkimMail hỏi máy chủ lấy thân thư theo cách
   **đánh dấu thư là đã đọc ngay trên máy chủ** — nên thư bạn chưa hề mở cũng
@@ -190,7 +205,8 @@ bản này.
 [Ảnh từ xa trong thư](Feature-Remote-images-vi) ·
 [Chế độ an toàn khi chụp màn hình](Feature-Screenshot-safe-mode-vi)
 
-**Cài đặt và vận hành** — [Accounts (Tài khoản)](Feature-Accounts-vi) ·
+**Cài đặt và vận hành** — [Accounts (Tài khoản)](Feature-Accounts-vi) · [App password hay OAuth?](Gmail-or-Outlook-sign-in-choice-vi) ·
+[Register the OAuth application](Register-the-OAuth-application-vi) ·
 [Account groups](Feature-Groups-vi) ·
 [Connections và egress theo từng tài khoản](Feature-Connections-vi) ·
 [Sync và Sync Health](Feature-Sync-health-vi) ·
@@ -202,7 +218,7 @@ bản này.
 [Resource monitor](Feature-Resource-monitor-vi) ·
 [Plan và license](Feature-License-vi)
 
-Ba mươi trang, mỗi tính năng một trang, cho cả ba ngôn ngữ. Hai tính năng cố ý
+Ba mươi hai trang, mỗi tính năng một trang, cho cả ba ngôn ngữ. Hai tính năng cố ý
 không có trang: **bộ AI**, đang tắt trong bản này nên chưa được viết cho tới khi
 bạn thật sự dùng được, và **theme + ngôn ngữ theo từng người dùng**, đúng y như
 tên gọi. Bản đồ đầy đủ trang ↔ tính năng ↔ release nằm ở
@@ -222,4 +238,4 @@ tên gọi. Bản đồ đầy đủ trang ↔ tính năng ↔ release nằm ở
 
 ---
 
-SkimMail · skimmail@base101.app · 2026-09-17 · commit `97c7846`
+SkimMail · skimmail@base101.app · 2026-09-18 · commit `f525934`

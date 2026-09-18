@@ -8,7 +8,7 @@ as a single Go binary that embeds its React interface. SQLite is built in, so a
 working install needs no database server, no message queue, and no external
 service of any kind.
 
-> **Current release: 1.17.0** (2026-09-17) · Linux and macOS, amd64 and arm64 ·
+> **Current release: 1.18.0** (2026-09-18) · Linux and macOS, amd64 and arm64 ·
 > Community Edition is free.
 
 ---
@@ -46,7 +46,11 @@ instance before you do — see [Security](Security).
 - **Multi-account IMAP** — any server, host and port plus an app password.
 - **OAuth for Gmail and Outlook** (XOAUTH2 over IMAP). Optional, and it uses
   *your own* Google or Azure application credentials — SkimMail has no shared
-  app and phones no vendor.
+  app and phones no vendor. Since **1.18.0**, an instance with no public HTTPS
+  address can still connect one: approve the sign-in, copy the address it
+  fails to load, and paste it back. See
+  [App password or OAuth?](Gmail-or-Outlook-sign-in-choice) and
+  [Accounts](Feature-Accounts).
 - **Unified inbox** with lightweight threading and a three-pane layout. The
   reading pane is sandboxed: HTML is sanitised and remote images are withheld
   until you press **Show images** — and when you do, SkimMail fetches them
@@ -117,26 +121,35 @@ Knowing the edges saves you an evaluation.
 - **It does not send mail.** SkimMail is a reader. There is no compose window,
   no SMTP, and no deliverability surface to manage. This is a design decision,
   not a gap waiting to be filled.
-- **Per-user access control arrived in 1.10.0 and took three releases to
+- **Per-user access control arrived in 1.10.0 and took four releases to
   finish.** Under `AUTH_MODE=users` each account owns its own mailboxes and
   cannot see anyone else's, and each user is an `owner`, an `operator` or a
   `viewer`. Create them with `skimmail user add`. Before 1.10.0 separate
   sign-ins all saw the same instance. Five operations still crossed the
   boundary until 1.12.0, **six more until 1.13.0** — including search, which
-  returned everybody's subjects and senders to anyone who could sign in — and
-  **two more until 1.14.0**, where server-side search and the account
+  returned everybody's subjects and senders to anyone who could sign in — **two
+  more until 1.14.0**, where server-side search and the account
   "Test connection" button would open somebody else's mailbox using that
-  person's own saved password and network route. So **run 1.14.0 on any shared
-  instance**. Single-user installs were never affected. See
-  [Users and roles](Users-and-roles).
-- **AI features are still hidden in 1.17.0.** The code is in the binary; the
-  interface is switched off. They are not available to you in this release, and
-  the wiki does not document them until they are. AI is now the *only* hidden
-  area: **Settings ▸ Storage became visible in 1.14.0** — the filesystem ↔ S3
-  blob engine with a connection test and a resumable migration, plus which
-  database driver is active. What had kept it hidden for eleven releases was one
-  screen beside it claiming a rebuild was needed for Postgres or MySQL, untrue
-  since 1.4.3.
+  person's own saved password and network route — and **one more until
+  1.18.0**, where the **Sync now** button had exactly the same gap. So **run
+  1.18.0 on any shared instance**. Single-user installs were never affected.
+  See [Users and roles](Users-and-roles) and [Security](Security).
+- **AI features are still hidden in 1.18.0** — but hiding a button is a
+  display decision, not a boundary. The six AI routes are in the binary and
+  registered in every release, with no licence check on any of them; anything
+  holding a session can call them directly, and each sends the message body to
+  whichever provider you configure. With none configured, nothing is sent. See
+  [Security](Security) and `PRIVACY.md`, which corrects three claims earlier
+  releases got wrong about this same code. AI is now the *only* area with no
+  interface at all: **Settings ▸ Storage became visible in 1.14.0** — the
+  filesystem ↔ S3 blob engine with a connection test and a resumable migration,
+  plus which database driver is active. What had kept it hidden for eleven
+  releases was one screen beside it claiming a rebuild was needed for Postgres
+  or MySQL, untrue since 1.4.3.
+- **Reconnect every Gmail or Outlook account once, after upgrading to
+  1.18.0.** The permissions SkimMail requested before this release were wrong
+  for a mail server, and a sign-in granted under them cannot be upgraded in
+  place. See [Accounts](Feature-Accounts).
 - **Upgrade to 1.15.0 if you have run any earlier version.** Up to and
   including 1.14.0, SkimMail's background prefetch asked the mail server for
   message bodies in a way that **marks them read on the server** — so mail you
@@ -189,7 +202,8 @@ part of this release.
 [Remote images in mail](Feature-Remote-images) ·
 [Screenshot-safe mode](Feature-Screenshot-safe-mode)
 
-**Setting it up and running it** — [Accounts](Feature-Accounts) ·
+**Setting it up and running it** — [Accounts](Feature-Accounts) · [App password or OAuth?](Gmail-or-Outlook-sign-in-choice) ·
+[Register the OAuth application](Register-the-OAuth-application) ·
 [Account groups](Feature-Groups) ·
 [Connections and per-account egress](Feature-Connections) ·
 [Sync and Sync Health](Feature-Sync-health) ·
@@ -201,7 +215,7 @@ part of this release.
 [Resource monitor](Feature-Resource-monitor) ·
 [Plan and license](Feature-License)
 
-Thirty pages, one per feature, in each of three languages. Two features have no
+Thirty-two pages, one per feature, in each of three languages. Two features have no
 page on purpose: the **AI tools**, which are switched off in this release and
 are not documented until they are available to you, and **per-account theme and
 language**, which is exactly what it sounds like. The full map of page ↔ feature
@@ -221,4 +235,4 @@ language**, which is exactly what it sounds like. The full map of page ↔ featu
 
 ---
 
-SkimMail · skimmail@base101.app · 2026-09-17 · commit `97c7846`
+SkimMail · skimmail@base101.app · 2026-09-18 · commit `f525934`
